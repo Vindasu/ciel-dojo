@@ -30,6 +30,8 @@ export default function App() {
       d = null
     }
     setSession(s)
+    // ask the browser not to evict saved progress under storage pressure / inactivity
+    navigator.storage?.persist?.().catch(() => {})
     const merged = { ...freshData(), ...(d ?? {}) }
     latest.current = merged
     setDataState(merged)
