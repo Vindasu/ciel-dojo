@@ -33,6 +33,7 @@ export default function App() {
       d = null
     }
     setSession(s)
+    localStorage.setItem('ciel.lastUser', s.user)
     // ask the browser not to evict saved progress under storage pressure / inactivity
     navigator.storage?.persist?.().catch(() => {})
     const merged = { ...freshData(), ...(d ?? {}) }
@@ -185,6 +186,7 @@ export default function App() {
       <Login
         onAuth={(s, remember) => {
           persistSession(s, remember)
+          localStorage.setItem('ciel.lastUser', s.user)
           open(s)
         }}
       />
@@ -193,7 +195,7 @@ export default function App() {
   const level4or5: 4 | 5 = data.level === 'N5' ? 5 : 4
   return (
     <>
-      {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} go={go} start={start} />}
+      {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} go={go} start={start} onLogout={doLogout} />}
       {view.v === 'setup' && <Setup section={view.section} data={data} go={go} start={start} />}
       {view.v === 'quiz' && (
         <Quiz key={view.key} cfg={view.cfg} sound={data.sound} rate={data.speechRate} onAnswer={onAnswer} onFinish={onFinish} onQuit={() => go({ v: 'home' })} />

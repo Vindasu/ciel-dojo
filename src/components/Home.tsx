@@ -17,6 +17,7 @@ export function Home({
   sync,
   setLevel,
   go,
+  onLogout,
   start,
 }: {
   user: string
@@ -24,6 +25,7 @@ export function Home({
   sync: SyncState
   setLevel: (l: LevelPick) => void
   go: (v: View) => void
+  onLogout: () => void
   start: (cfg: QuizCfg) => void
 }) {
   const days = Math.ceil((EXAM_DATE.getTime() - Date.now()) / 86_400_000)
@@ -62,7 +64,7 @@ export function Home({
         <div className="who">
           <span className="hello">おかえり、</span>
           <b>{user}</b>
-          <SyncBadge sync={sync} onClick={() => go({ v: 'stats' })} />
+          <SyncBadge sync={sync} onClick={() => (sync.status === 'relogin' ? onLogout() : go({ v: 'stats' }))} />
         </div>
         <div className="levelbox" role="radiogroup" aria-label="JLPT level">
           {(['N5', 'N4', 'N4+N5'] as LevelPick[]).map((l) => (
@@ -73,6 +75,14 @@ export function Home({
         </div>
       </header>
 
+      {sync.status === 'relogin' && (
+        <section className="card relogin">
+          <p>
+            <b>Turn on cloud sync:</b> log in once more so your progress can follow you to other devices. Nothing is lost — it’s all saved here.
+          </p>
+          <button className="btn primary" onClick={onLogout}>Log in again</button>
+        </section>
+      )}
       <section className="hero card">
         <div className="hero-cats">
           <Cat type="shuna" scale={6} bubble={days > 0 ? `あと${days}日！` : days === 0 ? 'きょう！' : 'おつかれ！'} onClick={() => { meow(data.sound); spawnCat('shuna') }} />
@@ -150,6 +160,7 @@ export function Home({
         <button className="btn" onClick={() => go({ v: 'flash' })}>🃏 Kanji flashcards</button>
         <button className="btn" onClick={() => go({ v: 'stats' })}>📊 Stats</button>
         <button className="btn" onClick={() => go({ v: 'guide' })}>📜 Test-day guide</button>
+        <button className="btn" onClick={onLogout}>🚪 Log out</button>
       </nav>
       <p className="fine center">🧢 Shuna-chan loves fetch — tap the bottle cap (bottom-left), or drag &amp; fling it.</p>
       <Fetch sound={data.sound} />

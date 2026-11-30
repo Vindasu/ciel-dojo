@@ -5,7 +5,7 @@ import { Cat } from './Cat'
 
 export function Login({ onAuth }: { onAuth: (s: Session, remember: boolean) => void }) {
   const [mode, setMode] = useState<'in' | 'up'>('in')
-  const [user, setUser] = useState('')
+  const [user, setUser] = useState(() => localStorage.getItem('ciel.lastUser') ?? '')
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
   const [remember, setRemember] = useState(true)

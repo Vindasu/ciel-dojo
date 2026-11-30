@@ -516,3 +516,7 @@ button.cat { cursor: pointer; }
 .sb-error { --bc: var(--ng); color: var(--ng); }
 .sync-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sync-row .sync-badge { margin-left: 0; font-size: 0.85rem; padding: 6px 10px; }
+
+.relogin { --bc: var(--peach); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
+.relogin p { margin: 0; flex: 1 1 260px; font-size: 0.95rem; }
+.relogin b { color: var(--peach); }
