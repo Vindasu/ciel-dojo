@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { KIND_INFO } from '../data/format'
 import type { Line, Question } from '../data/types'
-import { catParade, chime, MEOWS, spawnCat } from '../lib/cats'
+import { CAT_NAME, catLine, chime, spawnCat, victoryRun, type CatName } from '../lib/cats'
 import { speakLines, stopSpeech } from '../lib/speech'
 import type { Answer, QuizCfg, QuizResult } from '../types'
 import { Cat } from './Cat'
@@ -34,6 +34,7 @@ export function Quiz({
   const [best, setBest] = useState(0)
   const [mood, setMood] = useState<'idle' | 'happy' | 'sad'>('idle')
   const [bubble, setBubble] = useState<string | undefined>()
+  const [catSays, setCatSays] = useState('')
   const [showScript, setShowScript] = useState(false)
   const [speaking, setSpeaking] = useState(-1)
   const [played, setPlayed] = useState<Set<string>>(new Set())
@@ -47,6 +48,7 @@ export function Quiz({
   const [advance, setAdvance] = useState(0)
 
   const q = queue[idx]
+  const quizCat: CatName = idx % 2 ? 'beni' : 'shuna'
   const done = idx >= queue.length
   const revealed = !mock && chosen !== null
   const listening = q?.section === 'listening'
@@ -141,19 +143,21 @@ export function Quiz({
         setStreak(s)
         setBest((b) => Math.max(b, s))
         setMood('happy')
+        setCatSays(catLine('correct', quizCat))
         if (s % 10 === 0) {
-          catParade(6)
+          victoryRun(1)
           setBubble(`${s}れんぞく！`)
         } else if (s % 5 === 0) {
-          spawnCat(s % 10 === 5 ? 'shuna' : 'beni', `${s} combo!`)
+          spawnCat(s % 10 === 5 ? 'shuna' : 'beni', `${s} combo!`, { dur: 2200, hop: true, scale: 5 })
           setBubble('すごい！')
-        } else if (Math.random() < 0.25) setBubble(MEOWS.shuna[(Math.random() * 3) | 0])
+        } else setBubble(['にゃ！', 'せいかい！', 'いいね！', '♪'][(Math.random() * 4) | 0])
         // rapid-fire: auto advance on correct when timed and no passage/audio to review
         if (cfg.perQ != null && !q.passage && !q.audio) advanceTimer.current = window.setTimeout(() => setAdvance((n) => n + 1), 650)
       } else {
         setStreak(0)
         setMood('sad')
         setBubble(i === -1 ? 'じかん！' : 'mrrp…')
+        setCatSays(catLine(i === -1 ? 'timeout' : 'wrong', quizCat))
         setShowScript(true)
         // Anki-style: see it again a few cards later (once per session)
         if (!requeued.current.has(q.id) && !q.group) {
@@ -275,7 +279,7 @@ export function Quiz({
 
         <section className={`card qcard ${mood === 'sad' ? 'shake' : ''} ${mood === 'happy' ? 'glow' : ''}`}>
           <div className="qcat">
-            <Cat type={idx % 2 ? 'beni' : 'shuna'} scale={4} mood={mood} bubble={bubble} />
+            <Cat type={quizCat} scale={4} mood={mood} bubble={bubble} />
           </div>
 
           {q.audio && (
@@ -321,6 +325,11 @@ export function Quiz({
           {revealed && (
             <div className={`feedback ${chosen === q.answer ? 'ok' : 'ng'}`} ref={feedbackRef}>
               <p className="verdict">{chosen === q.answer ? 'せいかい！ Correct' : chosen === -1 ? '時間切れ — Time’s up' : 'ざんねん — Not quite'}</p>
+              {catSays && (
+                <p className={`cat-says cs-${quizCat}`}>
+                  <b>{CAT_NAME[quizCat]}</b> {catSays}
+                </p>
+              )}
               {q.explain && <Rich text={q.explain} className="explain" />}
               <button className="btn primary" onClick={next} autoFocus>
                 Next ↵

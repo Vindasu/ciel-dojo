@@ -10,6 +10,7 @@ import { Setup } from './components/Setup'
 import { Stats } from './components/Stats'
 import type { Kind } from './data/types'
 import { loadEncrypted, logout as authLogout, persistSession, restoreSession, saveEncrypted, type Session } from './lib/auth'
+import { victoryRun } from './lib/cats'
 import { freshData, pickSession, recordAnswer, type UserData } from './lib/progress'
 import type { QuizCfg, QuizResult, View } from './types'
 
@@ -165,6 +166,7 @@ export default function App() {
           go={go}
           onGrade={onAnswer}
           onDone={(n, c) => {
+            if (n >= 10 && c / n >= 0.8) victoryRun(2)
             setData((d) => ({ ...d, sessions: [...d.sessions.slice(-499), { at: Date.now(), mode: 'flash', section: 'kanji', n, correct: c, ms: 0, bestStreak: 0 }] }))
             go({ v: 'home' })
           }}

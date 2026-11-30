@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { KIND_INFO, PASS } from '../data/format'
 import type { Kind } from '../data/types'
-import { catParade, meow } from '../lib/cats'
+import { CAT_NAME, catLine, meow, spawnCat, victoryRun, type LineKind } from '../lib/cats'
 import type { QuizResult, View } from '../types'
 import { Cat } from './Cat'
 import { Rich } from './Rich'
@@ -25,15 +25,27 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
     byKind.set(a.q.kind, [v[0] + (a.correct ? 1 : 0), v[1] + 1])
   }
 
+  const mockPassed =
+    cfg.mode === 'mock' && cfg.level
+      ? cfg.paper?.scoring === 'listen'
+        ? Math.round(pct * 60) >= PASS[cfg.level].listen
+        : Math.round(pct * 120) >= PASS[cfg.level].lk
+      : false
+  // victorious = 80%+ on a real session, any perfect run of 3+, or clearing a mock paper's minimum
+  const victorious = (pct >= 0.8 && n >= 5) || (pct === 1 && n >= 3) || (mockPassed && pct >= 0.6)
+  const tier: LineKind = victorious ? 'great' : pct >= 0.5 ? 'good' : 'low'
+  const [lines] = useState(() => ({ shuna: catLine(tier, 'shuna'), beni: catLine(tier, 'beni') }))
+
   useEffect(() => {
-    if (pct >= 0.8 && n >= 5) {
-      meow(sound)
-      catParade(pct === 1 ? 10 : 6)
-    }
-  }, [pct, n, sound])
+    if (!victorious) return
+    meow(sound)
+    victoryRun(pct === 1 ? 4 : 3)
+    const t = setTimeout(() => meow(sound), 900)
+    return () => clearTimeout(t)
+  }, [victorious, pct, sound])
 
   const mood = pct >= 0.8 ? 'happy' : pct >= 0.5 ? 'idle' : 'sad'
-  const line = pct === 1 ? 'かんぺき！ Perfect!' : pct >= 0.8 ? 'すごい！ Great job!' : pct >= 0.6 ? 'いいね！ Getting there.' : 'だいじょうぶ — the cats believe in you.'
+  const line = pct === 1 ? 'かんぺき！ Perfect!' : victorious ? 'しょうり！ Victory!' : pct >= 0.6 ? 'いいね！ Getting there.' : 'だいじょうぶ — keep going!'
 
   // Mock: rough scaled estimate for the scoring section this paper feeds.
   let mockNote: React.ReactNode = null
@@ -59,8 +71,28 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
   return (
     <main className="results">
       <section className="card res-hero">
-        <Cat type={pct >= 0.5 ? 'shuna' : 'beni'} scale={7} mood={mood} bubble={pct >= 0.8 ? 'えらい！' : pct >= 0.5 ? 'にゃ' : 'mrrp…'} />
+        <div className="res-cats">
+          <Cat
+            type="shuna"
+            scale={7}
+            mood={mood}
+            bubble={victorious ? 'えらい！' : pct >= 0.5 ? 'にゃ' : 'mrrp…'}
+            onClick={() => { meow(sound); spawnCat('shuna', victorious ? 'やったー！' : undefined, { dur: 2000, hop: true, scale: 5 }) }}
+          />
+          <Cat
+            type="beni"
+            scale={7}
+            flip
+            mood={mood}
+            bubble={victorious ? 'ばんざい！' : undefined}
+            onClick={() => { meow(sound); spawnCat('beni', victorious ? 'にゃっほー！' : undefined, { dur: 2000, hop: true, scale: 5 }) }}
+          />
+        </div>
         <h1>{line}</h1>
+        <div className="cat-quotes">
+          <p className="cat-says cs-shuna"><b>{CAT_NAME.shuna}</b> {lines.shuna}</p>
+          <p className="cat-says cs-beni"><b>{CAT_NAME.beni}</b> {lines.beni}</p>
+        </div>
         <p className="big-score">
           {c}<span>/{n}</span>
         </p>
@@ -73,6 +105,9 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
         <div className="res-actions">
           <button className="btn primary big" onClick={again}>Go again</button>
           <button className="btn big" onClick={() => go({ v: 'home' })}>Home</button>
+          {victorious && (
+            <button className="btn big" onClick={() => { meow(sound); victoryRun(2) }}>🐾 Victory lap!</button>
+          )}
         </div>
       </section>
 

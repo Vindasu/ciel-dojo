@@ -1,6 +1,6 @@
 import { EXAM_DATE, SECTION_INFO } from '../data/format'
 import type { LevelPick, Section } from '../data/types'
-import { meow, spawnCat } from '../lib/cats'
+import { CAT_NAME, meow, spawnCat } from '../lib/cats'
 import { questionsFor } from '../lib/gen'
 import { accuracy, dayKey, dayStreak, dueCount, mastered, pickSession, type UserData } from '../lib/progress'
 import type { QuizCfg, View } from '../types'
@@ -27,6 +27,19 @@ export function Home({
   const all = questionsFor(data.level)
   const due = dueCount(all, data)
   const mistakes = all.filter((q) => (data.items[q.id]?.s ?? 0) > 0 && (data.items[q.id]?.b ?? 0) <= 1).length
+
+  const tip: [keyof typeof CAT_NAME, string] =
+    days === 1
+      ? ['shuna', 'The test is tomorrow. Light review, pack your 受験票, and sleep early. That is an order.']
+      : days <= 0
+        ? ['beni', 'You did it!! Whatever happens, we are SO proud of you!']
+        : today.n === 0
+          ? ['beni', 'Ooh, a fresh day! One quick rapid-fire round? Pleeease?']
+          : mistakes > 0
+            ? ['shuna', `I have been guarding your ${mistakes} tricky ones. Review them before they escape.`]
+            : due > 0
+              ? ['shuna', `${due} cards are due. Shuna-chan is watching.`]
+              : ['beni', `${today.n} answers today! Benimaru-kun is doing happy zoomies.`]
 
   const rapidMix = () =>
     start({
@@ -77,6 +90,9 @@ export function Home({
             <span className="lbl">cards due</span>
           </div>
         </div>
+        <p className={`cat-says hero-say cs-${tip[0]}`}>
+          <b>{CAT_NAME[tip[0]]}</b> {tip[1]}
+        </p>
         <div className="hero-actions">
           <button className="btn primary big" onClick={rapidMix}>⚡ Rapid-fire mix</button>
           <button className="btn big" onClick={review} disabled={!mistakes}>

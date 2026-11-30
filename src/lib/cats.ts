@@ -88,16 +88,24 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 
 let catCount = 0
-/** A cat strolls (or hops) across the bottom of the screen, sometimes with a speech bubble. */
-export function spawnCat(type: CatName, bubbleText?: string) {
-  if (catCount >= 30) return
+interface RunOpts {
+  /** ms to cross the screen */ dur?: number
+  hop?: boolean
+  scale?: number
+  fromLeft?: boolean
+  /** px from the bottom */ bottom?: number
+}
+/** A cat strolls (or sprints / hops) across the screen, sometimes with a speech bubble. */
+export function spawnCat(type: CatName, bubbleText?: string, opts: RunOpts = {}) {
+  if (catCount >= 40) return
   catCount++
   const rows = rowsFor(type)
   const h = rows.length + 1
-  const scale = [3, 4, 4, 5][(Math.random() * 4) | 0]
+  const scale = opts.scale ?? [3, 4, 4, 5][(Math.random() * 4) | 0]
   const el = document.createElement('div')
   el.className = 'walker'
-  el.style.bottom = `calc(${(10 + Math.random() * Math.min(160, innerHeight * 0.22)) | 0}px + env(safe-area-inset-bottom, 0px))`
+  const bottom = opts.bottom ?? (10 + Math.random() * Math.min(160, innerHeight * 0.22)) | 0
+  el.style.bottom = `calc(${bottom}px + env(safe-area-inset-bottom, 0px))`
   el.style.zIndex = String(45 + scale)
   const cv = document.createElement('canvas')
   cv.width = 14
@@ -115,20 +123,22 @@ export function spawnCat(type: CatName, bubbleText?: string) {
   document.body.appendChild(el)
   const c = cv.getContext('2d')!
   c.imageSmoothingEnabled = false
-  const fromLeft = Math.random() < 0.35
+  const fromLeft = opts.fromLeft ?? Math.random() < 0.35
   const t0 = performance.now()
-  const dur = reduced() ? 2200 : rnd(3200, 7000)
+  const dur = reduced() ? 2200 : (opts.dur ?? rnd(3200, 7000))
   const span = innerWidth + 20 + 14 * scale
-  const hop = rnd(0, 1) < 0.3
+  const hop = opts.hop ?? rnd(0, 1) < 0.3
   const ph = rnd(0, 6)
+  // running cats move their legs faster
+  const frameMs = dur < 2600 ? 80 : 150
   if (fromLeft) cv.style.transform = 'scaleX(-1)'
   const step = (t: number) => {
     const k = Math.min(1, (t - t0) / dur)
     const x = fromLeft ? -14 * scale - 10 + k * span : innerWidth + 10 - k * span
-    const y = hop ? -Math.abs(Math.sin(t / 180 + ph)) * 14 : 0
+    const y = hop ? -Math.abs(Math.sin(t / (frameMs * 1.2) + ph)) * (scale * 4) : 0
     el.style.transform = `translate(${x}px,${y}px)`
     c.clearRect(0, 0, 14, h)
-    drawSprite(c, rows, 1, Math.floor(t / 150) % 2)
+    drawSprite(c, rows, 1, Math.floor(t / frameMs) % 2)
     if (k < 1) requestAnimationFrame(step)
     else {
       el.remove()
@@ -141,4 +151,61 @@ export function spawnCat(type: CatName, bubbleText?: string) {
 /** Parade: several cats, alternating, for celebrations. */
 export function catParade(n = 6) {
   for (let i = 0; i < n; i++) setTimeout(() => spawnCat(i % 2 ? 'beni' : 'shuna'), i * 260)
+}
+
+const VICTORY_SHOUTS: Record<CatName, string[]> = {
+  shuna: ['やったー！', 'Shuna-chan wins!', 'ごうかく！', 'えらい！', 'かんぺき〜'],
+  beni: ['にゃっほー！', 'Benimaru-kun zoomies!', 'すごい！', 'ばんざい！', 'victory snacks?'],
+}
+/** Victory lap: Shuna-chan and Benimaru-kun sprint and bounce across the whole screen, both directions. */
+export function victoryRun(waves = 3) {
+  const lanes = [0.08, 0.3, 0.52, 0.74]
+  let i = 0
+  for (let w = 0; w < waves; w++) {
+    for (const lane of lanes) {
+      const type: CatName = i % 2 ? 'beni' : 'shuna'
+      const fromLeft = (w + lanes.indexOf(lane)) % 2 === 0
+      const shout = Math.random() < 0.5 ? VICTORY_SHOUTS[type][(Math.random() * VICTORY_SHOUTS[type].length) | 0] : ''
+      setTimeout(
+        () => spawnCat(type, shout, { dur: rnd(1500, 2400), hop: true, scale: [4, 5, 6][(Math.random() * 3) | 0], fromLeft, bottom: (innerHeight * lane) | 0 }),
+        w * 650 + lanes.indexOf(lane) * 140 + Math.random() * 120,
+      )
+      i++
+    }
+  }
+}
+
+// ---------- named lines for feedback & results ----------
+export const CAT_NAME: Record<CatName, string> = { shuna: 'Shuna-chan', beni: 'Benimaru-kun' }
+
+const LINES = {
+  correct: {
+    shuna: ['せいかい！ Naturally.', 'Hmph. Acceptable. ...Very good.', 'You may pet me now.', 'すごい！ I knew you could.', 'As expected of my human.'],
+    beni: ['YES! にゃん！', '*happy zoomies*', 'You did it!! Snack?', 'じょうず！ So smart!', '*headbutts you proudly*'],
+  },
+  wrong: {
+    shuna: ['Mrrp. Look again.', 'Even queens slip. Try once more.', 'だいじょうぶ. We review it soon.', '*slow blink of encouragement*'],
+    beni: ['Aww. It’s okay!', '*flops on your notes* again!', 'ドンマイ！ Next one!', 'Benimaru-kun believes in you!'],
+  },
+  timeout: {
+    shuna: ['じかん！ Faster, human.', 'Time’s up — I was napping too.'],
+    beni: ['Too slow! Like me after dinner.', 'じかん切れ… next!'],
+  },
+  great: {
+    shuna: ['Shuna-chan is extremely proud. Do not tell anyone.', 'You are ready, my human. ごうかく間違いなし！'],
+    beni: ['Benimaru-kun is doing victory zoomies!!', 'BEST HUMAN. Treats for everyone!'],
+  },
+  good: {
+    shuna: ['Good work. A little more polish.', 'Shuna-chan approves. Mostly.'],
+    beni: ['So close to perfect! Again?', 'Benimaru-kun says: one more round!'],
+  },
+  low: {
+    shuna: ['We study the misses together. Look below.', 'Shuna-chan will guard your mistakes list.'],
+    beni: ['It’s okay!! Every cat falls off the couch.', 'Benimaru-kun brought you a toy. Try again?'],
+  },
+}
+export type LineKind = keyof typeof LINES
+export function catLine(kind: LineKind, type: CatName) {
+  const l = LINES[kind][type]
+  return l[(Math.random() * l.length) | 0]
 }
