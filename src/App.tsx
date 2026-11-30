@@ -12,6 +12,7 @@ import type { Kind } from './data/types'
 import { loadEncrypted, logout as authLogout, persistSession, restoreSession, saveEncrypted, type Session } from './lib/auth'
 import { victoryRun } from './lib/cats'
 import { freshData, pickSession, recordAnswer, type UserData } from './lib/progress'
+import { Sync, type SyncState } from './lib/sync'
 import type { QuizCfg, QuizResult, View } from './types'
 
 export default function App() {
@@ -21,6 +22,8 @@ export default function App() {
   const [booting, setBooting] = useState(true)
   const saveTimer = useRef<number>(0)
   const latest = useRef<UserData | null>(null)
+  const syncRef = useRef<Sync | null>(null)
+  const [syncState, setSyncState] = useState<SyncState>({ status: 'off' })
 
   const open = useCallback(async (s: Session) => {
     let d: UserData | null = null
@@ -35,6 +38,25 @@ export default function App() {
     const merged = { ...freshData(), ...(d ?? {}) }
     latest.current = merged
     setDataState(merged)
+    // cloud sync: pull other devices' progress, merge, push back
+    syncRef.current?.stop()
+    syncRef.current = null
+    const st = Sync.stateFor(s)
+    setSyncState(st)
+    if (st.status === 'syncing') {
+      const sync = new Sync(
+        s,
+        () => latest.current!,
+        (remoteMerged) => {
+          latest.current = remoteMerged
+          setDataState(remoteMerged)
+          saveEncrypted(s, remoteMerged)
+        },
+        setSyncState,
+      )
+      syncRef.current = sync
+      sync.pull()
+    }
   }, [])
 
   useEffect(() => {
@@ -52,6 +74,7 @@ export default function App() {
         clearTimeout(saveTimer.current)
         saveTimer.current = window.setTimeout(() => {
           if (session && latest.current) saveEncrypted(session, latest.current)
+          syncRef.current?.schedule()
         }, 400)
         return next
       })
@@ -59,13 +82,22 @@ export default function App() {
     [session],
   )
 
-  // flush on tab close
+  // save + sync when the tab is hidden/closed; pull other devices' progress when it comes back
   useEffect(() => {
     const flush = () => {
       if (session && latest.current) saveEncrypted(session, latest.current)
+      syncRef.current?.flush(true)
+    }
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flush()
+      else syncRef.current?.pull()
     }
     window.addEventListener('pagehide', flush)
-    return () => window.removeEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onVis)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onVis)
+    }
   }, [session])
 
   const go = useCallback((v: View) => {
@@ -137,6 +169,10 @@ export default function App() {
 
   const doLogout = () => {
     if (session && latest.current) saveEncrypted(session, latest.current)
+    syncRef.current?.flush(true)
+    syncRef.current?.stop()
+    syncRef.current = null
+    setSyncState({ status: 'off' })
     authLogout()
     setSession(null)
     setDataState(null)
@@ -157,7 +193,7 @@ export default function App() {
   const level4or5: 4 | 5 = data.level === 'N5' ? 5 : 4
   return (
     <>
-      {view.v === 'home' && <Home user={session.user} data={data} setLevel={(l) => setData((d) => ({ ...d, level: l }))} go={go} start={start} />}
+      {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} go={go} start={start} />}
       {view.v === 'setup' && <Setup section={view.section} data={data} go={go} start={start} />}
       {view.v === 'quiz' && (
         <Quiz key={view.key} cfg={view.cfg} sound={data.sound} rate={data.speechRate} onAnswer={onAnswer} onFinish={onFinish} onQuit={() => go({ v: 'home' })} />
@@ -175,7 +211,7 @@ export default function App() {
         />
       )}
       {view.v === 'results' && <Results res={view.res} sound={data.sound} go={go} again={() => again(view.res)} />}
-      {view.v === 'stats' && <Stats data={data} session={session} go={go} setData={setData} logout={doLogout} />}
+      {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} />}
       {view.v === 'guide' && <Guide go={go} level={level4or5} />}
       {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
       <div className="stars" aria-hidden />

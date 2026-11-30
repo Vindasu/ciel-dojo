@@ -502,3 +502,17 @@ button.cat { cursor: pointer; }
   background: var(--pink); color: #2b1630; padding: 0 5px; box-shadow: var(--px); --bc: #7a3c5c;
 }
 .home, .results { padding-bottom: 70px; }
+
+/* ---------- sync badge ---------- */
+.sync-badge {
+  appearance: none; border: 0; cursor: pointer; margin-left: 10px; vertical-align: middle;
+  font-family: var(--f-ui); font-weight: 700; font-size: 0.72rem; padding: 2px 8px; color: var(--ink2);
+  background: var(--bg0); box-shadow: var(--px); --bc: var(--line);
+}
+.sync-badge small { color: var(--ink3); }
+.sb-ok { --bc: var(--mint); color: var(--mint); }
+.sb-syncing { --bc: var(--blue); color: var(--blue); }
+.sb-offline, .sb-relogin { --bc: var(--peach); color: var(--peach); }
+.sb-error { --bc: var(--ng); color: var(--ng); }
+.sync-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sync-row .sync-badge { margin-left: 0; font-size: 0.85rem; padding: 6px 10px; }

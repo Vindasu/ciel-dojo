@@ -153,3 +153,37 @@ export function dayStreak(data: UserData) {
   }
   return streak
 }
+
+/**
+ * Combine progress from two devices. Nothing is lost:
+ * - each card keeps whichever copy was answered most recently (its schedule is the latest)
+ * - per-day counts keep the larger tally (a day is usually studied on one device)
+ * - session and mock histories are unioned by timestamp
+ * - settings come from `local` (this device)
+ */
+export function mergeData(local: UserData, remote: UserData): UserData {
+  const items: Record<string, ItemStat> = { ...remote.items }
+  for (const [id, it] of Object.entries(local.items)) {
+    const r = items[id]
+    if (!r || it.l > r.l || (it.l === r.l && it.s > r.s)) items[id] = it
+  }
+  const days: UserData['days'] = { ...remote.days }
+  for (const [k, d] of Object.entries(local.days)) {
+    const r = days[k]
+    days[k] = !r ? d : d.n >= r.n ? d : r
+  }
+  const byAt = <T extends { at: number }>(a: T[], b: T[]) => {
+    const m = new Map<number, T>()
+    for (const x of [...b, ...a]) m.set(x.at, x)
+    return [...m.values()].sort((x, y) => x.at - y.at)
+  }
+  return {
+    ...remote,
+    ...local,
+    items,
+    days,
+    sessions: byAt(local.sessions, remote.sessions).slice(-500),
+    mocks: byAt(local.mocks, remote.mocks),
+    bestStreak: Math.max(local.bestStreak, remote.bestStreak),
+  }
+}

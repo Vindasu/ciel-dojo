@@ -6,18 +6,25 @@ import { byId, questionsFor } from '../lib/gen'
 import { accuracy, dayKey, dayStreak, mastered, type UserData } from '../lib/progress'
 import type { View } from '../types'
 import { Rich } from './Rich'
+import { SyncBadge } from './SyncBadge'
+import type { SyncState } from '../lib/sync'
+import { cloudEnabled } from '../lib/cloud'
 
 const SECTIONS: Section[] = ['kanji', 'vocab', 'grammar', 'reading', 'listening']
 
 export function Stats({
   data,
   session,
+  sync,
+  syncNow,
   go,
   setData,
   logout,
 }: {
   data: UserData
   session: Session
+  sync: SyncState
+  syncNow: () => void
   go: (v: View) => void
   setData: (f: (d: UserData) => UserData) => void
   logout: () => void
@@ -199,6 +206,18 @@ export function Stats({
 
       <section className="card settings">
         <h2 className="h-mini">Settings</h2>
+        <div className="sync-row">
+          <SyncBadge sync={sync} />
+          {cloudEnabled && sync.status !== 'relogin' && (
+            <button className="btn" onClick={syncNow}>⟳ Sync now</button>
+          )}
+        </div>
+        <p className="fine">
+          {sync.msg ??
+            (cloudEnabled
+              ? 'Cloud sync is on: log in with the same username and password on any device and your progress follows you. It is end-to-end encrypted — the server only ever stores scrambled data.'
+              : 'Progress is saved on this device. Use the backup below to move it to another device.')}
+        </p>
         <label className="check">
           <input type="checkbox" checked={data.sound} onChange={(e) => setData((d) => ({ ...d, sound: e.target.checked }))} />
           <span>Sound effects &amp; meows</span>

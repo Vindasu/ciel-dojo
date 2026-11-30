@@ -20,6 +20,19 @@ Plus **漢字** drills/flashcards (kanji meaning & 音/訓) and a **模擬試験
 - Performance: daily activity, per-section and per-問題 accuracy, mastery, weakest items, mock history
 - Accounts: username + password, PBKDF2 (310k) verifier, progress AES-GCM encrypted per user, login throttling, strict CSP in the production build. Data stays in the browser; use **Stats → Download encrypted backup** to move devices.
 
+## Cloud sync (optional, end-to-end encrypted)
+
+Progress syncs across devices through a free Supabase project. The browser encrypts
+everything before upload; the server stores only ciphertext and a hash of a
+password-derived access token.
+
+1. Create a Supabase project, open **SQL Editor**, paste `supabase/schema.sql`, run it.
+2. Copy the **Project URL** and the **publishable / anon key** (Project Settings → API Keys).
+3. In this GitHub repo: **Settings → Secrets and variables → Actions → Variables**, add
+   `SYNC_URL` and `SYNC_KEY`, then re-run the deploy workflow.
+
+Without these variables the app works exactly the same, saving on the device only.
+
 ## Run locally
 
 ```

@@ -6,18 +6,22 @@ import { accuracy, dayKey, dayStreak, dueCount, mastered, pickSession, type User
 import type { QuizCfg, View } from '../types'
 import { Cat } from './Cat'
 import { Fetch } from './Fetch'
+import { SyncBadge } from './SyncBadge'
+import type { SyncState } from '../lib/sync'
 
 const SECTIONS: Section[] = ['kanji', 'vocab', 'grammar', 'reading', 'listening']
 
 export function Home({
   user,
   data,
+  sync,
   setLevel,
   go,
   start,
 }: {
   user: string
   data: UserData
+  sync: SyncState
   setLevel: (l: LevelPick) => void
   go: (v: View) => void
   start: (cfg: QuizCfg) => void
@@ -58,6 +62,7 @@ export function Home({
         <div className="who">
           <span className="hello">おかえり、</span>
           <b>{user}</b>
+          <SyncBadge sync={sync} onClick={() => go({ v: 'stats' })} />
         </div>
         <div className="levelbox" role="radiogroup" aria-label="JLPT level">
           {(['N5', 'N4', 'N4+N5'] as LevelPick[]).map((l) => (

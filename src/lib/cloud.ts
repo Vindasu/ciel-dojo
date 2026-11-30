@@ -1,0 +1,52 @@
+// Thin client for the Supabase RPC functions in supabase/schema.sql.
+// Configured at build time; when unset, cloud sync is simply off.
+
+const URL = (import.meta.env.VITE_SYNC_URL as string | undefined)?.replace(/\/+$/, '')
+const KEY = import.meta.env.VITE_SYNC_KEY as string | undefined
+
+export const cloudEnabled = Boolean(URL && KEY)
+
+export class CloudError extends Error {
+  code: string
+  constructor(code: string) {
+    super(code)
+    this.code = code
+  }
+}
+
+export async function rpc<T>(fn: 'vault_salt' | 'vault_get' | 'vault_put', args: Record<string, unknown>, keepalive = false): Promise<T> {
+  if (!cloudEnabled) throw new CloudError('off')
+  let res: Response
+  try {
+    res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      // Legacy anon keys are JWTs and go in both headers; new publishable keys (sb_publishable_…) only in apikey.
+      headers: {
+        apikey: KEY!,
+        ...(KEY!.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {}),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(args),
+      keepalive,
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+    })
+  } catch {
+    throw new CloudError('offline')
+  }
+  if (!res.ok) throw new CloudError(`http-${res.status}`)
+  return (await res.json()) as T
+}
+
+export interface VaultGet {
+  data?: string
+  version?: number
+  updated_at?: string
+  error?: 'missing' | 'auth' | 'locked'
+}
+export interface VaultPut {
+  ok?: boolean
+  version?: number
+  error?: 'auth' | 'locked' | 'conflict'
+  data?: string
+}

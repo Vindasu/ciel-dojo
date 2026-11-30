@@ -4,8 +4,12 @@
 //    from their password, so another person on the same browser can't read or
 //    tamper with it without the password
 //  • repeated failed logins are throttled
-// This keeps progress private per user on a device; it is not a substitute for a
+// With cloud sync configured (see cloud.ts) the same ciphertext is mirrored to the
+// server, which never sees the password or key. Without it,
+// this keeps progress private per user on a device; it is not a substitute for a
 // real backend and the data never leaves the device unless exported.
+
+import { cloudEnabled, rpc, type VaultGet } from './cloud'
 
 const ITER = 310_000
 const USERS_KEY = 'ciel.users.v1'
@@ -44,7 +48,13 @@ async function derive(password: string, salt: Uint8Array, iter: number) {
   )
   const verifier = b64(await crypto.subtle.digest('SHA-256', bits.slice(0, 32)))
   const keyBytes = bits.slice(32, 64)
-  return { verifier, keyBytes }
+  // Cloud access token: independent of both the local verifier and the AES key.
+  const tag = enc.encode('ciel-sync-v1')
+  const tok = new Uint8Array(tag.length + 32)
+  tok.set(tag)
+  tok.set(bits.slice(0, 32), tag.length)
+  const token = b64(await crypto.subtle.digest('SHA-256', tok))
+  return { verifier, keyBytes, token }
 }
 
 function timingSafeEqual(a: string, b: string) {
@@ -58,6 +68,12 @@ export interface Session {
   user: string
   key: CryptoKey
   keyBytes: Uint8Array
+  /** cloud-sync access token (absent for sessions saved before sync existed) */
+  token?: string
+}
+
+export function accountOf(user: string): UserRecord | undefined {
+  return users()[user]
 }
 
 async function importKey(bytes: Uint8Array) {
@@ -97,11 +113,19 @@ export async function register(user: string, password: string): Promise<Session>
   if (password.length < 8) throw new Error('Password must be at least 8 characters.')
   const all = users()
   if (all[u]) throw new Error('That username already exists on this device.')
+  if (cloudEnabled) {
+    try {
+      const taken = await rpc<{ salt: string } | null>('vault_salt', { p_user: u })
+      if (taken) throw new Error('That username is taken — if it’s yours, use Log in instead.')
+    } catch (e) {
+      if (!(e instanceof Error) || !('code' in e)) throw e // offline: allow, sync claims it later
+    }
+  }
   const salt = crypto.getRandomValues(new Uint8Array(16))
-  const { verifier, keyBytes } = await derive(password, salt, ITER)
+  const { verifier, keyBytes, token } = await derive(password, salt, ITER)
   all[u] = { salt: b64(salt), verifier, iter: ITER, created: Date.now() }
   localStorage.setItem(USERS_KEY, JSON.stringify(all))
-  return { user: u, key: await importKey(keyBytes), keyBytes }
+  return { user: u, key: await importKey(keyBytes), keyBytes, token }
 }
 
 export async function login(user: string, password: string): Promise<Session> {
@@ -109,19 +133,51 @@ export async function login(user: string, password: string): Promise<Session> {
   const wait = lockedFor(u)
   if (wait > 0) throw new Error(`Too many tries — wait ${Math.ceil(wait / 1000)}s.`)
   const rec = users()[u]
+  // Not on this device yet? Pull the account down from the cloud.
+  if (!rec && cloudEnabled) return loginFromCloud(u, password)
   // Always run the KDF so timing doesn't reveal whether the user exists.
-  const { verifier, keyBytes } = await derive(password, rec ? unb64(rec.salt) : new Uint8Array(16), rec?.iter ?? ITER)
+  const { verifier, keyBytes, token } = await derive(password, rec ? unb64(rec.salt) : new Uint8Array(16), rec?.iter ?? ITER)
   if (!rec || !timingSafeEqual(verifier, rec.verifier)) {
     recordFail(u)
     throw new Error('Wrong username or password.')
   }
   clearFails(u)
-  return { user: u, key: await importKey(keyBytes), keyBytes }
+  return { user: u, key: await importKey(keyBytes), keyBytes, token }
+}
+
+async function loginFromCloud(u: string, password: string): Promise<Session> {
+  let meta: { salt: string; iter: number } | null
+  try {
+    meta = await rpc<{ salt: string; iter: number } | null>('vault_salt', { p_user: u })
+  } catch {
+    throw new Error('Can’t reach the cloud to find that account — check your connection.')
+  }
+  if (!meta) {
+    recordFail(u)
+    throw new Error('Wrong username or password.')
+  }
+  const { verifier, keyBytes, token } = await derive(password, unb64(meta.salt), meta.iter)
+  const got = await rpc<VaultGet>('vault_get', { p_user: u, p_token: token })
+  if (got.error === 'locked') throw new Error('Too many wrong tries — wait a few minutes.')
+  if (got.error || !got.data) {
+    recordFail(u)
+    throw new Error('Wrong username or password.')
+  }
+  const key = await importKey(keyBytes)
+  // make sure it decrypts before saving anything locally
+  const box = JSON.parse(got.data)
+  await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct))
+  const all = users()
+  all[u] = { salt: meta.salt, verifier, iter: meta.iter, created: Date.now() }
+  localStorage.setItem(USERS_KEY, JSON.stringify(all))
+  localStorage.setItem(DATA_PREFIX + u, got.data)
+  clearFails(u)
+  return { user: u, key, keyBytes, token }
 }
 
 /** Keep the session for this tab (or across restarts when remember=true). */
 export function persistSession(s: Session, remember: boolean) {
-  const v = JSON.stringify({ user: s.user, k: b64(s.keyBytes) })
+  const v = JSON.stringify({ user: s.user, k: b64(s.keyBytes), t: s.token })
   sessionStorage.setItem(SESSION_KEY, v)
   if (remember) localStorage.setItem(SESSION_KEY, v)
   else localStorage.removeItem(SESSION_KEY)
@@ -131,10 +187,10 @@ export async function restoreSession(): Promise<Session | null> {
   const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY)
   if (!raw) return null
   try {
-    const { user, k } = JSON.parse(raw)
+    const { user, k, t } = JSON.parse(raw)
     if (!users()[user]) return null
     const keyBytes = unb64(k)
-    return { user, key: await importKey(keyBytes), keyBytes }
+    return { user, key: await importKey(keyBytes), keyBytes, token: typeof t === 'string' ? t : undefined }
   } catch {
     return null
   }
@@ -146,10 +202,22 @@ export function logout() {
 }
 
 // ---------- encrypted storage ----------
-export async function saveEncrypted(s: Session, data: unknown) {
+export async function sealJSON(s: Session, data: unknown): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, s.key, enc.encode(JSON.stringify(data)))
-  localStorage.setItem(DATA_PREFIX + s.user, JSON.stringify({ iv: b64(iv), ct: b64(ct) }))
+  return JSON.stringify({ iv: b64(iv), ct: b64(ct) })
+}
+
+export async function openJSON<T>(s: Session, sealed: string): Promise<T> {
+  const { iv, ct } = JSON.parse(sealed)
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, s.key, unb64(ct))
+  return JSON.parse(dec.decode(pt)) as T
+}
+
+export async function saveEncrypted(s: Session, data: unknown) {
+  const sealed = await sealJSON(s, data)
+  localStorage.setItem(DATA_PREFIX + s.user, sealed)
+  return sealed
 }
 
 export async function loadEncrypted<T>(s: Session): Promise<T | null> {
