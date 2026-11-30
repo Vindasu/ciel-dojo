@@ -1,6 +1,6 @@
 # にゃんこ道場 · Ciel JLPT Dojo
 
-Rapid-fire, Anki-style JLPT **N5 / N4** practice with Shuna and Benimaru, the royal pixel cats.
+Rapid-fire, Anki-style JLPT **N5 / N4** practice with Shuna-chan (the Siamese) and Benimaru-kun (the brown floof), the royal pixel cats.
 React + TypeScript + Vite, static — hosts on GitHub Pages.
 
 ## What's inside

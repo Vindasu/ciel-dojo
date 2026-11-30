@@ -42,7 +42,7 @@ export function Cat({
       className={`cat cat-${mood}`}
       onClick={onClick}
       type={onClick ? 'button' : undefined}
-      aria-label={onClick ? (type === 'shuna' ? 'Pet Shuna' : 'Pet Benimaru') : undefined}
+      aria-label={onClick ? (type === 'shuna' ? 'Pet Shuna-chan' : 'Pet Benimaru-kun') : undefined}
     >
       {bubble ? <span className="bubble">{bubble}</span> : null}
       {mood === 'sleep' ? <span className="zzz">z</span> : null}

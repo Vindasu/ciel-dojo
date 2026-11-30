@@ -1,7 +1,7 @@
 // The royal felines from name-day-quest.html — same sprite rows, palette, 2-frame bob
 // (150 ms), walk-across animation and triangle-wave meow.
-//   Shuna    — the tortie-point Siamese
-//   Benimaru — the brown floof
+//   Shuna-chan   — the tortie-point Siamese
+//   Benimaru-kun — the brown floof
 
 export type CatName = 'shuna' | 'beni'
 
