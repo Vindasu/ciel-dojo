@@ -532,3 +532,6 @@ button.cat { cursor: pointer; }
 .display, .fc-kanji { font-weight: 500; }
 .prompt, .passage-text, .choice .txt, .script { font-weight: 500; }
 .prompt.small { font-family: var(--f-ui); }
+.fc-read .oku { color: var(--ink3); }
+.fc-read .kun-w { color: var(--ink3); font-size: 0.8em; margin-left: 2px; }
+.fc-note { font-size: 0.72rem; color: var(--ink3); font-family: var(--f-ui); }

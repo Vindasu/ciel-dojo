@@ -301,3 +301,15 @@ function parse(src: string, l: Level): KanjiEntry[] {
 }
 
 export const KANJI: KanjiEntry[] = [...parse(N5, 5), ...parse(N4, 4)]
+
+/** "き.る、つ.く" → "き(る)、つ(く)" — the part in parentheses is the okurigana (hiragana written after the kanji). */
+export const kunText = (kun: string) => kun.replace(/([^、.]+)\.([^、]+)/g, '$1($2)')
+
+/** Split one kun reading into the kanji's own reading and the okurigana: "き.る" → { stem: "き", oku: "る" }. */
+export const kunParts = (kun: string) =>
+  kun === '—'
+    ? []
+    : kun.split('、').map((r) => {
+        const [stem, oku = ''] = r.split('.')
+        return { stem, oku }
+      })

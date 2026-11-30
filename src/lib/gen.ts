@@ -1,5 +1,5 @@
 import { grammarQuestions } from '../data/grammar'
-import { KANJI } from '../data/kanji'
+import { KANJI, kunText } from '../data/kanji'
 import { listeningQuestions } from '../data/listening'
 import { readingQuestions } from '../data/reading'
 import type { Kind, LevelPick, Question, Section, VocabEntry } from '../data/types'
@@ -190,9 +190,9 @@ function genKanji(): Question[] {
       display: k.k,
       choices: mc,
       answer: mc.indexOf(k.m),
-      explain: `${k.k} — ${k.m}\n音: ${k.on}　訓: ${k.kun}`,
+      explain: `${k.k} — ${k.m}\n音: ${k.on}　訓: ${kunText(k.kun)}`,
     })
-    const fmt = (o: { on: string; kun: string }) => `${o.on}　/　${o.kun}`
+    const fmt = (o: { on: string; kun: string }) => `${o.on}　/　${kunText(o.kun)}`
     const yomis = shuffleWith(same, r)
       .map(fmt)
       .filter((y) => y !== fmt(k))
@@ -207,7 +207,7 @@ function genKanji(): Question[] {
       display: k.k,
       choices: yc,
       answer: yc.indexOf(fmt(k)),
-      explain: `${k.k} — ${k.m}\n音: ${k.on}　訓: ${k.kun}`,
+      explain: `${k.k} — ${k.m}\n音: ${k.on}　訓: ${kunText(k.kun)}`,
     })
   }
   return out

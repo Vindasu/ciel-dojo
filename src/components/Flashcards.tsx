@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { KANJI } from '../data/kanji'
+import { KANJI, kunParts } from '../data/kanji'
 import { VOCAB } from '../data/vocab'
 import { chime, spawnCat } from '../lib/cats'
 import { levelMatch } from '../lib/gen'
@@ -98,7 +98,22 @@ export function Flashcards({
           <span className="fc-back">
             <span className="fc-mean">{card.m}</span>
             <span className="fc-read"><b>音</b> {card.on}</span>
-            <span className="fc-read"><b>訓</b> {card.kun}</span>
+            <span className="fc-read">
+              <b>訓</b>{' '}
+              {kunParts(card.kun).length === 0
+                ? '—'
+                : kunParts(card.kun).map(({ stem, oku }, i) => (
+                    <span key={i} className="kun">
+                      {i > 0 && '、'}
+                      {stem}
+                      {oku && <span className="oku">{oku}</span>}
+                      {oku && <small className="kun-w">（{card.k}{oku}）</small>}
+                    </span>
+                  ))}
+            </span>
+            {kunParts(card.kun).some((p) => p.oku) && (
+              <span className="fc-note">dimmed = okurigana, the hiragana written after the kanji</span>
+            )}
             {examples.length > 0 && (
               <span className="fc-ex">
                 {examples.map((v) => (
