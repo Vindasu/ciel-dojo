@@ -1,0 +1,155 @@
+import type { Kind, LevelPick, Question, Section } from '../data/types'
+
+export interface ItemStat {
+  /** times seen */ s: number
+  /** times correct */ c: number
+  /** Leitner box 0-6 */ b: number
+  /** due timestamp */ d: number
+  /** total answer ms (correct + wrong) */ t: number
+  /** last seen */ l: number
+}
+
+export interface SessionLog {
+  at: number
+  mode: 'drill' | 'flash' | 'mock' | 'review' | 'mix'
+  section?: Section
+  n: number
+  correct: number
+  ms: number
+  bestStreak: number
+}
+
+export interface MockLog {
+  at: number
+  level: 4 | 5
+  paper: 'p1' | 'p2' | 'p3'
+  correct: number
+  total: number
+  /** per-kind [correct,total] */
+  byKind: Partial<Record<Kind, [number, number]>>
+}
+
+export interface UserData {
+  v: 1
+  level: LevelPick
+  sound: boolean
+  speechRate: number
+  items: Record<string, ItemStat>
+  sessions: SessionLog[]
+  days: Record<string, { n: number; c: number }>
+  mocks: MockLog[]
+  bestStreak: number
+}
+
+export const freshData = (): UserData => ({
+  v: 1,
+  level: 'N4',
+  sound: true,
+  speechRate: 0.9,
+  items: {},
+  sessions: [],
+  days: {},
+  mocks: [],
+  bestStreak: 0,
+})
+
+// Leitner intervals by box (ms)
+const MIN = 60_000
+const DAY = 24 * 60 * MIN
+const INTERVALS = [MIN, 10 * MIN, 8 * 60 * MIN, DAY, 3 * DAY, 7 * DAY, 16 * DAY]
+
+export const dayKey = (t = Date.now()) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Apply one answer. Returns a new UserData (immutable update). */
+export function recordAnswer(data: UserData, id: string, correct: boolean, ms: number, hard = false): UserData {
+  const now = Date.now()
+  const prev = data.items[id] ?? { s: 0, c: 0, b: 0, d: 0, t: 0, l: 0 }
+  let b = prev.b
+  if (!correct) b = 0
+  else if (hard) b = Math.max(1, b) // correct but slow/hard: don't promote far
+  else b = Math.min(6, b + 1)
+  const item: ItemStat = { s: prev.s + 1, c: prev.c + (correct ? 1 : 0), b, d: now + INTERVALS[b], t: prev.t + ms, l: now }
+  const dk = dayKey(now)
+  const day = data.days[dk] ?? { n: 0, c: 0 }
+  return {
+    ...data,
+    items: { ...data.items, [id]: item },
+    days: { ...data.days, [dk]: { n: day.n + 1, c: day.c + (correct ? 1 : 0) } },
+  }
+}
+
+/** Weighted pick: due & weak items first, then new, then the rest. Keeps passage groups together. */
+export function pickSession(pool: Question[], data: UserData, n: number, onlyMistakes = false): Question[] {
+  const now = Date.now()
+  let candidates = pool
+  if (onlyMistakes) candidates = pool.filter((q) => (data.items[q.id]?.s ?? 0) > 0 && (data.items[q.id]?.b ?? 0) <= 1)
+  // collapse groups into one representative
+  const groups = new Map<string, Question[]>()
+  const units: Question[][] = []
+  for (const q of candidates) {
+    if (q.group) {
+      if (!groups.has(q.group)) {
+        groups.set(q.group, [])
+        units.push(groups.get(q.group)!)
+      }
+      groups.get(q.group)!.push(q)
+    } else units.push([q])
+  }
+  const weight = (u: Question[]) => {
+    let w = 0
+    for (const q of u) {
+      const st = data.items[q.id]
+      if (!st) w += 3 // new
+      else if (st.d <= now) w += 4 + (6 - st.b) * 1.5 // due — weaker boxes weigh more
+      else w += 0.25 / (st.b + 1)
+    }
+    return (w / u.length) * (0.6 + Math.random() * 0.8)
+  }
+  const ranked = units.map((u) => ({ u, w: weight(u) })).sort((a, b) => b.w - a.w)
+  const out: Question[] = []
+  for (const { u } of ranked) {
+    if (out.length >= n) break
+    out.push(...u)
+  }
+  return out
+}
+
+export function dueCount(pool: Question[], data: UserData) {
+  const now = Date.now()
+  return pool.filter((q) => {
+    const st = data.items[q.id]
+    return st && st.d <= now
+  }).length
+}
+
+export function accuracy(pool: Question[], data: UserData) {
+  let s = 0
+  let c = 0
+  for (const q of pool) {
+    const st = data.items[q.id]
+    if (st) {
+      s += st.s
+      c += st.c
+    }
+  }
+  return { seen: s, correct: c, pct: s ? c / s : 0 }
+}
+
+export function mastered(pool: Question[], data: UserData) {
+  return pool.filter((q) => (data.items[q.id]?.b ?? 0) >= 4).length
+}
+
+export function dayStreak(data: UserData) {
+  let streak = 0
+  const d = new Date()
+  // today counts if practiced; otherwise start from yesterday
+  if (!data.days[dayKey(d.getTime())]) d.setDate(d.getDate() - 1)
+  while (data.days[dayKey(d.getTime())]) {
+    streak++
+    d.setDate(d.getDate() - 1)
+  }
+  return streak
+}

@@ -1,0 +1,180 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Flashcards } from './components/Flashcards'
+import { Guide } from './components/Guide'
+import { Home } from './components/Home'
+import { Login } from './components/Login'
+import { buildPaper, MockPicker } from './components/MockPicker'
+import { Quiz } from './components/Quiz'
+import { Results } from './components/Results'
+import { Setup } from './components/Setup'
+import { Stats } from './components/Stats'
+import type { Kind } from './data/types'
+import { loadEncrypted, logout as authLogout, persistSession, restoreSession, saveEncrypted, type Session } from './lib/auth'
+import { freshData, pickSession, recordAnswer, type UserData } from './lib/progress'
+import type { QuizCfg, QuizResult, View } from './types'
+
+export default function App() {
+  const [session, setSession] = useState<Session | null>(null)
+  const [data, setDataState] = useState<UserData | null>(null)
+  const [view, setView] = useState<View>({ v: 'home' })
+  const [booting, setBooting] = useState(true)
+  const saveTimer = useRef<number>(0)
+  const latest = useRef<UserData | null>(null)
+
+  const open = useCallback(async (s: Session) => {
+    let d: UserData | null = null
+    try {
+      d = await loadEncrypted<UserData>(s)
+    } catch {
+      d = null
+    }
+    setSession(s)
+    const merged = { ...freshData(), ...(d ?? {}) }
+    latest.current = merged
+    setDataState(merged)
+  }, [])
+
+  useEffect(() => {
+    restoreSession()
+      .then((s) => (s ? open(s) : undefined))
+      .finally(() => setBooting(false))
+  }, [open])
+
+  const setData = useCallback(
+    (f: (d: UserData) => UserData) => {
+      setDataState((prev) => {
+        if (!prev) return prev
+        const next = f(prev)
+        latest.current = next
+        clearTimeout(saveTimer.current)
+        saveTimer.current = window.setTimeout(() => {
+          if (session && latest.current) saveEncrypted(session, latest.current)
+        }, 400)
+        return next
+      })
+    },
+    [session],
+  )
+
+  // flush on tab close
+  useEffect(() => {
+    const flush = () => {
+      if (session && latest.current) saveEncrypted(session, latest.current)
+    }
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [session])
+
+  const go = useCallback((v: View) => {
+    setView(v)
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  const start = useCallback((cfg: QuizCfg) => {
+    if (!cfg.questions.length) return
+    setView({ v: 'quiz', cfg, key: Date.now() })
+    window.scrollTo({ top: 0 })
+  }, [])
+
+  const onAnswer = useCallback(
+    (id: string, correct: boolean, ms: number, hard: boolean) => setData((d) => recordAnswer(d, id, correct, ms, hard)),
+    [setData],
+  )
+
+  const onFinish = useCallback(
+    (res: QuizResult) => {
+      const first = new Map<string, boolean>()
+      for (const a of res.answers) if (!first.has(a.q.id)) first.set(a.q.id, a.correct)
+      const correct = [...first.values()].filter(Boolean).length
+      setData((d) => {
+        const nd: UserData = {
+          ...d,
+          bestStreak: Math.max(d.bestStreak, res.bestStreak),
+          sessions: [
+            ...d.sessions.slice(-499),
+            {
+              at: Date.now(),
+              mode: res.cfg.mode,
+              section: res.cfg.section,
+              n: first.size,
+              correct,
+              ms: res.answers.reduce((s, a) => s + a.ms, 0),
+              bestStreak: res.bestStreak,
+            },
+          ],
+        }
+        if (res.cfg.mode === 'mock' && res.cfg.paper && res.cfg.level) {
+          const byKind: Partial<Record<Kind, [number, number]>> = {}
+          for (const a of res.answers) {
+            const v = byKind[a.q.kind] ?? [0, 0]
+            byKind[a.q.kind] = [v[0] + (a.correct ? 1 : 0), v[1] + 1]
+          }
+          nd.mocks = [...d.mocks, { at: Date.now(), level: res.cfg.level, paper: res.cfg.paper.id, correct, total: first.size, byKind }]
+        }
+        return nd
+      })
+      go({ v: 'results', res })
+    },
+    [setData, go],
+  )
+
+  const again = useCallback(
+    (res: QuizResult) => {
+      const cfg = res.cfg
+      if (cfg.mode === 'mock' && cfg.paper && cfg.level) {
+        start({ ...cfg, questions: buildPaper(cfg.paper, cfg.level).qs })
+      } else if (data) {
+        // fresh pick from the same pool: prefer what was missed + due
+        const pool = [...new Map(cfg.questions.map((q) => [q.id, q])).values()]
+        start({ ...cfg, questions: pickSession(pool, data, pool.length) })
+      }
+    },
+    [start, data],
+  )
+
+  const doLogout = () => {
+    if (session && latest.current) saveEncrypted(session, latest.current)
+    authLogout()
+    setSession(null)
+    setDataState(null)
+    setView({ v: 'home' })
+  }
+
+  if (booting) return <div className="boot">にゃ…</div>
+  if (!session || !data)
+    return (
+      <Login
+        onAuth={(s, remember) => {
+          persistSession(s, remember)
+          open(s)
+        }}
+      />
+    )
+
+  const level4or5: 4 | 5 = data.level === 'N5' ? 5 : 4
+  return (
+    <>
+      {view.v === 'home' && <Home user={session.user} data={data} setLevel={(l) => setData((d) => ({ ...d, level: l }))} go={go} start={start} />}
+      {view.v === 'setup' && <Setup section={view.section} data={data} go={go} start={start} />}
+      {view.v === 'quiz' && (
+        <Quiz key={view.key} cfg={view.cfg} sound={data.sound} rate={data.speechRate} onAnswer={onAnswer} onFinish={onFinish} onQuit={() => go({ v: 'home' })} />
+      )}
+      {view.v === 'flash' && (
+        <Flashcards
+          data={data}
+          go={go}
+          onGrade={onAnswer}
+          onDone={(n, c) => {
+            setData((d) => ({ ...d, sessions: [...d.sessions.slice(-499), { at: Date.now(), mode: 'flash', section: 'kanji', n, correct: c, ms: 0, bestStreak: 0 }] }))
+            go({ v: 'home' })
+          }}
+        />
+      )}
+      {view.v === 'results' && <Results res={view.res} sound={data.sound} go={go} again={() => again(view.res)} />}
+      {view.v === 'stats' && <Stats data={data} session={session} go={go} setData={setData} logout={doLogout} />}
+      {view.v === 'guide' && <Guide go={go} level={level4or5} />}
+      {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
+      <div className="stars" aria-hidden />
+    </>
+  )
+}

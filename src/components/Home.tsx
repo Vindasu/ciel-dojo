@@ -1,0 +1,134 @@
+import { EXAM_DATE, SECTION_INFO } from '../data/format'
+import type { LevelPick, Section } from '../data/types'
+import { meow, spawnCat } from '../lib/cats'
+import { questionsFor } from '../lib/gen'
+import { accuracy, dayKey, dayStreak, dueCount, mastered, pickSession, type UserData } from '../lib/progress'
+import type { QuizCfg, View } from '../types'
+import { Cat } from './Cat'
+
+const SECTIONS: Section[] = ['kanji', 'vocab', 'grammar', 'reading', 'listening']
+
+export function Home({
+  user,
+  data,
+  setLevel,
+  go,
+  start,
+}: {
+  user: string
+  data: UserData
+  setLevel: (l: LevelPick) => void
+  go: (v: View) => void
+  start: (cfg: QuizCfg) => void
+}) {
+  const days = Math.ceil((EXAM_DATE.getTime() - Date.now()) / 86_400_000)
+  const today = data.days[dayKey()] ?? { n: 0, c: 0 }
+  const streak = dayStreak(data)
+  const all = questionsFor(data.level)
+  const due = dueCount(all, data)
+  const mistakes = all.filter((q) => (data.items[q.id]?.s ?? 0) > 0 && (data.items[q.id]?.b ?? 0) <= 1).length
+
+  const rapidMix = () =>
+    start({
+      mode: 'mix',
+      title: 'Rapid-fire mix',
+      questions: pickSession(all.filter((q) => q.section !== 'listening' && !q.passage), data, 20),
+      perQ: 20,
+    })
+  const review = () =>
+    start({ mode: 'review', title: 'Review mistakes', questions: pickSession(all, data, 25, true), perQ: null })
+
+  return (
+    <main className="home">
+      <header className="top">
+        <div className="who">
+          <span className="hello">おかえり、</span>
+          <b>{user}</b>
+        </div>
+        <div className="levelbox" role="radiogroup" aria-label="JLPT level">
+          {(['N5', 'N4', 'N4+N5'] as LevelPick[]).map((l) => (
+            <button key={l} role="radio" aria-checked={data.level === l} className={data.level === l ? 'on' : ''} onClick={() => setLevel(l)}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <section className="hero card">
+        <div className="hero-cats">
+          <Cat type="shuna" scale={6} bubble={days > 0 ? `あと${days}日！` : days === 0 ? 'きょう！' : 'おつかれ！'} onClick={() => { meow(data.sound); spawnCat('shuna') }} />
+          <Cat type="beni" scale={6} flip onClick={() => { meow(data.sound); spawnCat('beni') }} />
+        </div>
+        <div className="hero-stats">
+          <div className="stat">
+            <span className="num">{days > 0 ? days : '—'}</span>
+            <span className="lbl">days to Dec 6</span>
+          </div>
+          <div className="stat">
+            <span className="num">{streak}</span>
+            <span className="lbl">day streak</span>
+          </div>
+          <div className="stat">
+            <span className="num">{today.n}</span>
+            <span className="lbl">answered today{today.n ? ` · ${Math.round((100 * today.c) / today.n)}%` : ''}</span>
+          </div>
+          <div className="stat">
+            <span className="num">{due}</span>
+            <span className="lbl">cards due</span>
+          </div>
+        </div>
+        <div className="hero-actions">
+          <button className="btn primary big" onClick={rapidMix}>⚡ Rapid-fire mix</button>
+          <button className="btn big" onClick={review} disabled={!mistakes}>
+            ♻ Review mistakes{mistakes ? ` (${mistakes})` : ''}
+          </button>
+        </div>
+      </section>
+
+      <h2 className="h-section">Test sections</h2>
+      <div className="grid">
+        {SECTIONS.map((s) => {
+          const pool = questionsFor(data.level, s)
+          const acc = accuracy(pool, data)
+          const m = mastered(pool, data)
+          const info = SECTION_INFO[s]
+          return (
+            <button key={s} className={`card sec sec-${s}`} onClick={() => go({ v: 'setup', section: s })}>
+              <span className="sec-icon" aria-hidden>{info.icon}</span>
+              <span className="sec-name">
+                <b>{info.jp}</b> <span>{info.en}</span>
+              </span>
+              <span className="sec-blurb">{info.blurb}</span>
+              <span className="meter" aria-label={`${m} of ${pool.length} mastered`}>
+                <i style={{ width: `${pool.length ? (100 * m) / pool.length : 0}%` }} />
+              </span>
+              <span className="sec-foot">
+                <span>{m}/{pool.length} mastered</span>
+                <span>{acc.seen ? `${Math.round(acc.pct * 100)}% correct` : 'not started'}</span>
+              </span>
+            </button>
+          )
+        })}
+        <button className="card sec sec-mock" onClick={() => go({ v: 'mock' })}>
+          <span className="sec-icon" aria-hidden>試</span>
+          <span className="sec-name">
+            <b>模擬試験</b> <span>Mock exam</span>
+          </span>
+          <span className="sec-blurb">Real question counts and real time limits per paper. No hints until you finish — then a scaled-score estimate vs. the pass line.</span>
+          <span className="sec-foot">
+            <span>{data.mocks.length} taken</span>
+            <span>
+              {data.mocks.length ? `last: ${Math.round((100 * data.mocks[data.mocks.length - 1].correct) / data.mocks[data.mocks.length - 1].total)}%` : ''}
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <nav className="bottom-nav">
+        <button className="btn" onClick={() => go({ v: 'flash' })}>🃏 Kanji flashcards</button>
+        <button className="btn" onClick={() => go({ v: 'stats' })}>📊 Stats</button>
+        <button className="btn" onClick={() => go({ v: 'guide' })}>📜 Test-day guide</button>
+      </nav>
+    </main>
+  )
+}
