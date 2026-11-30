@@ -22,8 +22,9 @@
   --ng: #ff9fae;
   --f-px: 'DotGothic16', 'Pixelify Sans', ui-monospace, monospace;
   --f-px-en: 'Pixelify Sans', 'DotGothic16', ui-monospace, monospace;
-  /* JLPT booklets are printed in Mincho (明朝体) — use it for all Japanese test content */
-  --f-jp: 'Noto Serif JP', 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
+  /* JLPT booklets are printed in Mincho (明朝体). BIZ UDMincho (Morisawa's universal-design Mincho, made for
+     schools and official documents) keeps standard stroke shapes even at huge sizes — e.g. 氵 in 洋. */
+  --f-jp: 'BIZ UDPMincho', 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'MS PMincho', serif;
   --f-ui: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic UI', system-ui, sans-serif;
   --f-body: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
 }
@@ -529,8 +530,9 @@ button.cat { cursor: pointer; }
   font-variant-east-asian: jis04; /* standard modern Japanese glyph forms, as on the test */
   font-feature-settings: 'palt' 0;
 }
-.display, .fc-kanji { font-weight: 500; }
-.prompt, .passage-text, .choice .txt, .script { font-weight: 500; }
+.display, .fc-kanji, .prompt, .passage-text, .choice .txt, .script { font-weight: 400; }
+/* no text selection highlight when tapping the big kanji */
+.display, .fc-kanji { user-select: none; -webkit-user-select: none; }
 .prompt.small { font-family: var(--f-ui); }
 .fc-read .oku { color: var(--ink3); }
 .fc-read .kun-w { color: var(--ink3); font-size: 0.8em; margin-left: 2px; }
