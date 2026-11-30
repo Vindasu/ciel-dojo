@@ -24,13 +24,22 @@ export function drawSprite(c: CanvasRenderingContext2D, rows: string[], x: numbe
 }
 
 let actx: AudioContext | null = null
+function ctx() {
+  actx = actx || new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
+  if (actx.state === 'suspended') actx.resume()
+  return actx
+}
+/** iOS keeps Web Audio suspended until a tap; resume it on the first one. */
+export function unlockAudioOnFirstTap() {
+  document.addEventListener('pointerdown', () => { try { ctx() } catch { /* no audio */ } }, { once: true, capture: true })
+}
 export function meow(on: boolean) {
   if (!on) return
   try {
-    actx = actx || new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
-    const o = actx.createOscillator()
-    const g = actx.createGain()
-    const t = actx.currentTime
+    ctx()
+    const o = actx!.createOscillator()
+    const g = actx!.createGain()
+    const t = actx!.currentTime
     o.type = 'triangle'
     o.frequency.setValueAtTime(620, t)
     o.frequency.linearRampToValueAtTime(1080, t + 0.13)
@@ -38,7 +47,7 @@ export function meow(on: boolean) {
     g.gain.setValueAtTime(0, t)
     g.gain.linearRampToValueAtTime(0.09, t + 0.03)
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5)
-    o.connect(g).connect(actx.destination)
+    o.connect(g).connect(actx!.destination)
     o.start(t)
     o.stop(t + 0.55)
   } catch {
@@ -50,8 +59,8 @@ export function meow(on: boolean) {
 export function chime(on: boolean, good: boolean) {
   if (!on) return
   try {
-    actx = actx || new AudioContext()
-    const t = actx.currentTime
+    ctx()
+    const t = actx!.currentTime
     const notes = good ? [880, 1320] : [330, 262]
     notes.forEach((f, i) => {
       const o = actx!.createOscillator()

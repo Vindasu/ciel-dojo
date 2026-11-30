@@ -43,6 +43,7 @@ export function Quiz({
   const paperEnd = useRef(cfg.paper && cfg.level ? Date.now() + cfg.paper.minutes[cfg.level] * 60_000 : 0)
   const advanceTimer = useRef<number>(0)
   const answersRef = useRef<Answer[]>([])
+  const feedbackRef = useRef<HTMLDivElement>(null)
   const [advance, setAdvance] = useState(0)
 
   const q = queue[idx]
@@ -86,6 +87,11 @@ export function Quiz({
   }, [idx, q?.id])
 
   useEffect(() => () => stopSpeech(), [])
+
+  // on phones, bring the explanation + Next button into view after answering
+  useEffect(() => {
+    if (chosen !== null) feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [chosen])
 
   const finish = useCallback(
     (ans: Answer[]) => {
@@ -299,7 +305,7 @@ export function Quiz({
             </ol>
           )}
 
-          <div className={`choices n${q.choices.length} ${q.choices.some((c) => c.length > 14) ? 'long' : ''}`}>
+          <div className={`choices n${q.choices.length} ${q.choices.some((c) => c.length > 14) ? 'long' : ''} ${!choiceHidden && q.choices.length === 4 && q.choices.every((c) => c.length <= 6) ? 'short' : ''}`}>
             {q.choices.map((c, i) => {
               const picked = mock ? mockPicks[idx] === i : chosen === i
               const state = revealed ? (i === q.answer ? 'right' : picked ? 'wrong' : 'dim') : picked ? 'picked' : ''
@@ -313,7 +319,7 @@ export function Quiz({
           </div>
 
           {revealed && (
-            <div className={`feedback ${chosen === q.answer ? 'ok' : 'ng'}`}>
+            <div className={`feedback ${chosen === q.answer ? 'ok' : 'ng'}`} ref={feedbackRef}>
               <p className="verdict">{chosen === q.answer ? 'せいかい！ Correct' : chosen === -1 ? '時間切れ — Time’s up' : 'ざんねん — Not quite'}</p>
               {q.explain && <Rich text={q.explain} className="explain" />}
               <button className="btn primary" onClick={next} autoFocus>

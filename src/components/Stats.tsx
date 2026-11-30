@@ -58,8 +58,9 @@ export function Stats({
   }
 
   // chart geometry
-  const W = 560
-  const H = 150
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 560
+  const W = narrow ? 340 : 560
+  const H = narrow ? 190 : 150
   const pad = { l: 28, r: 6, t: 10, b: 30 }
   const bw = (W - pad.l - pad.r) / days.length
   const y = (n: number) => pad.t + (H - pad.t - pad.b) * (1 - n / maxN)
@@ -95,7 +96,7 @@ export function Stats({
                 <g key={d.k} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0}>
                   <rect x={x} y={pad.t} width={bw} height={H - pad.t - pad.b} className="hit" />
                   {d.n > 0 && <path d={roundTop(x + 3, y(d.n), bw - 6, h, 4)} className={`bar ${hover === i ? 'hl' : ''}`} />}
-                  {(i % 2 === 1 || i === 13) && (
+                  {(narrow ? i % 3 === 1 : i % 2 === 1 || i === 13) && (
                     <text x={x + bw / 2} y={H - pad.b + 14} className="axis" textAnchor="middle">{d.label}</text>
                   )}
                 </g>
@@ -135,7 +136,7 @@ export function Stats({
         <h2 className="h-mini">By question type (問題)</h2>
         <table className="kt">
           <thead>
-            <tr><th>Type</th><th>Answered</th><th>Accuracy</th><th>Mastered</th></tr>
+            <tr><th>Type</th><th className="hide-sm">Answered</th><th>Accuracy</th><th>Mastered</th></tr>
           </thead>
           <tbody>
             {kinds.map((k) => {
@@ -145,7 +146,7 @@ export function Stats({
               return (
                 <tr key={k}>
                   <td><b>{KIND_INFO[k].jp}</b> <small>{KIND_INFO[k].en}</small></td>
-                  <td>{a.seen}</td>
+                  <td className="hide-sm">{a.seen}</td>
                   <td className={a.seen ? (a.pct >= 0.8 ? 'good' : a.pct < 0.6 ? 'bad' : '') : ''}>{a.seen ? `${Math.round(a.pct * 100)}%` : '—'}</td>
                   <td>{mastered(pool, data)}/{pool.length}</td>
                 </tr>

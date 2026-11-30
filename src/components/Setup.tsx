@@ -123,7 +123,7 @@ export function Setup({
         )}
       </div>
       <p className="fine center">
-        {pool.length} questions available at {data.level} · {dueCount(pool, data)} due for review. Keys: 1–4 to answer, Enter for next.
+        {pool.length} questions available at {data.level} · {dueCount(pool, data)} due for review.<span className="kbd-only"> Keys: 1–4 to answer, Enter for next.</span>
       </p>
     </main>
   )

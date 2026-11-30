@@ -61,3 +61,20 @@ export function speakLines(lines: Line[], rate = 0.9, onLine?: (i: number) => vo
     next()
   })
 }
+
+/** iOS/Safari only allow speech after a user gesture. Speak a silent utterance on the first tap. */
+export function unlockSpeechOnFirstTap() {
+  if (!speechAvailable()) return
+  const unlock = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(' ')
+      u.volume = 0
+      u.lang = 'ja-JP'
+      speechSynthesis.speak(u)
+      loadVoices()
+    } catch {
+      /* ignore */
+    }
+  }
+  document.addEventListener('pointerdown', unlock, { once: true, capture: true })
+}
