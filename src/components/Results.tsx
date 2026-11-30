@@ -4,6 +4,7 @@ import type { Kind } from '../data/types'
 import { CAT_NAME, catLine, meow, spawnCat, victoryRun, type LineKind } from '../lib/cats'
 import type { QuizResult, View } from '../types'
 import { Cat } from './Cat'
+import { Fetch } from './Fetch'
 import { Rich } from './Rich'
 
 export function Results({ res, sound, go, again }: { res: QuizResult; sound: boolean; go: (v: View) => void; again: () => void }) {
@@ -146,6 +147,7 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
           </ol>
         </section>
       )}
+      <Fetch sound={sound} />
     </main>
   )
 }

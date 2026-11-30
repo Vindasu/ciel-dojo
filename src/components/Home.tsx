@@ -5,6 +5,7 @@ import { questionsFor } from '../lib/gen'
 import { accuracy, dayKey, dayStreak, dueCount, mastered, pickSession, type UserData } from '../lib/progress'
 import type { QuizCfg, View } from '../types'
 import { Cat } from './Cat'
+import { Fetch } from './Fetch'
 
 const SECTIONS: Section[] = ['kanji', 'vocab', 'grammar', 'reading', 'listening']
 
@@ -145,6 +146,8 @@ export function Home({
         <button className="btn" onClick={() => go({ v: 'stats' })}>📊 Stats</button>
         <button className="btn" onClick={() => go({ v: 'guide' })}>📜 Test-day guide</button>
       </nav>
+      <p className="fine center">🧢 Shuna-chan loves fetch — tap the bottle cap (bottom-left), or drag &amp; fling it.</p>
+      <Fetch sound={data.sound} />
     </main>
   )
 }
