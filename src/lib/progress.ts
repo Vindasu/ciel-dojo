@@ -31,6 +31,22 @@ export interface MockLog {
 
 export type JpFont = 'textbook' | 'print' | 'gothic'
 
+export interface SpeedLog {
+  at: number
+  mode: 'timed' | 'pacer' | 'flash'
+  /** passage id (timed/pacer) */
+  pid?: string
+  level: 4 | 5
+  /** characters per minute (timed/pacer) */
+  cpm?: number
+  /** pacer speed used */
+  pace?: number
+  correct: number
+  total: number
+  /** word-flash: final exposure time in ms */
+  flashMs?: number
+}
+
 export interface UserData {
   v: 1
   level: LevelPick
@@ -38,6 +54,10 @@ export interface UserData {
   speechRate: number
   /** Japanese typeface: textbook 教科書体 (clearest strokes), print 明朝 (test booklet), gothic */
   jpFont?: JpFont
+  /** reading-speed drill history */
+  speed?: SpeedLog[]
+  /** current word-flash exposure (ms), adapts with performance */
+  flashMs?: number
   items: Record<string, ItemStat>
   sessions: SessionLog[]
   days: Record<string, { n: number; c: number }>
@@ -188,6 +208,8 @@ export function mergeData(local: UserData, remote: UserData): UserData {
     days,
     sessions: byAt(local.sessions, remote.sessions).slice(-500),
     mocks: byAt(local.mocks, remote.mocks),
+    speed: byAt(local.speed ?? [], remote.speed ?? []).slice(-400),
+    flashMs: local.flashMs ?? remote.flashMs,
     bestStreak: Math.max(local.bestStreak, remote.bestStreak),
   }
 }

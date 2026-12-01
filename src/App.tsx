@@ -7,11 +7,14 @@ import { buildPaper, MockPicker } from './components/MockPicker'
 import { Quiz } from './components/Quiz'
 import { Results } from './components/Results'
 import { Setup } from './components/Setup'
+import { SpeedHub } from './components/SpeedHub'
+import { SpeedRead } from './components/SpeedRead'
 import { Stats } from './components/Stats'
+import { WordFlash } from './components/WordFlash'
 import type { Kind } from './data/types'
 import { loadEncrypted, logout as authLogout, persistSession, restoreSession, saveEncrypted, type Session } from './lib/auth'
 import { victoryRun } from './lib/cats'
-import { freshData, pickSession, recordAnswer, type UserData } from './lib/progress'
+import { dayKey, freshData, pickSession, recordAnswer, type SpeedLog, type UserData } from './lib/progress'
 import { Sync, type SyncState } from './lib/sync'
 import type { QuizCfg, QuizResult, View } from './types'
 
@@ -173,6 +176,21 @@ export default function App() {
     [start, data],
   )
 
+  // reading-speed drills: keep their own history, and count toward today's activity / streak
+  const logSpeed = useCallback(
+    (l: SpeedLog) =>
+      setData((d) => {
+        const dk = dayKey(l.at)
+        const day = d.days[dk] ?? { n: 0, c: 0 }
+        return {
+          ...d,
+          speed: [...(d.speed ?? []), l].slice(-400),
+          days: { ...d.days, [dk]: { n: day.n + l.total, c: day.c + l.correct } },
+        }
+      }),
+    [setData],
+  )
+
   const doLogout = () => {
     if (session && latest.current) saveEncrypted(session, latest.current)
     syncRef.current?.flush(true)
@@ -221,6 +239,13 @@ export default function App() {
       {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} />}
       {view.v === 'guide' && <Guide go={go} level={level4or5} />}
       {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
+      {view.v === 'speed' && <SpeedHub data={data} go={go} />}
+      {view.v === 'speedread' && (
+        <SpeedRead key={view.key} mode={view.mode} pace={view.pace || 120} data={data} go={go} log={logSpeed} />
+      )}
+      {view.v === 'flashwords' && (
+        <WordFlash key={view.key} data={data} go={go} log={logSpeed} setFlashMs={(ms) => setData((d) => ({ ...d, flashMs: ms }))} />
+      )}
       <div className="stars" aria-hidden />
     </>
   )

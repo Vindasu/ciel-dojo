@@ -141,6 +141,25 @@ export function Home({
             </button>
           )
         })}
+        <button className="card sec sec-speed" onClick={() => go({ v: 'speed' })}>
+          <span className="sec-icon" aria-hidden>速</span>
+          <span className="sec-name">
+            <b>速読</b> <span>Reading speed</span>
+          </span>
+          <span className="sec-blurb">Timed reads in characters per minute, a pacer that pushes you forward, and lightning word flashes. Beat the clock on paper 2.</span>
+          <span className="sec-foot">
+            {(() => {
+              const r = (data.speed ?? []).filter((s) => s.cpm)
+              const last = r.at(-1)
+              return (
+                <>
+                  <span>{last ? `last ${last.cpm} chars/min` : 'not started'}</span>
+                  <span>{r.length ? `${r.length} reads` : ''}</span>
+                </>
+              )
+            })()}
+          </span>
+        </button>
         <button className="card sec sec-mock" onClick={() => go({ v: 'mock' })}>
           <span className="sec-icon" aria-hidden>試</span>
           <span className="sec-name">
