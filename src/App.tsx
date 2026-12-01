@@ -101,6 +101,11 @@ export default function App() {
     }
   }, [session])
 
+  // Japanese typeface preference → <html data-jp=…>
+  useEffect(() => {
+    document.documentElement.dataset.jp = data?.jpFont ?? 'textbook'
+  }, [data?.jpFont])
+
   const go = useCallback((v: View) => {
     setView(v)
     window.scrollTo({ top: 0 })

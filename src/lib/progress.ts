@@ -29,11 +29,15 @@ export interface MockLog {
   byKind: Partial<Record<Kind, [number, number]>>
 }
 
+export type JpFont = 'textbook' | 'print' | 'gothic'
+
 export interface UserData {
   v: 1
   level: LevelPick
   sound: boolean
   speechRate: number
+  /** Japanese typeface: textbook 教科書体 (clearest strokes), print 明朝 (test booklet), gothic */
+  jpFont?: JpFont
   items: Record<string, ItemStat>
   sessions: SessionLog[]
   days: Record<string, { n: number; c: number }>

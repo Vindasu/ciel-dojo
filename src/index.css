@@ -264,7 +264,7 @@ button.cat { cursor: pointer; }
 .passage + .qcard { margin-top: 52px; }
 .qcat .bubble { left: auto; right: -4px; transform: none; }
 .qcat .bubble::after { left: auto; right: 14px; }
-.display { font-family: var(--f-body); font-weight: 500; font-size: clamp(4rem, 18vw, 6.5rem); text-align: center; line-height: 1.1; margin: 6px 0 10px; color: #fff; text-shadow: 0 0 22px rgba(163, 196, 255, 0.35); }
+.display { font-family: var(--f-body); font-weight: 500; font-size: clamp(4rem, 18vw, 6.5rem); text-align: center; line-height: 1.1; margin: 6px 0 10px; color: #fff; }
 .prompt { font-size: 1.22rem; line-height: 1.85; white-space: pre-wrap; margin: 4px 0 16px; padding-right: 64px; }
 .prompt.small { font-size: 0.95rem; color: var(--ink2); text-align: center; padding-right: 0; }
 .prompt.jumbo { font-size: 1.55rem; }
@@ -325,7 +325,7 @@ button.cat { cursor: pointer; }
 }
 .flashcard.flipped { --bc: var(--blue); }
 .fc-level { position: absolute; top: 12px; left: 14px; font-family: var(--f-px-en); font-size: 0.95rem; color: var(--ink3); }
-.fc-kanji { font-size: clamp(5rem, 24vw, 8rem); line-height: 1; text-shadow: 0 0 26px rgba(247, 181, 208, 0.35); }
+.fc-kanji { font-size: clamp(5rem, 24vw, 8rem); line-height: 1; }
 .fc-hint { color: var(--ink3); font-size: 0.85rem; }
 .fc-back { display: grid; gap: 6px; justify-items: center; animation: rise 0.2s steps(3); }
 .fc-mean { font-size: 1.4rem; color: var(--peach); font-weight: 700; }
@@ -530,10 +530,24 @@ button.cat { cursor: pointer; }
   font-variant-east-asian: jis04; /* standard modern Japanese glyph forms, as on the test */
   font-feature-settings: 'palt' 0;
 }
-.display, .fc-kanji, .prompt, .passage-text, .choice .txt, .script { font-weight: 400; }
+.display, .fc-kanji, .prompt, .passage-text, .choice .txt, .script { font-weight: var(--jp-w, 400); }
 /* no text selection highlight when tapping the big kanji */
 .display, .fc-kanji { user-select: none; -webkit-user-select: none; }
 .prompt.small { font-family: var(--f-ui); }
 .fc-read .oku { color: var(--ink3); }
 .fc-read .kun-w { color: var(--ink3); font-size: 0.8em; margin-left: 2px; }
 .fc-note { font-size: 0.72rem; color: var(--ink3); font-family: var(--f-ui); }
+
+/* Kanji style setting (Stats → Settings). Textbook 教科書体 draws strokes like handwriting, so radicals
+   such as 氵 show three separate strokes; Print is the test-booklet Mincho; Gothic is plain sans. */
+:root[data-jp='textbook'] { --f-jp: 'Klee One', 'BIZ UDPGothic', sans-serif; --jp-w: 600; }
+:root[data-jp='print'] { --f-jp: 'BIZ UDPMincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif; --jp-w: 400; }
+:root[data-jp='gothic'] { --f-jp: 'BIZ UDPGothic', 'Hiragino Sans', 'Yu Gothic UI', sans-serif; --jp-w: 400; }
+.jp-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.jp-pick button {
+  appearance: none; border: 0; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 8px 14px; margin: 3px;
+  background: var(--bg1); color: var(--ink2); box-shadow: var(--px); --bc: var(--line); min-width: 110px;
+}
+.jp-pick button[aria-pressed='true'] { --bc: var(--pink); color: var(--ink); background: color-mix(in srgb, var(--pink) 16%, var(--bg1)); }
+.jp-pick .sample { font-size: 2.2rem; line-height: 1.2; color: #fff; }
+.jp-pick small { font-size: 0.75rem; }

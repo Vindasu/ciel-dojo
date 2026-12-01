@@ -222,6 +222,33 @@ export function Stats({
           <input type="checkbox" checked={data.sound} onChange={(e) => setData((d) => ({ ...d, sound: e.target.checked }))} />
           <span>Sound effects &amp; meows</span>
         </label>
+        <div>
+          <p className="fine" style={{ margin: '0 0 4px' }}>Kanji style</p>
+          <div className="jp-pick" role="radiogroup" aria-label="Kanji style">
+            {(
+              [
+                ['textbook', 'Textbook 教科書体', 'clearest strokes', "'Klee One'", 600],
+                ['print', 'Test print 明朝', 'like the booklet', "'BIZ UDPMincho'", 400],
+                ['gothic', 'Gothic', 'plain & bold', "'BIZ UDPGothic'", 400],
+              ] as const
+            ).map(([id, name, hint, font, w]) => (
+              <button
+                key={id}
+                role="radio"
+                aria-pressed={(data.jpFont ?? 'textbook') === id}
+                aria-checked={(data.jpFont ?? 'textbook') === id}
+                onClick={() => setData((d) => ({ ...d, jpFont: id }))}
+              >
+                <span className="sample" style={{ fontFamily: font, fontWeight: w }}>洋</span>
+                <span>{name}</span>
+                <small>{hint}</small>
+              </button>
+            ))}
+          </div>
+          <p className="fine" style={{ margin: '4px 0 0' }}>
+            The real test is printed in 明朝 (Mincho), where some strokes run together (like the 氵 in 洋). Textbook style shows each stroke the way you write it. Try Test print in the last day or two to get used to the booklet.
+          </p>
+        </div>
         <label className="range">
           <span>Listening speed: {data.speechRate.toFixed(2)}×</span>
           <input type="range" min={0.6} max={1.2} step={0.05} value={data.speechRate} onChange={(e) => setData((d) => ({ ...d, speechRate: Number(e.target.value) }))} />
