@@ -4,6 +4,7 @@ import type { Kind } from '../data/types'
 import { CAT_NAME, catLine, meow, spawnCat, victoryRun, type LineKind } from '../lib/cats'
 import type { QuizResult, View } from '../types'
 import { Cat } from './Cat'
+import { Explain } from './Explain'
 import { Fetch } from './Fetch'
 import { Rich } from './Rich'
 
@@ -19,6 +20,8 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
   const timed = answers.filter((a) => a.ms > 0)
   const avg = timed.length ? timed.reduce((s, a) => s + a.ms, 0) / timed.length / 1000 : 0
   const missed = scored.filter((a) => !a.correct)
+  const [show, setShow] = useState<'missed' | 'all'>(missed.length ? 'missed' : 'all')
+  const shown = scored.map((a, i) => ({ a, no: i + 1 })).filter(({ a }) => show === 'all' || !a.correct)
 
   const byKind = new Map<Kind, [number, number]>()
   for (const a of scored) {
@@ -127,26 +130,59 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
         </section>
       )}
 
-      {missed.length > 0 && (
-        <section className="card">
-          <h2 className="h-mini">Review what you missed ({missed.length})</h2>
-          <ol className="missed">
-            {missed.map((a, i) => (
-              <li key={i}>
+      <section className="card review">
+        <div className="review-head">
+          <h2 className="h-mini">Answers &amp; explanations</h2>
+          <div className="chips" role="tablist">
+            <button className={`chip ${show === 'missed' ? 'on' : ''}`} onClick={() => setShow('missed')} disabled={!missed.length}>
+              Missed ({missed.length})
+            </button>
+            <button className={`chip ${show === 'all' ? 'on' : ''}`} onClick={() => setShow('all')}>
+              All ({n})
+            </button>
+          </div>
+        </div>
+        {shown.length === 0 && <p className="fine">Nothing missed — every answer was right! Tap “All” to read the explanations anyway.</p>}
+        <ol className="review-list">
+          {shown.map(({ a, no }) => (
+            <li key={a.q.id} className={a.correct ? 'r-ok' : 'r-ng'}>
+              <div className="r-top">
+                <span className="r-no">{no}</span>
+                <span className={`r-mark ${a.correct ? 'ok' : 'ng'}`}>{a.correct ? '✓' : '✗'}</span>
+                <span className="r-kind">{KIND_INFO[a.q.kind].jp}</span>
+              </div>
+              {a.q.passageTitle && <p className="fine">「{a.q.passageTitle}」</p>}
+              {!a.q.prompt.includes('（　）') && (
                 <p className="m-prompt">
                   {a.q.display && a.q.section === 'kanji' ? <b className="m-disp">{a.q.display}</b> : null}
                   <Rich text={a.q.prompt} />
                 </p>
-                <p className="m-ans">
-                  <span className="ok">✓ {a.q.choices[a.q.answer]}</span>
-                  {a.chosen >= 0 ? <span className="ng">✗ {a.q.choices[a.chosen]}</span> : <span className="ng">✗ (no answer)</span>}
-                </p>
-                {a.q.explain && <Rich text={a.q.explain} className="explain" />}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+              )}
+              <p className="m-ans">
+                <span className="ok">✓ {a.q.choices[a.q.answer]}</span>
+                {!a.correct && (a.chosen >= 0 ? <span className="ng">✗ {a.q.choices[a.chosen]}</span> : <span className="ng">✗ (no answer)</span>)}
+              </p>
+              <Explain q={a.q} chosen={a.chosen >= 0 ? a.chosen : undefined} />
+            </li>
+          ))}
+        </ol>
+        {missed.length > 0 && (
+          <div className="res-actions">
+            <button
+              className="btn primary"
+              onClick={() =>
+                go({
+                  v: 'quiz',
+                  key: Date.now(),
+                  cfg: { mode: 'review', title: 'Missed questions', questions: missed.map((a) => a.q), perQ: null, section: cfg.section },
+                })
+              }
+            >
+              Practice the {missed.length} missed again
+            </button>
+          </div>
+        )}
+      </section>
       <Fetch sound={sound} />
     </main>
   )

@@ -1,3 +1,4 @@
+import { NOTES, TEXT_NOTES } from './notes'
 import type { Level, Question } from './types'
 
 // ---------------------------------------------------------------------------
@@ -13,12 +14,12 @@ const FORM: G[] = [
   [4, 'パーティーの前に、飲み物を買って（　）ください。', ['おいて', 'あって', 'いて', 'みて'], 1, '～ておく = do in advance / to prepare. 買っておいてください = please buy them ahead of time.'],
   [4, '窓が開けて（　）。だれが開けたのでしょう。', ['あります', 'います', 'おきます', 'しまいます'], 1, 'Transitive verb ＋ てある describes a state someone intentionally caused. 開けてあります = has been (left) opened.'],
   [4, '日本へ行った（　）ありますか。', ['ことが', 'ものが', 'ほうが', 'ところが'], 1, 'た-form ＋ ことがある = have experience of doing.'],
-  [4, '熱があるなら、今日は早く（　）ほうがいいですよ。', ['寝た', '寝る', '寝て', '寝ない'], 1, 'Advice: た-form ＋ ほうがいい ("you\'d better ..."). The negative uses ない-form: 寝ないほうがいい.'],
-  [4, '毎日野菜を食べる（　）しています。', ['ように', 'ために', 'ことに', 'そうに'], 1, '～ようにする = make an effort / make a habit of doing.'],
+  [4, '熱があるなら、今日は早く（　）ほうがいいですよ。', ['寝た', '寝ます', '寝て', '寝ない'], 1, 'Advice: た-form ＋ ほうがいい ("you\'d better ..."). The negative uses ない-form: 寝ないほうがいい.'],
+  [4, '毎日野菜を食べる（　）しています。', ['ように', 'ために', 'ことが', 'そうに'], 1, '～ようにする = make an effort / make a habit of doing.'],
   [4, '日本に来て一年たって、日本語が話せる（　）なりました。', ['ように', 'ことに', 'ために', 'そうに'], 1, 'Potential/dictionary form ＋ ようになる = came to be able to / a change in ability or habit.'],
   [4, 'いろいろ考えて、来年留学する（　）しました。', ['ことに', 'ように', 'ことが', 'ものに'], 1, '～ことにする = decide (by yourself) to do.'],
   [4, '来月から大阪の支店で働く（　）なりました。', ['ことに', 'ように', 'ために', 'ところに'], 1, '～ことになる = it has been decided (by others / circumstances).'],
-  [4, '夏休みは国へ帰る（　）です。', ['つもり', 'はず', 'よう', 'そう'], 1, '～つもり = intend to.'],
+  [4, '夏休みは国へ帰る（　）です。', ['つもり', 'はず', 'まま', 'ところ'], 1, '～つもり = intend to.'],
   [4, '空が暗くなってきました。雨が（　）そうです。', ['降り', '降る', '降った', '降って'], 1, 'ます-stem ＋ そうだ = "looks like it is about to" (appearance). 降りそうです.'],
   [4, '天気予報によると、明日は雨が（　）そうです。', ['降る', '降り', '降って', '降ろう'], 1, 'Plain form ＋ そうだ = hearsay ("I heard that ..."). With ～によると it is always hearsay.'],
   [4, 'このケーキはとても（　）そうですね。', ['おいし', 'おいしい', 'おいしく', 'おいしいの'], 1, 'い-adjective: drop い ＋ そう = looks ~. おいしそう. (Exception: いい → よさそう)'],
@@ -42,7 +43,7 @@ const FORM: G[] = [
   [4, 'この本は世界中で（　）います。', ['読まれて', '読ませて', '読んで', '読めて'], 1, 'Passive: 読まれている = is (being) read.'],
   [4, '友だちが誕生日にケーキを作って（　）。', ['くれました', 'あげました', 'もらいました', 'やりました'], 1, 'Someone does something for me (the speaker) → ～てくれる.'],
   [4, '私は田中さんに駅まで送って（　）。', ['もらいました', 'くれました', 'あげました', 'させました'], 1, '私は X に ～てもらう = I had X do it for me.'],
-  [4, '妹にお菓子を買って（　）。', ['あげました', 'くれました', 'もらいました', 'いただきました'], 1, 'I do something for someone else → ～てあげる.'],
+  [4, '私は妹にお菓子を買って（　）。とても喜んでいました。', ['あげました', 'くれました', 'もらいました', 'いただきました'], 1, 'I do something for someone else → ～てあげる.'],
   [4, '先生に作文を見て（　）。', ['いただきました', 'くださいました', 'さしあげました', 'あげました'], 1, 'Humble version of ～てもらう when receiving from a superior: ～ていただく.'],
   [4, '社長が明日のパーティーに（　）そうです。', ['いらっしゃる', 'まいる', 'うかがう', 'おる'], 1, 'Honorific (尊敬語) for 来る/行く/いる: いらっしゃる. まいる/うかがう/おる are humble.'],
   [4, '先生、どうぞこちらで少し（　）ください。', ['お待ち', 'お待って', '待ち', 'お待ちして'], 1, 'Honorific request: お＋ます-stem＋ください → お待ちください.'],
@@ -58,7 +59,7 @@ const FORM: G[] = [
   [4, '夏休みの（　）、ずっとアルバイトをしていました。', ['間', '間に', 'うちに', 'ために'], 1, '間 (あいだ) = throughout the whole period, with a continuous action. 間に = at some point during.'],
   [4, '私が留守の（　）、だれか来ましたか。', ['間に', '間', 'までに', 'ころ'], 1, '間に = at some point within the period (a one-time event: 来る).'],
   [4, '日本に来た（　）なので、まだ日本語がよく分かりません。', ['ばかり', 'ところ', 'まま', 'だけ'], 1, 'た-form ＋ ばかり = just did (feels recent to the speaker).'],
-  [4, '「もしもし、今どこ？」「今、駅に着いた（　）だよ。」', ['ところ', 'ばかり', 'まま', 'はず'], 1, 'た-form ＋ ところ = have just (this very moment) done.'],
+  [4, '「もしもし、今どこ？」「今、駅に着いた（　）だよ。」', ['ところ', 'まで', 'まま', 'はず'], 1, 'た-form ＋ ところ = have just (this very moment) done.'],
   [4, '今から晩ご飯を作る（　）です。', ['ところ', 'ばかり', 'はず', 'まま'], 1, 'Dictionary form ＋ ところ = just about to do.'],
   [4, '雨が（　）、サッカーの練習をします。', ['降っても', '降るのに', '降ったので', '降りながら'], 1, '～ても = even if.'],
   [4, '駅から海が（　）。', ['見えます', '見られます', '見ます', '見せます'], 1, '見える = be visible (naturally). 見られる = can see (by effort/opportunity).'],
@@ -102,9 +103,9 @@ const FORM: G[] = [
   [5, '新しいくつが（　）です。', ['ほしい', 'ほしがる', 'たい', 'したい'], 1, 'Want a thing: N が ほしい.'],
   [5, '冷たいジュースが（　）たいです。', ['飲み', '飲む', '飲んで', '飲ま'], 1, 'Want to do: ます-stem ＋ たい.'],
   [5, '手を洗って（　）、ご飯を食べます。', ['から', 'まで', 'ので', 'のに'], 1, 'て-form ＋ から = after doing.'],
-  [5, '寝る（　）に、歯をみがきます。', ['まえ', 'あと', 'とき', 'から'], 1, 'Dictionary form ＋ まえに = before doing.'],
+  [5, '寝る（　）に、歯をみがきます。', ['まえ', 'あと', 'ので', 'から'], 1, 'Dictionary form ＋ まえに = before doing.'],
   [5, '晩ご飯を食べた（　）で、散歩をします。', ['あと', 'まえ', 'から', 'とき'], 1, 'た-form ＋ あとで = after doing.'],
-  [5, '子どもの（　）、よく川で遊びました。', ['とき', 'まえ', 'あと', 'ころに'], 1, 'Noun ＋ の ＋ とき = when (I was) a child.'],
+  [5, '子どもの（　）、よく川で遊びました。', ['とき', 'まえ', 'あと', 'ほう'], 1, 'Noun ＋ の ＋ とき = when (I was) a child.'],
   [5, '私の部屋はあまり（　）。', ['広くないです', '広いです', '広かったです', '広いでした'], 1, 'あまり always takes a negative: not very.'],
   [5, '「いっしょに昼ご飯を食べ（　）。」「ええ、食べましょう。」', ['ませんか', 'ますか', 'ましたか', 'ないですか'], 1, 'Invitation: ～ませんか ("won\'t you...?").'],
   [5, '外は寒いです（　）、コートを着て行きます。', ['から', 'が', 'でも', 'や'], 1, 'Reason: ～から = because.'],
@@ -215,7 +216,7 @@ export function grammarQuestions(): Question[] {
   const out: Question[] = []
   FORM.forEach(([level, prompt, choices, ans, explain], i) => {
     const p = placeAnswer(choices, ans, i)
-    out.push({ id: `gf-${i}`, level, section: 'grammar', kind: 'grammar-form', prompt, ...p, explain })
+    out.push({ id: `gf-${i}`, level, section: 'grammar', kind: 'grammar-form', prompt, ...p, explain, ...NOTES[prompt] })
   })
   COMP.forEach(([level, before, pieces, star, after, tr], i) => {
     const blanks = pieces.map((_, j) => (j === star - 1 ? '＿★＿' : '＿＿＿')).join(' ')
@@ -231,7 +232,8 @@ export function grammarQuestions(): Question[] {
       prompt: `${before} ${blanks} ${after}`,
       choices: shown,
       answer: shown.indexOf(correct),
-      explain: `Correct order: ${before}${pieces.join('')}${after}\n→ ${tr}`,
+      explain: `Correct order: ${before.replace(/\n/g, ' ')}${pieces.join(' · ')}${after}`,
+      en: tr,
     })
   })
   TEXT.forEach((t, ti) => {
@@ -248,6 +250,7 @@ export function grammarQuestions(): Question[] {
         prompt: `［${bi + 1}］に入るものはどれですか。`,
         ...p,
         explain: b.explain,
+        ...TEXT_NOTES[`${t.title}#${bi}`],
       })
     })
   })

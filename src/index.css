@@ -589,3 +589,33 @@ button.cat { cursor: pointer; }
 .flash-word.on { color: #fff; }
 .flash-reading { font-family: var(--f-jp); color: var(--peach); margin: -4px 0 10px; font-size: 1.1rem; }
 @media (max-width: 560px) { .speed-tips { flex-direction: column; align-items: center; } }
+
+/* ---------- answers & explanations ---------- */
+.ex { display: grid; gap: 8px; }
+.ex-filled { margin: 0; color: var(--ink); font-family: var(--f-jp); font-size: 1.05rem; line-height: 1.7; white-space: pre-wrap; }
+.ex-filled mark { background: color-mix(in srgb, var(--ok) 25%, transparent); color: var(--ink); padding: 0 3px; border-bottom: 2px solid var(--ok); }
+.ex-en { margin: 0; color: var(--blue); font-style: italic; }
+.ex-tag { display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pink); margin-bottom: 2px; }
+.ex-point, .ex-others { padding: 8px 10px; background: color-mix(in srgb, var(--bg1) 70%, transparent); border-left: 3px solid var(--pink); }
+.ex-others { border-left-color: var(--salmon); }
+.ex-others .ex-tag { color: var(--salmon); }
+.ex-others ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.93rem; color: var(--ink2); }
+.ex-others b { font-family: var(--f-jp); color: var(--ink); }
+.ex-others li.yours b { color: var(--ng); }
+.ex-others em { font-style: normal; font-size: 0.75rem; color: var(--ng); border: 1px solid var(--ng); padding: 0 4px; margin-left: 4px; }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.review-head .h-mini { margin: 0; }
+.chips { display: flex; gap: 6px; }
+.chip { font: inherit; font-size: 0.85rem; padding: 6px 12px; background: var(--bg0); color: var(--ink2); border: 0; box-shadow: var(--px); --bc: var(--line); cursor: pointer; }
+.chip.on { --bc: var(--pink); color: var(--ink); }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.review-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 18px; }
+.review-list > li { padding: 12px 12px 14px; background: var(--bg0); box-shadow: var(--px); --bc: var(--line); display: grid; gap: 8px; }
+.review-list > li.r-ng { --bc: color-mix(in srgb, var(--ng) 60%, var(--line)); }
+.r-top { display: flex; align-items: center; gap: 8px; }
+.r-no { font-family: 'Pixelify Sans', var(--f-ui); color: var(--ink3); min-width: 1.6em; }
+.r-mark { font-weight: 800; }
+.r-mark.ok { color: var(--ok); }
+.r-mark.ng { color: var(--ng); }
+.r-kind { font-size: 0.8rem; color: var(--ink3); margin-left: auto; }
+.review .res-actions { margin-top: 16px; }

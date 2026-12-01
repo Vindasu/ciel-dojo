@@ -5,6 +5,7 @@ import { CAT_NAME, catLine, chime, spawnCat, victoryRun, type CatName } from '..
 import { speakLines, stopSpeech } from '../lib/speech'
 import type { Answer, QuizCfg, QuizResult } from '../types'
 import { Cat } from './Cat'
+import { Explain } from './Explain'
 import { Rich } from './Rich'
 
 const NUM = ['1', '2', '3', '4']
@@ -320,7 +321,7 @@ export function Quiz({
                   <b>{CAT_NAME[quizCat]}</b> {catSays}
                 </p>
               )}
-              {q.explain && <Rich text={q.explain} className="explain" />}
+              <Explain q={q} chosen={chosen ?? undefined} />
               <button className="btn primary" onClick={next} autoFocus>
                 Next ↵
               </button>

@@ -55,6 +55,10 @@ export interface Question {
   choices: string[]
   answer: number
   explain?: string
+  /** English translation of the (completed) sentence, for the review. */
+  en?: string
+  /** Why specific wrong choices don't fit (choice text → reason). */
+  why?: Record<string, string>
   /** Shown big in the card (kanji drills). */
   display?: string
 }
