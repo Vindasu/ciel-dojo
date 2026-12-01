@@ -672,3 +672,51 @@ button.cat { cursor: pointer; }
 @media (max-width: 599px) {
   .lookup-card { left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- kanji examples + stroke order ---------- */
+.lk-ex { display: block; font-size: 0.82rem; color: var(--ink2); margin-top: 2px; }
+.lk-ex b { font-family: var(--f-jp); color: var(--ink); margin-right: 5px; }
+.lk-ex i { font-style: normal; font-family: var(--f-jp); color: var(--pink); margin-right: 5px; }
+.fc-ex-h { font-family: var(--f-ui); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pink); }
+.flashcard.flipped { cursor: default; }
+.so { display: grid; gap: 10px; justify-items: center; margin-top: 10px; padding-top: 12px; border-top: 2px dashed var(--line); width: 100%; cursor: default; }
+.so-loading { min-height: 140px; }
+.so-main { display: flex; align-items: center; gap: 14px; }
+.so-big { width: 140px; height: 140px; background: var(--bg0); box-shadow: var(--px); --bc: var(--line); }
+.so-guide { stroke: var(--line); stroke-width: 0.6; stroke-dasharray: 2 2; fill: none; }
+.so-ghost { fill: none; stroke: color-mix(in srgb, var(--ink3) 22%, transparent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.so-stroke {
+  fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: so-draw linear forwards;
+}
+.so-num { font-family: var(--f-ui); font-size: 8px; fill: var(--pink); opacity: 0; animation: so-show 0.01s linear forwards; }
+@keyframes so-draw { from { opacity: 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes so-show { to { opacity: 1; } }
+.so-side { display: grid; gap: 6px; justify-items: start; text-align: left; font-size: 0.85rem; color: var(--ink3); }
+.so-side b { font-family: var(--f-jp); color: var(--blue); font-size: 1rem; }
+.so-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
+.so-step { width: 38px; height: 38px; background: var(--bg0); border: 1px solid var(--line); }
+.so-step path { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.so-done { stroke: var(--ink2); }
+.so-cur { stroke: var(--pink); }
+@media (prefers-reduced-motion: reduce) {
+  .so-stroke { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .so-num { animation: none; opacity: 1; }
+}
+
+/* ---------- audit polish ---------- */
+.ex-point .ex-tag, .ex-others .ex-tag { display: block; }
+/* keep Next reachable under long explanations */
+.feedback .btn.primary { position: sticky; bottom: 10px; z-index: 3; box-shadow: var(--px), 0 6px 18px rgba(0, 0, 0, 0.45); }
+/* room so the bottle-cap button never covers the last card */
+main::after { content: ''; display: block; height: 72px; }
+.focus { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; --bc: color-mix(in srgb, var(--pink) 55%, var(--line)); margin-top: 16px; }
+.focus-txt { flex: 1 1 240px; }
+.focus-txt p { margin: 4px 0 0; }
+.focus-plan { font-weight: 700; }
+.focus .btn { flex: 0 0 auto; }
+@media (max-width: 599px) { .focus .btn { flex: 1 1 100%; } }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 4px 0; }
+.checklist input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--pink); flex: 0 0 auto; }
+.checklist input:checked + span { color: var(--ink3); text-decoration: line-through; text-decoration-color: var(--pink); }

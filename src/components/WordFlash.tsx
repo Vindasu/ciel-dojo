@@ -6,6 +6,7 @@ import { levelMatch } from '../lib/gen'
 import type { SpeedLog, UserData } from '../lib/progress'
 import type { View } from '../types'
 import { Cat } from './Cat'
+import { LookupText } from './LookupText'
 
 const ROUND = 20
 const MIN_MS = 150
@@ -167,7 +168,7 @@ export function WordFlash({
             <div className={`feedback ${chosen === item.answer ? 'ok' : 'ng'}`}>
               <p className="verdict">{chosen === item.answer ? 'せいかい！' : 'ざんねん'}</p>
               <p className="explain">
-                {item.v.w}（{item.v.r}）— {item.v.m} · next flash: {flashMs} ms
+                <LookupText text={item.v.w} />（{item.v.r}）— {item.v.m} · next flash: {flashMs} ms
               </p>
               <button className="btn primary" onClick={next} autoFocus>
                 Next ↵

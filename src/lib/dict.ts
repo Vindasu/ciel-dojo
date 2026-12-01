@@ -63,8 +63,10 @@ function levelOf(w: string): 3 | 4 | 5 {
   return l
 }
 
+let ALL: DictWord[] = []
+
 function build() {
-  const words: DictWord[] = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as 4 | 5 }))]
+  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as 4 | 5 }))])
   // full forms first so they win over stems
   for (const w of words) add(w.w, { word: w, reading: w.r })
   for (const w of words) {
@@ -189,3 +191,11 @@ export function lookupPhrase(text: string): DictWord | undefined {
 }
 
 export { HAS_KANJI }
+
+/** A few common words that use this kanji (N5 first, shorter first), for flashcards and the lookup card. */
+export function examplesFor(k: string, n = 3, skip?: string): DictWord[] {
+  const seen = new Set<string>()
+  return ALL.filter((w) => w.w.includes(k) && w.w !== skip && !(w.w.endsWith('する') && KEYS.has(w.w.slice(0, -2))) && !seen.has(w.w) && seen.add(w.w))
+    .sort((a, b) => b.l - a.l || a.w.length - b.w.length)
+    .slice(0, n)
+}

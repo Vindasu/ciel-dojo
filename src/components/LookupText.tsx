@@ -2,7 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { createPortal } from 'react-dom'
 import { kunText } from '../data/kanji'
 import { Rich } from './Rich'
-import { HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, tokenize, type Seg } from '../lib/dict'
+import { examplesFor, HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, tokenize, type Seg } from '../lib/dict'
 
 /** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
 interface Unit extends Seg {
@@ -115,7 +115,16 @@ export function LookupText({
             onClick={isWord ? (e) => open(i, e.currentTarget) : undefined}
             role={isWord ? 'button' : undefined}
             tabIndex={isWord ? 0 : undefined}
-            onKeyDown={isWord ? (e) => (e.key === 'Enter' ? open(i, e.currentTarget) : undefined) : undefined}
+            onKeyDown={
+              isWord
+                ? (e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return
+                    e.preventDefault()
+                    e.stopPropagation()
+                    open(i, e.currentTarget)
+                  }
+                : undefined
+            }
           >
             {node}
           </span>
@@ -281,6 +290,12 @@ function LookupCard({
                     音 {k.on}　訓 {k.kun && k.kun !== '—' ? kunText(k.kun) : '—'}
                   </small>
                 )}
+                {examplesFor(k.k, 3, dict?.w ?? text).map((e) => (
+                  <span key={e.w} className="lk-ex">
+                    <b>{e.w}</b>
+                    <i>{e.r}</i> {e.m}
+                  </span>
+                ))}
               </span>
             </div>
           ))}

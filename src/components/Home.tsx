@@ -55,6 +55,37 @@ export function Home({
       questions: pickSession(all.filter((q) => q.section !== 'listening' && !q.passage), data, 20),
       perQ: 20,
     })
+  // today's focus: the weakest section she has tried (or the first one not started)
+  const focus = (() => {
+    const rows = SECTIONS.map((s) => {
+      const pool = questionsFor(data.level, s)
+      return { s, pool, acc: accuracy(pool, data) }
+    })
+    const tried = rows.filter((r) => r.acc.seen >= 5).sort((a, b) => a.acc.pct - b.acc.pct)
+    return tried[0] ?? rows.find((r) => r.acc.seen === 0) ?? rows[0]
+  })()
+  const plan =
+    days >= 6
+      ? 'Take one mock paper today to see where you stand, then review what you missed.'
+      : days === 5
+        ? 'Listening day: a listening mock paper, then kanji flashcards.'
+        : days === 4
+          ? 'Drill your weakest section, then 2 timed reads in 速読.'
+          : days === 3
+            ? 'Dress rehearsal: all three mock papers back to back, with short breaks.'
+            : days === 2
+              ? 'Review mistakes only — no new material. Read the test-day guide.'
+              : days === 1
+                ? 'Light review only. Pack your 受験票, ID and pencils tonight.'
+                : ''
+  const drillFocus = () =>
+    start({
+      mode: 'drill',
+      title: `Focus: ${SECTION_INFO[focus.s].en}`,
+      section: focus.s,
+      questions: pickSession(focus.pool, data, 15),
+      perQ: null,
+    })
   const review = () =>
     start({ mode: 'review', title: 'Review mistakes', questions: pickSession(all, data, 25, true), perQ: null })
 
@@ -115,6 +146,18 @@ export function Home({
             ♻ Review mistakes{mistakes ? ` (${mistakes})` : ''}
           </button>
         </div>
+      </section>
+
+      <section className="card focus">
+        <div className="focus-txt">
+          <span className="ex-tag">Today’s focus</span>
+          {plan && <p className="focus-plan">{plan}</p>}
+          <p className="fine">
+            Weakest so far: <b>{SECTION_INFO[focus.s].jp}</b> {SECTION_INFO[focus.s].en}
+            {focus.acc.seen ? ` · ${Math.round(focus.acc.pct * 100)}% correct` : ' · not started'}
+          </p>
+        </div>
+        <button className="btn primary" onClick={drillFocus}>Drill {SECTION_INFO[focus.s].en} · 15</button>
       </section>
 
       <h2 className="h-section">Test sections</h2>

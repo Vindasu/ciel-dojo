@@ -1,10 +1,35 @@
+import { useState } from 'react'
 import { KIND_INFO, PAPERS, PASS } from '../data/format'
 import type { Kind } from '../data/types'
 import type { View } from '../types'
 import { Cat } from './Cat'
 
+const BRING = [
+  'Test voucher (受験票) with photo attached',
+  'Photo ID',
+  'HB / No.2 pencils and an eraser (no pens; mechanical pencils are not allowed at many sites)',
+  'A plain analog/digital watch — no smartwatches',
+  'Water and a snack for the breaks',
+  'A layer in case the room is cold',
+  'Check the check-in time on your voucher and plan to arrive early',
+]
+
 export function Guide({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
   const p = PASS[level]
+  const [packed, setPacked] = useState<boolean[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('ciel.packed') ?? '[]')
+    } catch {
+      return []
+    }
+  })
+  const togglePacked = (i: number) =>
+    setPacked((v) => {
+      const n = [...v]
+      n[i] = !n[i]
+      localStorage.setItem('ciel.packed', JSON.stringify(n))
+      return n
+    })
   return (
     <main className="guide">
       <button className="back" onClick={() => go({ v: 'home' })}>← home</button>
@@ -67,14 +92,18 @@ export function Guide({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
       </section>
 
       <section className="card">
-        <h2 className="h-mini">Bring</h2>
-        <ul className="tips">
-          <li>Test voucher (受験票) with photo attached</li>
-          <li>Photo ID</li>
-          <li>HB / No.2 pencils and an eraser (no pens; mechanical pencils are not allowed at many sites)</li>
-          <li>A plain analog/digital watch — no smartwatches</li>
-          <li>Water and a snack for the breaks; a layer in case the room is cold</li>
+        <h2 className="h-mini">Bring — tick off as you pack</h2>
+        <ul className="checklist">
+          {BRING.map((b, i) => (
+            <li key={i}>
+              <label>
+                <input type="checkbox" checked={!!packed[i]} onChange={() => togglePacked(i)} />
+                <span>{b}</span>
+              </label>
+            </li>
+          ))}
         </ul>
+        <p className="fine">{packed.filter(Boolean).length}/{BRING.length} packed</p>
       </section>
 
       <section className="card">
@@ -97,6 +126,11 @@ export function Guide({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
           <li><a href="https://www.jlpt.jp/e/reference/materials.html" target="_blank" rel="noopener noreferrer">jlpt.jp — Official practice workbooks</a></li>
           <li><a href="https://www.jlpt.jp/e/about/points.html" target="_blank" rel="noopener noreferrer">jlpt.jp — Pass marks &amp; scoring</a></li>
         </ul>
+        <p className="fine">
+          Stroke-order diagrams from{' '}
+          <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener noreferrer">KanjiVG</a> © Ulrich Apel, licensed{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>.
+        </p>
       </section>
     </main>
   )

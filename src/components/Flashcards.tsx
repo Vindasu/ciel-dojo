@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { KANJI, kunParts } from '../data/kanji'
-import { VOCAB } from '../data/vocab'
 import { chime, spawnCat } from '../lib/cats'
+import { examplesFor } from '../lib/dict'
 import { levelMatch } from '../lib/gen'
 import type { UserData } from '../lib/progress'
 import type { View } from '../types'
 import { Cat } from './Cat'
+import { LookupText } from './LookupText'
+import { StrokeOrder } from './StrokeOrder'
 
 type Grade = 0 | 1 | 2 | 3 // again / hard / good / easy
 
@@ -44,7 +46,7 @@ export function Flashcards({
   const [tally, setTally] = useState({ n: 0, c: 0 })
   const card = queue[i]
 
-  const examples = useMemo(() => (card ? VOCAB.filter((v) => v.w.includes(card.k)).slice(0, 4) : []), [card])
+  const examples = useMemo(() => (card ? examplesFor(card.k, 4) : []), [card])
 
   const grade = (g: Grade) => {
     if (!card || !flipped) return
@@ -91,7 +93,13 @@ export function Flashcards({
       </header>
       <div className="progress"><i style={{ width: `${(100 * i) / queue.length}%` }} /></div>
 
-      <button className={`card flashcard ${flipped ? 'flipped' : ''}`} onClick={() => setFlipped(true)} aria-label="flip card">
+      <div
+        className={`card flashcard ${flipped ? 'flipped' : ''}`}
+        onClick={() => setFlipped(true)}
+        role={flipped ? undefined : 'button'}
+        tabIndex={flipped ? undefined : 0}
+        aria-label={flipped ? undefined : 'flip card'}
+      >
         <span className="fc-level">N{card.l}</span>
         <span className="fc-kanji">{card.k}</span>
         {flipped ? (
@@ -116,19 +124,22 @@ export function Flashcards({
             )}
             {examples.length > 0 && (
               <span className="fc-ex">
+                <span className="fc-ex-h">Words with {card.k}</span>
                 {examples.map((v) => (
                   <span key={v.w}>
-                    {v.w}<small>（{v.r}）{v.m}</small>
+                    <LookupText text={v.w} />
+                    <small>（{v.r}）{v.m}</small>
                   </span>
                 ))}
               </span>
             )}
+            <StrokeOrder kanji={card.k} />
           </span>
         ) : (
           <span className="fc-hint">tap / space to flip — say the meaning &amp; readings first</span>
         )}
         <span className="fc-cat"><Cat type={i % 2 ? 'beni' : 'shuna'} scale={4} mood={flipped ? 'happy' : 'idle'} /></span>
-      </button>
+      </div>
 
       <div className={`grades ${flipped ? '' : 'hidden'}`}>
         <button className="btn g0" onClick={() => grade(0)}><b>1</b> Again</button>

@@ -53,3 +53,7 @@ npm run dev
 - Scoring & pass marks: https://www.jlpt.jp/e/about/points.html
 - Official sample questions (N4): https://www.jlpt.jp/e/samples/sample09.html
 - Question format follows the official samples; all questions are original.
+
+## Credits
+
+Stroke-order diagrams (`public/strokes.json`) are derived from [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel, licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

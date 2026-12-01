@@ -159,8 +159,8 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
                 </p>
               )}
               <p className="m-ans">
-                <span className="ok">✓ {a.q.choices[a.q.answer]}</span>
-                {!a.correct && (a.chosen >= 0 ? <span className="ng">✗ {a.q.choices[a.chosen]}</span> : <span className="ng">✗ (no answer)</span>)}
+                <span className="ok">✓ <LookupText text={a.q.choices[a.q.answer]} /></span>
+                {!a.correct && (a.chosen >= 0 ? <span className="ng">✗ <LookupText text={a.q.choices[a.chosen]} /></span> : <span className="ng">✗ (no answer)</span>)}
               </p>
               <Explain q={a.q} chosen={a.chosen >= 0 ? a.chosen : undefined} />
             </li>

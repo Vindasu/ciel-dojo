@@ -149,6 +149,156 @@ const RAW = `
 今年|ことし|this year
 友だち|ともだち|friend
 引っこし|ひっこし|moving house
+三千|さんぜん|three thousand
+一万円|いちまんえん|ten thousand yen
+百円|ひゃくえん|100 yen
+木曜日|もくようび|Thursday
+土曜日|どようび|Saturday
+半分|はんぶん|half
+何時|なんじ|what time
+何人|なんにん|how many people
+地下|ちか|underground; basement
+下手|へた|bad at; unskilled
+左|ひだり|left
+左手|ひだりて|left hand
+右|みぎ|right
+右手|みぎて|right hand
+東京|とうきょう|Tokyo
+東口|ひがしぐち|east exit
+西|にし|west
+西口|にしぐち|west exit
+南|みなみ|south
+南口|みなみぐち|south exit
+北|きた|north
+北口|きたぐち|north exit
+高校|こうこう|high school
+安心|あんしん|relief; peace of mind
+新聞|しんぶん|newspaper
+古い|ふるい|old (things)
+白い|しろい|white
+多分|たぶん|probably
+川|かわ|river
+天気|てんき|weather
+大雨|おおあめ|heavy rain
+駅|えき|station
+駅員|えきいん|station staff
+読書|どくしょ|reading (books)
+新聞|しんぶん|newspaper
+言葉|ことば|word; language
+飲み物|のみもの|drink
+買い物|かいもの|shopping
+立つ|たつ|to stand
+お父さん|おとうさん|father
+お母さん|おかあさん|mother
+友人|ゆうじん|friend
+目|め|eye
+耳|みみ|ear
+足|あし|foot; leg
+足りる|たりる|to be enough
+力|ちから|power; strength
+空|そら|sky
+空港|くうこう|airport
+赤い|あかい|red
+青い|あおい|blue
+悪い|わるい|bad
+暗い|くらい|dark
+医者|いしゃ|doctor
+大学院|だいがくいん|graduate school
+英語|えいご|English (language)
+遠い|とおい|far
+歌|うた|song
+歌う|うたう|to sing
+夏休み|なつやすみ|summer vacation
+海|うみ|sea
+海外|かいがい|overseas
+何回|なんかい|how many times
+世界|せかい|world
+漢字|かんじ|kanji
+寒い|さむい|cold (weather)
+顔|かお|face
+帰る|かえる|to go home
+起きる|おきる|to get up
+牛肉|ぎゅうにく|beef
+牛乳|ぎゅうにゅう|milk
+去年|きょねん|last year
+強い|つよい|strong
+勉強|べんきょう|study
+銀行|ぎんこう|bank
+区|く|ward (of a city)
+区役所|くやくしょ|ward office
+お兄さん|おにいさん|older brother
+軽い|かるい|light (weight)
+犬|いぬ|dog
+県|けん|prefecture
+試験|しけん|exam
+元気|げんき|healthy; energetic
+工場|こうじょう|factory
+広い|ひろい|wide; spacious
+考える|かんがえる|to think
+光|ひかり|light
+黒い|くろい|black
+野菜|やさい|vegetables
+紙|かみ|paper
+思う|おもう|to think
+お姉さん|おねえさん|older sister
+市|し|city
+市場|いちば|market
+仕事|しごと|work; job
+死ぬ|しぬ|to die
+私|わたし|I; me
+質問|しつもん|question
+弱い|よわい|weak
+首|くび|neck
+主人|しゅじん|husband; owner
+習う|ならう|to learn
+終わる|おわる|to end
+重い|おもい|heavy
+暑い|あつい|hot (weather)
+乗る|のる|to ride; get on
+森|もり|forest
+心|こころ|heart; mind
+両親|りょうしん|parents
+親切|しんせつ|kind
+進む|すすむ|to advance
+正しい|ただしい|correct
+声|こえ|voice
+洗う|あらう|to wash
+送る|おくる|to send
+村|むら|village
+待つ|まつ|to wait
+貸す|かす|to lend
+台所|だいどころ|kitchen
+時代|じだい|era; period
+電気代|でんきだい|electricity bill
+短い|みじかい|short
+地図|ちず|map
+池|いけ|pond
+お茶|おちゃ|tea
+昼ご飯|ひるごはん|lunch
+町|まち|town
+鳥|とり|bird
+低い|ひくい|low; short (height)
+頭|あたま|head
+同じ|おなじ|same
+食堂|しょくどう|cafeteria
+働く|はたらく|to work
+肉|にく|meat
+品物|しなもの|goods
+不便|ふべん|inconvenient
+風|かぜ|wind
+洋服|ようふく|(Western) clothes
+特別|とくべつ|special
+便利|べんり|convenient
+歩く|あるく|to walk
+方|かた|person (polite)
+国民|こくみん|citizens; nation
+門|もん|gate
+有名|ゆうめい|famous
+薬|くすり|medicine
+旅行|りょこう|travel; trip
+林|はやし|grove; woods
+勉強する|べんきょうする|to study
+産業|さんぎょう|industry
 `
 
 export const GLOSSARY: DictWord[] = RAW.trim()
