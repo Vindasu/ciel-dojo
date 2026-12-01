@@ -52,6 +52,8 @@ export function Quiz({
   const quizCat: CatName = idx % 2 ? 'beni' : 'shuna'
   const done = idx >= queue.length
   const revealed = !mock && chosen !== null
+  // look-ups would give away kanji/vocab answers, so those unlock after answering
+  const canLook = !mock && (revealed || q?.section === 'grammar' || q?.section === 'reading' || q?.section === 'listening')
   const listening = q?.section === 'listening'
 
   // ticking clock for timers
@@ -301,14 +303,14 @@ export function Quiz({
           {q.display && q.section === 'kanji' && <div className="display">{q.display}</div>}
 
           <p className={`prompt ${q.section === 'kanji' ? 'small' : ''} ${q.kind === 'kanji-reading' || q.kind === 'orthography' ? 'jumbo' : ''}`}>
-            <Rich text={q.prompt} />
+            <LookupText text={q.prompt} off={!canLook} />
           </p>
 
           {q.audio && (showScript || revealed) && !mock && (
             <ol className="script">
               {audioFor(q).map((l, i) => (
                 <li key={i} className={`sp-${l.s} ${speaking === i ? 'now' : ''}`}>
-                  <b>{l.s === 'M' ? '男' : l.s === 'F' ? '女' : '　'}</b> {l.t}
+                  <b>{l.s === 'M' ? '男' : l.s === 'F' ? '女' : '　'}</b> <LookupText text={l.t} />
                 </li>
               ))}
             </ol>

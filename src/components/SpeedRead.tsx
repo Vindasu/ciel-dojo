@@ -201,7 +201,9 @@ export function SpeedRead({
           </p>
           {qs.map((q, qi) => (
             <div key={qi} className="speed-q">
-              <p className="prompt">{q.q}</p>
+              <p className="prompt">
+                <LookupText text={q.q} />
+              </p>
               <div className="choices long">
                 {q.choices.map((c, ci) => (
                   <button
@@ -257,7 +259,7 @@ export function SpeedRead({
           {qs.map((q, qi) =>
             answers[qi] !== q.answer ? (
               <p key={qi} className="explain">
-                ✗ {q.q} → <b className="ok">{q.choices[q.answer]}</b>
+                ✗ <LookupText text={q.q} /> → <b className="ok"><LookupText text={q.choices[q.answer]} /></b>
               </p>
             ) : null,
           )}

@@ -1,23 +1,15 @@
-import { Fragment } from 'react'
 import { GLOSS } from '../data/notes'
 import type { Question } from '../data/types'
-import { Rich } from './Rich'
+import { LookupText } from './LookupText'
 
 const NUM = ['1', '2', '3', '4']
 
 /** Prompt with the blank （　） filled by the correct answer, highlighted. */
 function Filled({ q }: { q: Question }) {
-  const parts = q.prompt.split('（　）')
-  if (parts.length < 2) return null
-  const ans = q.choices[q.answer]
+  if (!q.prompt.includes('（　）')) return null
   return (
     <p className="ex-filled">
-      {parts.map((p, i) => (
-        <Fragment key={i}>
-          <Rich text={p} />
-          {i < parts.length - 1 && <mark>{ans}</mark>}
-        </Fragment>
-      ))}
+      <LookupText text={q.prompt.split('（　）').join(`{{${q.choices[q.answer]}}}`)} />
     </p>
   )
 }
@@ -41,7 +33,7 @@ export function Explain({ q, chosen, filled = true }: { q: Question; chosen?: nu
       {q.explain && (
         <div className="ex-point">
           <span className="ex-tag">{q.section === 'grammar' ? 'Grammar point' : 'Why'}</span>
-          <Rich text={q.explain} className="explain" />
+          <LookupText text={q.explain} className="explain" />
         </div>
       )}
       {showOthers && (
@@ -51,10 +43,10 @@ export function Explain({ q, chosen, filled = true }: { q: Question; chosen?: nu
             {others.map((o) => (
               <li key={o.i} className={o.i === chosen ? 'yours' : ''}>
                 <b>
-                  {NUM[o.i]} {o.c}
+                  {NUM[o.i]} <LookupText text={o.c} />
                 </b>
                 {o.i === chosen && <em> your pick</em>}
-                {o.why ? <> — {o.why}</> : null}
+                {o.why ? <> — <LookupText text={o.why} /></> : null}
               </li>
             ))}
           </ul>

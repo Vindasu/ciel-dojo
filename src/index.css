@@ -626,7 +626,9 @@ button.cat { cursor: pointer; }
 .furi-btn { font: inherit; font-family: var(--f-jp); font-size: 0.8rem; padding: 3px 8px; margin: 0 0 8px auto; background: var(--bg0); color: var(--ink3); border: 0; box-shadow: var(--px); --bc: var(--line); cursor: pointer; }
 .furi-btn.on { --bc: var(--mint); color: var(--mint); }
 .lookup-hint { margin: 8px 0 0; font-size: 0.75rem; color: var(--ink3); }
-.lookup { display: block; }
+.lookup { display: inline; }
+.passage-text.lookup { display: block; }
+.lookup mark { background: color-mix(in srgb, var(--ok) 25%, transparent); color: var(--ink); padding: 0 1px; border-bottom: 2px solid var(--ok); }
 .lookup .lw { cursor: pointer; border-radius: 3px; transition: background 0.1s; position: relative; }
 .lookup ruby { ruby-position: over; }
 .lookup rt { font-size: 0.55em; color: var(--pink); font-family: var(--f-ui); letter-spacing: 0; user-select: none; }

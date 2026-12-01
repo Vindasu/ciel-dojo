@@ -5,8 +5,8 @@ import { CAT_NAME, catLine, meow, spawnCat, victoryRun, type LineKind } from '..
 import type { QuizResult, View } from '../types'
 import { Cat } from './Cat'
 import { Explain } from './Explain'
+import { LookupText } from './LookupText'
 import { Fetch } from './Fetch'
-import { Rich } from './Rich'
 
 export function Results({ res, sound, go, again }: { res: QuizResult; sound: boolean; go: (v: View) => void; again: () => void }) {
   const { answers, cfg } = res
@@ -155,7 +155,7 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
               {!a.q.prompt.includes('（　）') && (
                 <p className="m-prompt">
                   {a.q.display && a.q.section === 'kanji' ? <b className="m-disp">{a.q.display}</b> : null}
-                  <Rich text={a.q.prompt} />
+                  <LookupText text={a.q.prompt} />
                 </p>
               )}
               <p className="m-ans">

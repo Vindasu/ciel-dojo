@@ -1,27 +1,31 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { kunText } from '../data/kanji'
+import { Rich } from './Rich'
 import { HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, tokenize, type Seg } from '../lib/dict'
 
 /** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
 interface Unit extends Seg {
   /** wrapper: underline [[x]] or blank marker ［1］ */
   u?: boolean
+  /** highlighted answer {{x}} */
+  hl?: boolean
   marker?: boolean
 }
 
 function units(text: string): Unit[] {
   const out: Unit[] = []
-  for (const part of text.split(/(\[\[.+?\]\]|＿★＿|［\d］)/g)) {
+  for (const part of text.split(/(\[\[.+?\]\]|\{\{.+?\}\}|＿★＿|★|［\d］)/g)) {
     if (!part) continue
-    if (part === '＿★＿' || /^［\d］$/.test(part)) {
+    if (part === '＿★＿' || part === '★' || /^［\d］$/.test(part)) {
       out.push({ text: part, marker: true })
       continue
     }
     const u = part.startsWith('[[') && part.endsWith(']]')
-    for (const s of tokenize(u ? part.slice(2, -2) : part)) {
-      if (s.word || s.kanji) out.push({ ...s, u })
-      else for (const ch of s.text) out.push({ text: ch, u })
+    const hl = part.startsWith('{{') && part.endsWith('}}')
+    for (const s of tokenize(u || hl ? part.slice(2, -2) : part)) {
+      if (s.word || s.kanji) out.push({ ...s, u, hl })
+      else for (const ch of s.text) out.push({ text: ch, u, hl })
     }
   }
   return out
@@ -64,7 +68,18 @@ const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'above N4' }
  * Passage text where every kanji word can be looked up:
  * hover → furigana, click/tap → definition card, with ◀ ▶ to extend the selection into a phrase.
  */
-export function LookupText({ text, className, furigana = false }: { text: string; className?: string; furigana?: boolean }) {
+export function LookupText({
+  text,
+  className,
+  furigana = false,
+  off = false,
+}: {
+  text: string
+  className?: string
+  furigana?: boolean
+  /** render plain (no lookups), e.g. before answering a kanji/vocab question */
+  off?: boolean
+}) {
   const us = useMemo(() => units(text), [text])
   const [sel, setSel] = useState<{ a: number; b: number } | null>(null)
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
@@ -81,10 +96,11 @@ export function LookupText({ text, className, furigana = false }: { text: string
     if (el) setAnchor(el.getBoundingClientRect())
   }, [sel])
 
+  if (off) return <Rich text={text.replace(/\{\{(.+?)\}\}/g, '$1')} className={className} />
   return (
     <span className={`${className ?? ''} lookup ${furigana ? 'furi-on' : ''}`} ref={rootRef}>
       {us.map((x, i) => {
-        if (x.marker) return <span key={i} className={x.text === '＿★＿' ? 'star-blank' : 'blank-no'}>{x.text}</span>
+        if (x.marker) return <span key={i} className={x.text === '＿★＿' ? 'star-blank' : x.text === '★' ? 'star' : 'blank-no'}>{x.text}</span>
         if (x.text === '\n') return <Fragment key={i}>{'\n'}</Fragment>
         const inSel = sel && i >= sel.a && i <= sel.b
         const isWord = !!(x.word || x.kanji)
@@ -104,7 +120,7 @@ export function LookupText({ text, className, furigana = false }: { text: string
             {node}
           </span>
         )
-        return x.u ? <u key={i}>{el}</u> : el
+        return x.u ? <u key={i}>{el}</u> : x.hl ? <mark key={i}>{el}</mark> : el
       })}
       {sel && anchor && (
         <LookupCard
