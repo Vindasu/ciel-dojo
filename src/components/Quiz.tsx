@@ -42,10 +42,8 @@ export function Quiz({
   const requeued = useRef(new Set<string>())
   const qStart = useRef(Date.now())
   const paperEnd = useRef(cfg.paper && cfg.level ? Date.now() + cfg.paper.minutes[cfg.level] * 60_000 : 0)
-  const advanceTimer = useRef<number>(0)
   const answersRef = useRef<Answer[]>([])
   const feedbackRef = useRef<HTMLDivElement>(null)
-  const [advance, setAdvance] = useState(0)
 
   const q = queue[idx]
   const quizCat: CatName = idx % 2 ? 'beni' : 'shuna'
@@ -104,7 +102,6 @@ export function Quiz({
   )
 
   const next = useCallback(() => {
-    clearTimeout(advanceTimer.current)
     setChosen(null)
     setMood('idle')
     setBubble(undefined)
@@ -115,11 +112,6 @@ export function Quiz({
       setIdx(idx + 1)
     }
   }, [idx, queue.length, finish])
-
-  useEffect(() => {
-    if (advance) next()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [advance])
 
   const choose = useCallback(
     (i: number) => {
@@ -151,8 +143,6 @@ export function Quiz({
           spawnCat(s % 10 === 5 ? 'shuna' : 'beni', `${s} combo!`, { dur: 2200, hop: true, scale: 5 })
           setBubble('すごい！')
         } else setBubble(['にゃ！', 'せいかい！', 'いいね！', '♪'][(Math.random() * 4) | 0])
-        // rapid-fire: auto advance on correct when timed and no passage/audio to review
-        if (cfg.perQ != null && !q.passage && !q.audio) advanceTimer.current = window.setTimeout(() => setAdvance((n) => n + 1), 650)
       } else {
         setStreak(0)
         setMood('sad')
