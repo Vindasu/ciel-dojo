@@ -619,3 +619,54 @@ button.cat { cursor: pointer; }
 .r-mark.ng { color: var(--ng); }
 .r-kind { font-size: 0.8rem; color: var(--ink3); margin-left: auto; }
 .review .res-actions { margin-top: 16px; }
+
+/* ---------- word lookup in passages ---------- */
+.passage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.passage-head h3 { margin-bottom: 8px; }
+.furi-btn { font: inherit; font-family: var(--f-jp); font-size: 0.8rem; padding: 3px 8px; margin: 0 0 8px auto; background: var(--bg0); color: var(--ink3); border: 0; box-shadow: var(--px); --bc: var(--line); cursor: pointer; }
+.furi-btn.on { --bc: var(--mint); color: var(--mint); }
+.lookup-hint { margin: 8px 0 0; font-size: 0.75rem; color: var(--ink3); }
+.lookup { display: block; }
+.lookup .lw { cursor: pointer; border-radius: 3px; transition: background 0.1s; position: relative; }
+.lookup ruby { ruby-position: over; }
+.lookup rt { font-size: 0.55em; color: var(--pink); font-family: var(--f-ui); letter-spacing: 0; user-select: none; }
+.lookup .sel { background: color-mix(in srgb, var(--pink) 28%, transparent); }
+@media (hover: hover) {
+  .lookup .lw:hover { background: color-mix(in srgb, var(--blue) 22%, transparent); }
+  .lookup .lw[data-r]:hover::after {
+    content: attr(data-r); position: absolute; left: 50%; bottom: calc(100% - 2px); transform: translateX(-50%);
+    font-family: var(--f-ui); font-size: 0.62em; line-height: 1.3; color: var(--pink); white-space: nowrap;
+    background: var(--bg0); padding: 1px 5px; border-radius: 3px; pointer-events: none; z-index: 2;
+  }
+}
+.lookup-card {
+  position: fixed; z-index: 60; width: min(340px, 92vw); max-height: 70vh; overflow: auto;
+  background: var(--bg1); color: var(--ink); padding: 12px 14px; box-shadow: var(--px), 0 10px 30px rgba(0, 0, 0, 0.5); --bc: var(--pink);
+  display: grid; gap: 6px; animation: rise 0.15s steps(2);
+}
+.lk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.lk-word { font-family: var(--f-jp); font-size: 1.7rem; line-height: 1.6; }
+.lk-word rt { font-size: 0.42em; color: var(--pink); font-family: var(--f-ui); }
+.lk-x { background: none; border: 0; color: var(--ink3); font-size: 1.1rem; cursor: pointer; padding: 4px; }
+.lk-read { margin: 0; color: var(--pink); font-family: var(--f-jp); }
+.lk-mean { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.lk-dict { margin: 0; font-size: 0.85rem; color: var(--ink2); }
+.lk-dict b { font-family: var(--f-jp); }
+.lk-lv { justify-self: start; font-size: 0.72rem; padding: 1px 6px; border: 1px solid var(--line); color: var(--ink3); }
+.lk-lv.lv5 { border-color: var(--mint); color: var(--mint); }
+.lk-lv.lv4 { border-color: var(--blue); color: var(--blue); }
+.lk-lv.lv3 { border-color: var(--salmon); color: var(--salmon); }
+.lk-parts { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 0.9rem; }
+.lk-parts b { font-family: var(--f-jp); margin-right: 6px; }
+.lk-pr { color: var(--pink); margin-right: 6px; font-family: var(--f-jp); }
+.lk-kanji { display: grid; gap: 6px; padding-top: 6px; border-top: 2px dashed var(--line); }
+.lk-k { display: flex; gap: 10px; align-items: center; }
+.lk-kc { font-family: var(--f-jp); font-size: 1.6rem; width: 1.4em; text-align: center; }
+.lk-km { display: grid; font-size: 0.88rem; }
+.lk-km small { color: var(--ink3); font-family: var(--f-jp); }
+.lk-ext { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; border-bottom: 2px dashed var(--line); }
+.lk-ext .fine { flex: 1; text-align: center; margin: 0; }
+.btn.small { padding: 4px 10px; font-size: 0.85rem; }
+@media (max-width: 599px) {
+  .lookup-card { left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+}

@@ -6,6 +6,7 @@ import { speakLines, stopSpeech } from '../lib/speech'
 import type { Answer, QuizCfg, QuizResult } from '../types'
 import { Cat } from './Cat'
 import { Explain } from './Explain'
+import { LookupText, useFurigana } from './LookupText'
 import { Rich } from './Rich'
 
 const NUM = ['1', '2', '3', '4']
@@ -26,6 +27,7 @@ export function Quiz({
   onQuit: () => void
 }) {
   const mock = cfg.mode === 'mock'
+  const [furi, toggleFuri] = useFurigana()
   const [queue, setQueue] = useState<Question[]>(cfg.questions)
   const [idx, setIdx] = useState(0)
   const [chosen, setChosen] = useState<number | null>(null)
@@ -263,8 +265,20 @@ export function Quiz({
       <div className="quiz-body">
         {q.passage && (
           <article className="card passage">
-            {q.passageTitle && <h3>{q.passageTitle}</h3>}
-            <Rich text={q.passage} className="passage-text" />
+            <div className="passage-head">
+              {q.passageTitle && <h3>{q.passageTitle}</h3>}
+              {!mock && (
+                <button className={`furi-btn ${furi ? 'on' : ''}`} onClick={toggleFuri} title="Show furigana on every word" aria-pressed={furi}>
+                  ふりがな
+                </button>
+              )}
+            </div>
+            {mock ? (
+              <Rich text={q.passage} className="passage-text" />
+            ) : (
+              <LookupText text={q.passage} className="passage-text" furigana={furi} />
+            )}
+            {!mock && <p className="lookup-hint">Hover a word for its reading · tap it for the meaning</p>}
           </article>
         )}
 

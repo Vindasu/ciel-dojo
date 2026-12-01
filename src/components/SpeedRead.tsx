@@ -5,6 +5,7 @@ import { levelMatch } from '../lib/gen'
 import type { SpeedLog, UserData } from '../lib/progress'
 import type { View } from '../types'
 import { Cat } from './Cat'
+import { LookupText } from './LookupText'
 
 type Phase = 'ready' | 'reading' | 'questions' | 'result'
 
@@ -169,7 +170,9 @@ export function SpeedRead({
           <article className={`card passage speed-text ${mode === 'pacer' ? 'pacer' : ''}`} ref={textRef}>
             <h3>{passage.title}</h3>
             {mode === 'timed' ? (
-              <p className="passage-text">{passage.text}</p>
+              <p>
+                <LookupText text={passage.text} className="passage-text" />
+              </p>
             ) : (
               <p className="passage-text">
                 {parts.map((c, i) =>
