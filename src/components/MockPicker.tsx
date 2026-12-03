@@ -57,6 +57,14 @@ export function MockPicker({ data, go, start }: { data: UserData; go: (v: View) 
           </p>
         </div>
       </header>
+      <button className="card book-link" onClick={() => go({ v: 'book' })}>
+        <span className="sec-icon" aria-hidden>本</span>
+        <span>
+          <b>Practice book check 公式問題集</b>
+          <small>Do a paper from the N4 practice book, tap your answers, get graded per 問題 and drill your weak types. Book audio plays here too.</small>
+        </span>
+        <span aria-hidden>→</span>
+      </button>
       <div className="papers">
         {PAPERS.map((p) => {
           const counts = Object.entries(p.counts[level]) as [Kind, number][]

@@ -9,7 +9,7 @@ const cspFor = (syncUrl?: string) => [
   "style-src 'self' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data:",
-  "media-src 'self'",
+  "media-src 'self' blob:",
   `connect-src 'self'${syncUrl ? ' ' + new URL(syncUrl).origin : ''}`,
   "object-src 'none'",
   "base-uri 'none'",

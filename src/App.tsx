@@ -3,6 +3,7 @@ import { Flashcards } from './components/Flashcards'
 import { Guide } from './components/Guide'
 import { Home } from './components/Home'
 import { Login } from './components/Login'
+import { BookCheck } from './components/BookCheck'
 import { buildPaper, MockPicker } from './components/MockPicker'
 import { Quiz } from './components/Quiz'
 import { Results } from './components/Results'
@@ -247,6 +248,7 @@ export default function App() {
       {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} />}
       {view.v === 'guide' && <Guide go={go} level={level4or5} />}
       {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
+      {view.v === 'book' && <BookCheck data={data} go={go} start={start} />}
       {view.v === 'speed' && <SpeedHub data={data} go={go} />}
       {view.v === 'speedread' && (
         <SpeedRead key={view.key} mode={view.mode} pace={view.pace || 120} data={data} go={go} log={logSpeed} />

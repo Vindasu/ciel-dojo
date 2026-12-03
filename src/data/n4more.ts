@@ -499,7 +499,15 @@ const USAGE: Use[] = [
   ['にがい', ['このコーヒーはさとうを入れないので、にがいです。', 'あの人はにがい人で、よく話します。', 'きょうはにがい天気ですね。', 'この道はにがいので、気をつけてください。'], '苦い = bitter (taste).'],
 ]
 
-// ---------------------------------------------------------------------------
+
+/** Scramble ★ pieces (not just rotate them, which keeps the order guessable) with the answer at slot `target`. */
+export function scramble(pieces: string[], correct: string, target: number, seed: number) {
+  const PERMS = [[2, 0, 3, 1], [1, 3, 0, 2], [3, 2, 0, 1], [0, 3, 1, 2], [2, 3, 1, 0], [3, 0, 2, 1], [1, 2, 3, 0]]
+  const out = PERMS[seed % PERMS.length].map((j) => pieces[j])
+  const at = out.indexOf(correct)
+  ;[out[at], out[target]] = [out[target], out[at]]
+  return out
+}
 
 /** Spread the correct answer over all four positions, stable per id. */
 function place(choices: string[], seed: number) {
@@ -516,9 +524,7 @@ export function moreQuestions(): Question[] {
   COMP.forEach(([level, before, pieces, star, after, en], i) => {
     const blanks = pieces.map((_, j) => (j === star - 1 ? '＿★＿' : '＿＿＿')).join(' ')
     const correct = pieces[star - 1]
-    const k = (i * 3 + 2) % 4
-    const shown = [...pieces.slice(k), ...pieces.slice(0, k)]
-    if (i % 2) shown.reverse()
+    const shown = scramble(pieces, correct, (i * 3 + 1) % 4, i)
     out.push({
       id: `gc2-${i}`, level, section: 'grammar', kind: 'composition',
       prompt: `${before} ${blanks} ${after}`,

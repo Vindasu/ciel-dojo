@@ -2,6 +2,7 @@ import { grammarQuestions } from '../data/grammar'
 import { KANJI, kunText } from '../data/kanji'
 import { listeningQuestions } from '../data/listening'
 import { moreQuestions } from '../data/n4more'
+import { bookStyleQuestions } from '../data/bookstyle'
 import { readingQuestions } from '../data/reading'
 import type { Kind, LevelPick, Question, Section, VocabEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
@@ -288,6 +289,7 @@ export function allQuestions(): Question[] {
       ...vocabAuthoredQuestions(),
       ...grammarQuestions(),
       ...moreQuestions(),
+      ...bookStyleQuestions(),
       ...readingQuestions(),
       ...listeningQuestions(),
     ].filter((q) => q.answer >= 0 && new Set(q.choices).size === q.choices.length)

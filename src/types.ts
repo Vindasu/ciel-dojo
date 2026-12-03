@@ -36,6 +36,7 @@ export type View =
   | { v: 'stats' }
   | { v: 'guide' }
   | { v: 'mock' }
+  | { v: 'book' }
   | { v: 'speed' }
   | { v: 'speedread'; mode: 'timed' | 'pacer'; pace: number; key: number }
   | { v: 'flashwords'; key: number }

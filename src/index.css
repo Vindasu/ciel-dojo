@@ -772,3 +772,56 @@ main::after { content: ''; display: block; height: 72px; }
 :root[data-theme='light'] .fetch-count { color: #fff; }
 :root[data-theme='light'] .sec-speed { --accent: #c98a1e; }
 :root[data-theme='light'] .speed-meter { --accent: #c98a1e; }
+
+/* ---------- 公式問題集 practice book check ---------- */
+.book-link {
+  appearance: none; border: 0; cursor: pointer; width: 100%; text-align: left; color: var(--ink); --accent: var(--peach);
+  display: flex; align-items: center; gap: 14px; margin: 14px 0; font: inherit;
+}
+.book-link b { display: block; font-size: 1.05rem; }
+.book-link small { display: block; color: var(--ink2); font-size: 0.85rem; line-height: 1.45; }
+.book-link > span:last-child { margin-left: auto; font-size: 1.4rem; color: var(--peach); }
+.book-link:hover { --bc: var(--peach); }
+.book-files { display: grid; gap: 10px; margin: 14px 0; }
+.book-files p { margin: 0; }
+.book-files label.btn { justify-self: start; }
+.book-pdfs { display: flex; flex-wrap: wrap; gap: 8px; }
+.book-pdfs a { text-decoration: none; color: inherit; }
+.book-tabs { margin: 14px 0; display: flex; flex-wrap: wrap; }
+.book-tabs button { flex: 1 1 auto; }
+.book-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--ink2); margin-bottom: 8px; }
+.book-clock { font-family: var(--f-px-en); font-size: 1.5rem; color: var(--ink); }
+.book-clock.low { color: var(--ng); }
+.book-score { text-align: center; padding: 10px 0 16px; border-bottom: 2px dashed var(--line); margin-bottom: 10px; }
+.big-score { font-family: var(--f-px-en); font-size: 3rem; line-height: 1; color: var(--pink); }
+.big-score small { font-size: 1.2rem; color: var(--ink2); }
+.book-weak { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.book-part { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.book-part:last-of-type { border-bottom: 0; }
+.book-part h3 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.book-part h3 span { font-family: var(--f-jp); }
+.book-part h3 small { color: var(--ink3); font-weight: 500; }
+.book-part h3 b { margin-left: auto; }
+.book-part h3 b.ok { color: var(--ok); }
+.book-part h3 b.ng { color: var(--ng); }
+.book-intro { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.book-intro .btn.on, .bq-play.on { --bc: var(--salmon); }
+.book-qs { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
+.book-qs li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 3px; }
+.book-qs li.right { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.book-qs li.wrong { background: color-mix(in srgb, var(--ng) 14%, transparent); }
+.bq-no { min-width: 3.2em; font-family: var(--f-px-en); color: var(--ink2); }
+.bq-play {
+  appearance: none; border: 0; cursor: pointer; width: 34px; height: 34px; background: var(--bg0); color: var(--salmon);
+  box-shadow: var(--px); --bc: var(--line);
+}
+.bq-ch { display: inline-flex; gap: 6px; }
+.bq-ch button {
+  appearance: none; border: 0; cursor: pointer; width: 36px; height: 36px; font-family: var(--f-px-en); font-size: 1rem;
+  background: var(--bg1); color: var(--ink); box-shadow: var(--px); --bc: var(--line);
+}
+.bq-ch button.picked { background: var(--blue); color: #10142c; --bc: var(--blue); }
+:root[data-theme='light'] .bq-ch button.picked { color: #fff; }
+.bq-ch button.key { --bc: var(--ok); outline: 2px solid var(--ok); outline-offset: 1px; }
+.bq-ch button:disabled { cursor: default; }
+.book-actions { display: flex; justify-content: center; padding-top: 14px; }

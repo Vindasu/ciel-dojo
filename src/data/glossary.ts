@@ -2,6 +2,43 @@ import type { DictWord } from '../lib/dict'
 
 /** Words that appear in passages but aren't in the vocab list. Format: written|reading|meaning (level is worked out from the kanji lists) */
 const RAW = `
+鳴く|なく|(animal) cry; sing
+歴史|れきし|history
+気温|きおん|temperature (air)
+予報|よほう|forecast
+打ち合わせ|うちあわせ|meeting (to arrange things)
+予約|よやく|reservation
+燃える|もえる|burn
+燃えるごみ|もえるごみ|burnable garbage
+第|だい|No. (ordinal prefix)
+雑誌|ざっし|magazine
+管理人|かんりにん|building manager
+形|かたち|shape
+日記|にっき|diary
+温める|あたためる|warm up; heat
+宅配便|たくはいびん|home delivery (parcel)
+受け取る|うけとる|receive
+玄関|げんかん|entrance (of a house)
+静か|しずか|quiet
+参加|さんか|participation
+参加する|さんかする|take part
+材料|ざいりょう|ingredients; materials
+材料代|ざいりょうだい|cost of materials
+当日|とうじつ|on the day
+美術館|びじゅつかん|art museum
+学生証|がくせいしょう|student ID card
+全員|ぜんいん|everyone
+過ぎる|すぎる|pass; go past
+驚く|おどろく|be surprised
+文章|ぶんしょう|text; writing
+桜|さくら|cherry blossom
+部長|ぶちょう|department manager
+文化|ぶんか|culture
+出張|しゅっちょう|business trip
+鈴木|すずき|Suzuki (name)
+迷惑|めいわく|trouble; inconvenience
+看護師|かんごし|nurse
+選手|せんしゅ|player; athlete
 当たる|あたる|hit; win (a prize)
 菓子|かし|sweets; snacks
 覧|らん|(ご覧になる) see — honorific
