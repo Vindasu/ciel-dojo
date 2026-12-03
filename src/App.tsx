@@ -104,6 +104,14 @@ export default function App() {
     }
   }, [session])
 
+  // light / dark theme → <html data-theme=…> (also remembered locally so the login screen matches)
+  useEffect(() => {
+    const t = data?.theme ?? (localStorage.getItem('ciel.theme') === 'light' ? 'light' : 'dark')
+    document.documentElement.dataset.theme = t
+    localStorage.setItem('ciel.theme', t)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f6f3fb' : '#0d0f1f')
+  }, [data?.theme])
+
   // Japanese typeface preference → <html data-jp=…>
   useEffect(() => {
     document.documentElement.dataset.jp = data?.jpFont ?? 'textbook'
@@ -218,7 +226,7 @@ export default function App() {
   const level4or5: 4 | 5 = data.level === 'N5' ? 5 : 4
   return (
     <>
-      {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} go={go} start={start} onLogout={doLogout} />}
+      {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} toggleTheme={() => setData((d) => ({ ...d, theme: d.theme === 'light' ? 'dark' : 'light' }))} go={go} start={start} onLogout={doLogout} />}
       {view.v === 'setup' && <Setup section={view.section} data={data} go={go} start={start} />}
       {view.v === 'quiz' && (
         <Quiz key={view.key} cfg={view.cfg} sound={data.sound} rate={data.speechRate} onAnswer={onAnswer} onFinish={onFinish} onQuit={() => go({ v: 'home' })} />

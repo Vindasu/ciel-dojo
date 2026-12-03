@@ -2,6 +2,123 @@ import type { DictWord } from '../lib/dict'
 
 /** Words that appear in passages but aren't in the vocab list. Format: written|reading|meaning (level is worked out from the kanji lists) */
 const RAW = `
+当たる|あたる|hit; win (a prize)
+菓子|かし|sweets; snacks
+覧|らん|(ご覧になる) see — honorific
+事務所|じむしょ|office
+何番|なんばん|what number
+約束|やくそく|promise; appointment
+怒る|おこる|get angry
+財布|さいふ|wallet
+塩|しお|salt
+卒業|そつぎょう|graduation
+卒業する|そつぎょうする|graduate
+修理|しゅうり|repair
+届く|とどく|arrive; be delivered
+届ける|とどける|deliver
+吸う|すう|smoke; breathe in
+辞書|じしょ|dictionary
+皿|さら|plate
+お皿|おさら|plate
+落とす|おとす|drop; lose
+落ちる|おちる|fall; fail (a test)
+点|てん|point; score
+取る|とる|take; get
+郵便局|ゆうびんきょく|post office
+遅い|おそい|late; slow
+寺|てら|temple
+お寺|おてら|temple
+本当|ほんとう|truth; really
+口紅|くちべに|lipstick
+最も|もっとも|most
+昨日|きのう|yesterday
+練習|れんしゅう|practice
+座る|すわる|sit
+荷物|にもつ|luggage; parcel
+遊ぶ|あそぶ|play; hang out
+熱|ねつ|fever; heat
+留学|りゅうがく|studying abroad
+大阪|おおさか|Osaka
+支店|してん|branch office
+天気予報|てんきよほう|weather forecast
+並ぶ|ならぶ|line up
+雪|ゆき|snow
+押す|おす|push; press
+宝くじ|たからくじ|lottery ticket
+新幹線|しんかんせん|bullet train
+掃除|そうじ|cleaning
+洗濯|せんたく|laundry
+辛い|からい|spicy
+機械|きかい|machine
+誕生日|たんじょうび|birthday
+お菓子|おかし|sweets; snacks
+喜ぶ|よろこぶ|be glad
+申す|もうす|(humble) say; be called
+参る|まいる|(humble) go; come
+拝見|はいけん|(humble) seeing
+拝見する|はいけんする|(humble) see; look at
+ご覧になる|ごらんになる|(honorific) see; look at
+留守|るす|being out; not at home
+隣|となり|next door; next to
+変|へん|strange
+合格|ごうかく|passing (an exam)
+危ない|あぶない|dangerous
+甘い|あまい|sweet
+置く|おく|put; place
+閉める|しめる|close (something)
+閉まる|しまる|(something) closes
+歯|は|tooth
+散歩|さんぽ|walk; stroll
+机|つくえ|desk
+果物|くだもの|fruit
+傘|かさ|umbrella
+泳ぐ|およぐ|swim
+探す|さがす|look for
+手伝う|てつだう|help
+晴れる|はれる|clear up; be sunny
+祖父|そふ|(my) grandfather
+祖母|そぼ|(my) grandmother
+お酒|おさけ|alcohol; sake
+酒|さけ|alcohol; sake
+絵|え|picture; painting
+消す|けす|turn off; erase
+消える|きえる|go out; disappear
+頼む|たのむ|ask (a favor)
+願う|ねがう|wish; request
+一緒|いっしょ|together
+一緒に|いっしょに|together
+平日|へいじつ|weekday
+案内|あんない|guidance; information
+事務室|じむしつ|office
+直す|なおす|fix; correct
+番号|ばんごう|number
+氷|こおり|ice
+冷蔵庫|れいぞうこ|refrigerator
+大丈夫|だいじょうぶ|all right; OK
+市民|しみん|citizen
+市民病院|しみんびょういん|city hospital
+弁当|べんとう|boxed lunch
+お弁当|おべんとう|boxed lunch
+連絡|れんらく|contact; getting in touch
+準備|じゅんび|preparation
+時給|じきゅう|hourly wage
+家賃|やちん|rent
+祭り|まつり|festival
+雪祭り|ゆきまつり|snow festival
+温泉|おんせん|hot spring
+迎える|むかえる|meet; pick up (a person)
+飛行機|ひこうき|airplane
+実は|じつは|actually; to tell the truth
+狭い|せまい|narrow; small (room)
+残念|ざんねん|too bad; a shame
+生活|せいかつ|life; daily living
+違う|ちがう|be different; be wrong
+失礼|しつれい|rude; excuse me
+困る|こまる|be in trouble
+席|せき|seat
+運動|うんどう|exercise
+夢|ゆめ|dream
+曲がる|まがる|turn
 人|ひと|person
 日|ひ|day; sun
 家|いえ|house; home

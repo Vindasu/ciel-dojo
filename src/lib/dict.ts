@@ -1,5 +1,5 @@
 import { GLOSSARY } from '../data/glossary'
-import { KANJI } from '../data/kanji'
+import { EXTRA_KANJI, KANJI } from '../data/kanji'
 import type { KanjiEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
 import { matchCounter } from './counters'
@@ -27,7 +27,7 @@ export interface Seg {
   /** reading of exactly `text` (for furigana), when known */
   reading?: string
   /** single-kanji fallback */
-  kanji?: KanjiEntry
+  kanji?: Omit<KanjiEntry, 'l'> & { l: 3 | 4 | 5 }
 }
 
 const HAS_KANJI = /[一-龯々〆ヵヶ]/
@@ -40,7 +40,9 @@ interface Key {
 }
 
 const KANJI_BY = new Map(KANJI.map((k) => [k.k, k]))
-export const kanjiInfo = (k: string) => KANJI_BY.get(k)
+/** off-list kanji (level 3 = above N4) so the lookup card can still explain them */
+const EXTRA_BY = new Map(EXTRA_KANJI.map((k) => [k.k, { ...k, l: 3 as const }]))
+export const kanjiInfo = (k: string) => KANJI_BY.get(k) ?? EXTRA_BY.get(k)
 
 const KEYS = new Map<string, Key>()
 let maxLen = 1
@@ -151,7 +153,7 @@ export function tokenize(text: string): Seg[] {
     } else {
       // no word: one kanji at a time (keep 々 with its kanji)
       const n = text[i + 1] === '々' ? 2 : 1
-      out.push({ text: text.slice(i, i + n), kanji: KANJI_BY.get(text[i]) })
+      out.push({ text: text.slice(i, i + n), kanji: kanjiInfo(text[i]) })
       i += n
     }
   }

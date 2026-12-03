@@ -31,6 +31,9 @@ function units(text: string): Unit[] {
   return out
 }
 
+/** Above-N4 words get furigana automatically, as on the real test (but never the underlined target word). */
+const autoRuby = (x: Unit) => !x.u && !!x.reading && (x.word?.l === 3 || x.kanji?.l === 3)
+
 const PUNCT = /^[\s　、。，．,.「」『』（）()【】！？!?・：:…〜~＋+＝=/※★→]+$/
 const lookable = (x: Unit) => !x.marker && !PUNCT.test(x.text)
 
@@ -96,7 +99,23 @@ export function LookupText({
     if (el) setAnchor(el.getBoundingClientRect())
   }, [sel])
 
-  if (off) return <Rich text={text.replace(/\{\{(.+?)\}\}/g, '$1')} className={className} />
+  if (off)
+    return us.some(autoRuby) ? (
+      <span className={className}>
+        {us.map((x, i) => {
+          const el = x.marker ? (
+            <span key={i} className={x.text === '＿★＿' ? 'star-blank' : x.text === '★' ? 'star' : 'blank-no'}>{x.text}</span>
+          ) : autoRuby(x) ? (
+            <Ruby key={i} text={x.text} reading={x.reading} />
+          ) : (
+            <Fragment key={i}>{x.text}</Fragment>
+          )
+          return x.u ? <u key={i}>{el}</u> : el
+        })}
+      </span>
+    ) : (
+      <Rich text={text.replace(/\{\{(.+?)\}\}/g, '$1')} className={className} />
+    )
   return (
     <span className={`${className ?? ''} lookup ${furigana ? 'furi-on' : ''}`} ref={rootRef}>
       {us.map((x, i) => {
@@ -104,13 +123,14 @@ export function LookupText({
         if (x.text === '\n') return <Fragment key={i}>{'\n'}</Fragment>
         const inSel = sel && i >= sel.a && i <= sel.b
         const isWord = !!(x.word || x.kanji)
-        const node = isWord && furigana ? <Ruby text={x.text} reading={x.reading} /> : x.text
+        const ruby = isWord && (furigana || autoRuby(x))
+        const node = ruby ? <Ruby text={x.text} reading={x.reading} /> : x.text
         const cls = `${isWord ? 'lw' : 'lc'} ${inSel ? 'sel' : ''}`
         const el = (
           <span
             key={i}
             data-i={i}
-            data-r={isWord && !furigana ? x.reading : undefined}
+            data-r={isWord && !ruby ? x.reading : undefined}
             className={cls}
             onClick={isWord ? (e) => open(i, e.currentTarget) : undefined}
             role={isWord ? 'button' : undefined}

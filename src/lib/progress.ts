@@ -54,6 +54,8 @@ export interface UserData {
   speechRate: number
   /** Japanese typeface: textbook 教科書体 (clearest strokes), print 明朝 (test booklet), gothic */
   jpFont?: JpFont
+  /** colour theme (default dark) */
+  theme?: 'dark' | 'light'
   /** reading-speed drill history */
   speed?: SpeedLog[]
   /** current word-flash exposure (ms), adapts with performance */
@@ -106,6 +108,9 @@ export function recordAnswer(data: UserData, id: string, correct: boolean, ms: n
 }
 
 /** Weighted pick: due & weak items first, then new, then the rest. Keeps passage groups together. */
+/** Questions drilling the same word / kanji share a key. */
+const baseKey = (q: Question) => q.id.replace(/^(km|ky)-/, 'k-').replace(/^(kr|or)-/, 'w-')
+
 export function pickSession(pool: Question[], data: UserData, n: number, onlyMistakes = false): Question[] {
   const now = Date.now()
   let candidates = pool
@@ -133,9 +138,30 @@ export function pickSession(pool: Question[], data: UserData, n: number, onlyMis
     return (w / u.length) * (0.6 + Math.random() * 0.8)
   }
   const ranked = units.map((u) => ({ u, w: weight(u) })).sort((a, b) => b.w - a.w)
+  // variety: one question per underlying word/kanji (kr-学校 and or-学校 are the same item),
+  // and no single question type takes over a mixed session
+  const kinds = new Set(candidates.map((q) => q.kind))
+  const cap = kinds.size > 1 ? Math.max(3, Math.ceil(n * 0.4)) : Infinity
+  const perKind = new Map<string, number>()
+  const seen = new Set<string>()
   const out: Question[] = []
+  const skipped: Question[][] = []
   for (const { u } of ranked) {
     if (out.length >= n) break
+    const key = baseKey(u[0])
+    if (seen.has(key) || (perKind.get(u[0].kind) ?? 0) >= cap) {
+      skipped.push(u)
+      continue
+    }
+    seen.add(key)
+    perKind.set(u[0].kind, (perKind.get(u[0].kind) ?? 0) + u.length)
+    out.push(...u)
+  }
+  // small pools: fill up with what was held back
+  for (const u of skipped) {
+    if (out.length >= n) break
+    if (seen.has(baseKey(u[0]))) continue
+    seen.add(baseKey(u[0]))
     out.push(...u)
   }
   return out

@@ -26,3 +26,6 @@ dist-ssr
 # local-only
 .claude/
 name-day-quest.html
+
+# study material (copyrighted, not for the public repo)
+N4-practice-book.zip

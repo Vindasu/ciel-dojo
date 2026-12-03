@@ -16,6 +16,7 @@ export function Home({
   data,
   sync,
   setLevel,
+  toggleTheme,
   go,
   onLogout,
   start,
@@ -24,6 +25,7 @@ export function Home({
   data: UserData
   sync: SyncState
   setLevel: (l: LevelPick) => void
+  toggleTheme: () => void
   go: (v: View) => void
   onLogout: () => void
   start: (cfg: QuizCfg) => void
@@ -52,7 +54,8 @@ export function Home({
     start({
       mode: 'mix',
       title: 'Rapid-fire mix',
-      questions: pickSession(all.filter((q) => q.section !== 'listening' && !q.passage), data, 20),
+      // exam-format questions only (the kanji meaning drills aren't on the test)
+      questions: pickSession(all.filter((q) => q.section !== 'listening' && q.section !== 'kanji' && !q.passage), data, 20),
       perQ: 20,
     })
   // today's focus: the weakest section she has tried (or the first one not started)
@@ -97,12 +100,22 @@ export function Home({
           <b>{user}</b>
           <SyncBadge sync={sync} onClick={() => (sync.status === 'relogin' ? onLogout() : go({ v: 'stats' }))} />
         </div>
+        <div className="top-right">
+        <button
+          className="theme-btn"
+          onClick={toggleTheme}
+          aria-label={data.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          title={data.theme === 'light' ? 'Dark mode' : 'Light mode'}
+        >
+          {data.theme === 'light' ? '☾' : '☀'}
+        </button>
         <div className="levelbox" role="radiogroup" aria-label="JLPT level">
           {(['N5', 'N4', 'N4+N5'] as LevelPick[]).map((l) => (
             <button key={l} role="radio" aria-checked={data.level === l} className={data.level === l ? 'on' : ''} onClick={() => setLevel(l)}>
               {l}
             </button>
           ))}
+        </div>
         </div>
       </header>
 

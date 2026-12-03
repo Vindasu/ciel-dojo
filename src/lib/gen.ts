@@ -1,10 +1,12 @@
 import { grammarQuestions } from '../data/grammar'
 import { KANJI, kunText } from '../data/kanji'
 import { listeningQuestions } from '../data/listening'
+import { moreQuestions } from '../data/n4more'
 import { readingQuestions } from '../data/reading'
 import type { Kind, LevelPick, Question, Section, VocabEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
 import { vocabAuthoredQuestions } from '../data/vocabq'
+import { tokenize } from './dict'
 
 // ---------- deterministic RNG so generated questions are stable per id ----------
 function hash(s: string) {
@@ -117,38 +119,97 @@ function orthographyVariants(w: string, r: () => number): string[] {
 }
 const diffCount = (a: string, b: string) => [...a].filter((c, i) => c !== [...b][i]).length
 
-function sentenceFor(v: VocabEntry) {
-  // A light frame so the target word is underlined in context, as on the test.
-  return `[[${v.w}]]`
+// ---------- 漢字読み in context: underline the word inside a real sentence from the bank ----------
+const KLEVEL = new Map(KANJI.map((k) => [k.k, k.l]))
+/** every kanji is on the N5/N4 lists (others are printed with furigana / kana on the test) */
+const onList = (w: string) => [...w].every((c) => !isKanji(c) || KLEVEL.has(c))
+const wordLevel = (v: VocabEntry) => (v.l === 4 || [...v.w].some((c) => KLEVEL.get(c) === 4) ? 4 : 5)
+
+let sentences: string[] | null = null
+function corpus(): string[] {
+  if (sentences) return sentences
+  const out = new Set<string>()
+  const qs = [...grammarQuestions(), ...moreQuestions(), ...vocabAuthoredQuestions(), ...readingQuestions()]
+  for (const q of qs) {
+    if (q.kind === 'composition' || q.kind === 'usage' || q.kind === 'paraphrase') continue
+    const filled = q.prompt.includes('（　）') ? q.prompt.split('（　）').join(q.choices[q.answer]) : q.prompt
+    for (const t of [filled, q.passage ?? ''])
+      for (let line of t.split(/(?<=[。！？])|\n/)) {
+        line = line.replace(/^[AB]「|^「|」$/g, '').replace(/\[\[|\]\]|\{\{|\}\}/g, '').trim()
+        if (line.length >= 6 && line.length <= 36 && !/[（＿［「」]/.test(line)) out.add(line)
+      }
+  }
+  return (sentences = [...out])
+}
+
+/** A sentence that uses v, with the word (plus its okurigana when conjugated) underlined. */
+function inContext(v: VocabEntry, r: () => number): { prompt: string; reading: string } | null {
+  const hits: { prompt: string; reading: string }[] = []
+  for (const sen of corpus()) {
+    if (!sen.includes(v.w.replace(/[ぁ-ゖ]+$/, ''))) continue
+    const segs = tokenize(sen)
+    for (let i = 0; i < segs.length; i++) {
+      const g = segs[i]
+      if (g.word?.w !== v.w || g.word.r !== v.r || !g.reading) continue
+      const before = segs.slice(0, i).map((x) => x.text).join('')
+      let target = g.text
+      let reading = g.reading
+      let rest = segs.slice(i + 1).map((x) => x.text).join('')
+      if (g.text !== v.w) {
+        // conjugated: take the okurigana that follows (書いて / 高くて / 食べました)
+        const run = rest.match(/^[ぁ-ゖ]{1,8}/)?.[0] ?? ''
+        const tail =
+          run.match(/^[ぁ-ゖ]{0,3}?(ませんでした|ました|ません|ます|なかった|ない|って|んで|いて|いで|て|で|た|だ)/)?.[0] ?? run.slice(0, 1)
+        target += tail
+        reading += tail
+        rest = rest.slice(tail.length)
+      }
+      hits.push({ prompt: `${before}[[${target}]]${rest}`, reading })
+      break
+    }
+  }
+  return hits.length ? hits[Math.floor(r() * hits.length)] : null
 }
 
 function genVocab(): Question[] {
   const out: Question[] = []
   const realReadings = new Map<string, string[]>()
   for (const v of VOCAB) realReadings.set(v.w, [...(realReadings.get(v.w) ?? []), v.r])
+  const nouns = VOCAB.filter((o) => onList(o.w) && isKanji(o.w.at(-1)!))
 
   for (const v of VOCAB) {
-    if (![...v.w].some(isKanji)) continue
+    if (![...v.w].some(isKanji) || !onList(v.w)) continue
     const r = rng(hash(v.w + v.r))
-    // 漢字読み
-    let wrong = shuffleWith(readingVariants(v.r), r).filter((x) => !(realReadings.get(v.w) ?? []).includes(x))
+    const level = wordLevel(v)
+    const ctx = inContext(v, r)
+    const answerReading = ctx?.reading ?? v.r
+    // 漢字読み — usually lookalike readings (けいけん/けげん, しょくどう/しょくどお); for some nouns,
+    // readings of other words the same length, like the test's same-category sets (いし/すな/くさ/えだ)
+    let wrong = shuffleWith(readingVariants(answerReading), r).filter((x) => !(realReadings.get(v.w) ?? []).includes(x))
+    if (!ctx && isKanji(v.w.at(-1)!) && hash(v.w) % 4 === 0) {
+      const peers = shuffleWith(nouns.filter((o) => o.w !== v.w && o.r.length === v.r.length && o.r !== v.r), r).map((o) => o.r)
+      if (peers.length >= 3) wrong = peers
+    }
     if (wrong.length < 3) {
       const extra = shuffleWith(
-        VOCAB.filter((o) => o.w !== v.w && Math.abs(o.r.length - v.r.length) <= 1).map((o) => o.r),
+        VOCAB.filter(
+          (o) => o.w !== v.w && Math.abs(o.r.length - v.r.length) <= 1 && isKanji(o.w.at(-1)!) === isKanji(v.w.at(-1)!),
+        ).map((o) => o.r),
         r,
       )
-      wrong = [...new Set([...wrong, ...extra])].filter((x) => x !== v.r)
+      wrong = [...new Set([...wrong, ...extra])].filter((x) => x !== answerReading)
     }
-    const choices = shuffleWith([v.r, ...wrong.slice(0, 3)], r)
+    const choices = shuffleWith([answerReading, ...wrong.slice(0, 3)], r)
     out.push({
       id: `kr-${v.w}`,
-      level: v.l,
+      level,
       section: 'vocab',
       kind: 'kanji-reading',
-      prompt: `${sentenceFor(v)}\n（＿＿＿のことばはひらがなでどう書きますか。）`,
+      prompt: `${ctx?.prompt ?? `[[${v.w}]]`}
+（＿＿＿のことばはひらがなでどう書きますか。）`,
       display: v.w,
       choices,
-      answer: choices.indexOf(v.r),
+      answer: choices.indexOf(answerReading),
       explain: `${v.w}（${v.r}）— ${v.m}`,
     })
     // 表記
@@ -157,7 +218,7 @@ function genVocab(): Question[] {
       const oc = shuffleWith([v.w, ...ow.slice(0, 3)], r)
       out.push({
         id: `or-${v.w}`,
-        level: v.l,
+        level,
         section: 'vocab',
         kind: 'orthography',
         prompt: `[[${v.r}]]\n（＿＿＿のことばはどう書きますか。）`,
@@ -175,8 +236,13 @@ function genKanji(): Question[] {
   const out: Question[] = []
   for (const k of KANJI) {
     const r = rng(hash(k.k))
-    const same = KANJI.filter((o) => o.k !== k.k)
-    const meanings = shuffleWith(same, r)
+    // lookalike kanji first (待/持/特/時), then others from the same level — so the drill trains telling them apart
+    const look = new Set(SIMILAR.get(k.k) ?? [])
+    const same = [
+      ...shuffleWith(KANJI.filter((o) => look.has(o.k)), r),
+      ...shuffleWith(KANJI.filter((o) => o.k !== k.k && !look.has(o.k) && o.l === k.l), r),
+    ]
+    const meanings = same
       .map((o) => o.m)
       .filter((m) => m !== k.m)
       .slice(0, 3)
@@ -193,7 +259,7 @@ function genKanji(): Question[] {
       explain: `${k.k} — ${k.m}\n音: ${k.on}　訓: ${kunText(k.kun)}`,
     })
     const fmt = (o: { on: string; kun: string }) => `${o.on}　/　${kunText(o.kun)}`
-    const yomis = shuffleWith(same, r)
+    const yomis = same
       .map(fmt)
       .filter((y) => y !== fmt(k))
       .slice(0, 3)
@@ -221,6 +287,7 @@ export function allQuestions(): Question[] {
       ...genVocab(),
       ...vocabAuthoredQuestions(),
       ...grammarQuestions(),
+      ...moreQuestions(),
       ...readingQuestions(),
       ...listeningQuestions(),
     ].filter((q) => q.answer >= 0 && new Set(q.choices).size === q.choices.length)

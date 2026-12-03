@@ -31,7 +31,10 @@ export function buildPaper(paper: Paper, level: 4 | 5): { qs: Question[]; short:
       if (picked.length >= n) break
       picked.push(...g)
     }
-    picked.push(...shuffle(singles).slice(0, Math.max(0, n - picked.length)))
+    // like the real paper, 漢字読み items underline a word inside a sentence — use those first
+    const inSentence = (q: Question) => !q.prompt.startsWith('[[')
+    const ordered = [...shuffle(singles.filter(inSentence)), ...shuffle(singles.filter((q) => !inSentence(q)))]
+    picked.push(...ordered.slice(0, Math.max(0, n - picked.length)))
     short += Math.max(0, n - picked.length)
     out.push(...picked)
   }
