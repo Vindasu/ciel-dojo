@@ -7,7 +7,7 @@ import { readingQuestions } from '../data/reading'
 import type { Kind, LevelPick, Question, Section, VocabEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
 import { vocabAuthoredQuestions } from '../data/vocabq'
-import { tokenize } from './dict'
+import { lookupAt, tokenize, type DictWord } from './dict'
 
 // ---------- deterministic RNG so generated questions are stable per id ----------
 function hash(s: string) {
@@ -141,6 +141,84 @@ function corpus(): string[] {
       }
   }
   return (sentences = [...out])
+}
+
+
+// ---------- example sentences for the hover dictionary ----------
+let exCorpus: string[] | null = null
+function exampleCorpus(): string[] {
+  if (exCorpus) return exCorpus
+  const out = new Set(corpus())
+  const qs = [...listeningQuestions(), ...bookStyleQuestions()]
+  for (const q of qs)
+    for (const t of [...(q.audio ?? []).map((l) => l.t), q.passage ?? ''])
+      for (let line of t.split(/(?<=[。！？])|\n/)) {
+        line = line.replace(/^[AB]「|^「|」$/g, '').replace(/\[\[|\]\]|\{\{|\}\}/g, '').trim()
+        if (line.length >= 6 && line.length <= 36 && !/[（＿［「」]/.test(line)) out.add(line)
+      }
+  return (exCorpus = [...out].sort((a, b) => a.length - b.length))
+}
+
+export interface Example {
+  before: string
+  word: string
+  after: string
+}
+const exCache = new Map<string, Example[]>()
+
+/**
+ * Short sentences from the question bank that use this word (conjugated forms count).
+ * `avoid` = text already on screen: sentences that overlap it are skipped, so a
+ * hover never fills in the blank of the question being answered.
+ */
+export function exampleSentences(w: DictWord, n = 2, avoid = ''): Example[] {
+  const key = w.w + '|' + w.r
+  let all = exCache.get(key)
+  if (!all) {
+    all = []
+    const kana = !/[一-龯々]/.test(w.w)
+    const probe = kana ? w.w.slice(0, 2) : w.w.replace(/[ぁ-ゖ]+$/, '')
+    for (const sen of exampleCorpus()) {
+      if (all.length >= 12) break
+      if (!sen.includes(probe)) continue
+      if (kana) {
+        for (let i = sen.indexOf(probe); i >= 0; i = sen.indexOf(probe, i + 1)) {
+          const h = lookupAt(sen, i)
+          if (h?.word === w) {
+            all.push({ before: sen.slice(0, h.start), word: h.text, after: sen.slice(h.end) })
+            break
+          }
+        }
+        continue
+      }
+      let pos = 0
+      for (const g of tokenize(sen)) {
+        if (g.word === w) {
+          const rest = sen.slice(pos + g.text.length)
+          const tail = g.text === w.w ? '' : (rest.match(/^[ぁ-ゖ]{0,3}?(ませんでした|ました|ません|ます|なかった|ない|って|んで|いて|いで|て|で|た|だ)/)?.[0] ?? '')
+          all.push({ before: sen.slice(0, pos), word: g.text + tail, after: rest.slice(tail.length) })
+          break
+        }
+        pos += g.text.length
+      }
+    }
+    exCache.set(key, all)
+  }
+  // the text either side of each blank （　） on screen: a sentence holding both would fill it in
+  const blanks: [string, string][] = []
+  const bits = avoid.split('（　）')
+  for (let i = 0; i + 1 < bits.length; i++) blanks.push([bits[i].slice(-4), bits[i + 1].slice(0, 4)])
+  const overlaps = (s: string) => {
+    if (!avoid) return false
+    for (let i = 0; i + 8 <= s.length; i++) if (avoid.includes(s.slice(i, i + 8))) return true
+    return blanks.some(([a, b]) => (a.length >= 2 && s.includes(a)) || (b.length >= 2 && s.includes(b) && a.length < 2))
+  }
+  // prefer sentences around 10–24 characters: long enough for context, short enough to read at a glance
+  const score = (e: Example) => Math.abs(e.before.length + e.word.length + e.after.length - 16)
+  return all
+    .filter((e) => !overlaps(e.before + e.word + e.after))
+    .sort((a, b) => score(a) - score(b))
+    .slice(0, n)
 }
 
 /** A sentence that uses v, with the word (plus its okurigana when conjugated) underlined. */

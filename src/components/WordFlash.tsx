@@ -148,7 +148,7 @@ export function WordFlash({
       )}
 
       {item && !done && (
-        <section className="card flash-card">
+        <section className="card flash-card" data-nolookup={chosen === null || undefined}>
           <div className={`flash-word ${visible ? 'on' : ''}`} aria-live="off">
             {visible || chosen !== null ? item.v.w : '＿＿'}
           </div>

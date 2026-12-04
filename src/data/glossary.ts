@@ -453,6 +453,90 @@ const RAW = `
 林|はやし|grove; woods
 勉強する|べんきょうする|to study
 産業|さんぎょう|industry
+文法|ぶんぽう|grammar
+語彙|ごい|vocabulary
+文字|もじ|letters; characters (script)
+読解|どっかい|reading comprehension
+聴解|ちょうかい|listening comprehension
+言語知識|げんごちしき|language knowledge (JLPT paper name)
+文法形式|ぶんぽうけいしき|grammar form
+文脈規定|ぶんみゃくきてい|word in context (JLPT question type)
+課題理解|かだいりかい|task-based comprehension (listening 問題1)
+内容理解|ないようりかい|comprehension (of content)
+情報検索|じょうほうけんさく|information search
+発話表現|はつわひょうげん|verbal expressions (what do you say?)
+即時応答|そくじおうとう|quick response
+理解|りかい|understanding
+判断|はんだん|judgment; deciding
+表記|ひょうき|writing; spelling (orthography)
+類義|るいぎ|similar meaning (synonym)
+用法|ようほう|usage
+公式問題集|こうしきもんだいしゅう|official practice workbook
+問題集|もんだいしゅう|workbook; collection of problems
+受験票|じゅけんひょう|exam admission ticket
+模擬試験|もぎしけん|mock exam
+速読|そくどく|speed reading
+瞬間認識|しゅんかんにんしき|instant recognition
+道場|どうじょう|dojo; training hall
+音訓|おんくん|on and kun readings
+短文|たんぶん|short passage
+中文|ちゅうぶん|mid-length passage
+自動詞|じどうし|intransitive verb
+命令形|めいれいけい|command form
+尊敬語|そんけいご|honorific language (raising the other person)
+謙譲語|けんじょうご|humble language
+曜日|ようび|day of the week
+無料|むりょう|free (of charge)
+経験|けいけん|experience
+広場|ひろば|plaza; open square
+禁煙|きんえん|no smoking
+喫煙|きつえん|smoking
+故障|こしょう|breakdown; out of order
+大事|だいじ|important; precious
+地下鉄|ちかてつ|subway
+社長|しゃちょう|company president
+入院|にゅういん|being hospitalized
+退院|たいいん|leaving hospital
+化粧品|けしょうひん|cosmetics
+作品|さくひん|work (of art)
+中止|ちゅうし|cancellation; calling off
+大会|たいかい|tournament; big meeting
+入館|にゅうかん|entering (a museum, library)
+入館料|にゅうかんりょう|admission fee
+開館時間|かいかんじかん|opening hours
+休館日|きゅうかんび|closing day (museum, library)
+就職|しゅうしょく|getting a job
+小包|こづつみ|parcel
+丈夫|じょうぶ|sturdy; healthy
+大丈夫|だいじょうぶ|all right; OK
+田舎|いなか|countryside; hometown
+土産|みやげ|souvenir
+お土産|おみやげ|souvenir (gift from a trip)
+相談|そうだん|consultation; talking something over
+危険|きけん|danger; dangerous
+真面目|まじめ|serious; diligent
+返事|へんじ|reply
+電子|でんし|electronic
+先着|せんちゃく|first come (first served)
+高校生|こうこうせい|high school student
+成績|せいせき|grades; results
+明朝|みんちょう|Mincho (printed typeface)
+見舞い|みまい|visit to a sick person
+お見舞い|おみまい|visit to a sick person
+変更|へんこう|change (of plan)
+遅刻|ちこく|being late
+寝坊|ねぼう|oversleeping
+留守番|るすばん|looking after the house while others are out
+見学|けんがく|study visit; tour
+間違う|まちがう|be wrong; make a mistake
+間違える|まちがえる|get wrong; mistake
+茶色|ちゃいろ|brown
+何度|なんど|how many times; how many degrees
+文学|ぶんがく|literature
+入り口|いりぐち|entrance
+出口|でぐち|exit
+する|する|to do; to make
+くる|くる|to come (来る written in kana)
 `
 
 export const GLOSSARY: DictWord[] = RAW.trim()

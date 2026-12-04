@@ -264,7 +264,7 @@ export function Quiz({
         </div>
       )}
 
-      <div className="quiz-body">
+      <div className="quiz-body" data-nolookup={mock || undefined}>
         {q.passage && (
           <article className="card passage">
             <div className="passage-head">
@@ -280,7 +280,7 @@ export function Quiz({
             ) : (
               <LookupText text={q.passage} className="passage-text" furigana={furi} />
             )}
-            {!mock && <p className="lookup-hint">Hover a word for its reading · tap it for the meaning</p>}
+            {!mock && <p className="lookup-hint">Hover any word for its reading, meaning and examples · tap it on a phone</p>}
           </article>
         )}
 
@@ -300,7 +300,7 @@ export function Quiz({
             </div>
           )}
 
-          {q.display && q.section === 'kanji' && <div className="display">{q.display}</div>}
+          {q.display && q.section === 'kanji' && <div className="display" data-nolookup={!revealed || undefined}>{q.display}</div>}
 
           <p className={`prompt ${q.section === 'kanji' ? 'small' : ''} ${q.kind === 'kanji-reading' || q.kind === 'orthography' ? 'jumbo' : ''}`}>
             <LookupText text={q.prompt} off={!canLook} />
@@ -316,7 +316,7 @@ export function Quiz({
             </ol>
           )}
 
-          <div className={`choices n${q.choices.length} ${q.choices.some((c) => c.length > 14) ? 'long' : ''} ${!choiceHidden && q.choices.length === 4 && q.choices.every((c) => c.length <= 6) ? 'short' : ''}`}>
+          <div className={`choices n${q.choices.length} ${q.choices.some((c) => c.length > 14) ? 'long' : ''} ${!choiceHidden && q.choices.length === 4 && q.choices.every((c) => c.length <= 6) ? 'short' : ''}`} data-nolookup={!revealed || undefined}>
             {q.choices.map((c, i) => {
               const picked = mock ? mockPicks[idx] === i : chosen === i
               const state = revealed ? (i === q.answer ? 'right' : picked ? 'wrong' : 'dim') : picked ? 'picked' : ''

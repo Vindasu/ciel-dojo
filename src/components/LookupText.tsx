@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { createPortal } from 'react-dom'
 import { kunText } from '../data/kanji'
 import { Rich } from './Rich'
+import { Examples, plainText } from './HoverDict'
 import { examplesFor, HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, tokenize, type Seg } from '../lib/dict'
 
 /** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
@@ -37,7 +38,7 @@ const autoRuby = (x: Unit) => !x.u && !!x.reading && (x.word?.l === 3 || x.kanji
 const PUNCT = /^[\s　、。，．,.「」『』（）()【】！？!?・：:…〜~＋+＝=/※★→]+$/
 const lookable = (x: Unit) => !x.marker && !PUNCT.test(x.text)
 
-function Ruby({ text, reading }: { text: string; reading?: string }) {
+export function Ruby({ text, reading }: { text: string; reading?: string }) {
   return (
     <>
       {rubyParts(text, reading).map(([t, r], i) =>
@@ -99,9 +100,10 @@ export function LookupText({
     if (el) setAnchor(el.getBoundingClientRect())
   }, [sel])
 
+  // data-nolookup: the hover dictionary skips this too (e.g. the kanji being tested)
   if (off)
     return us.some(autoRuby) ? (
-      <span className={className}>
+      <span className={className} data-nolookup>
         {us.map((x, i) => {
           const el = x.marker ? (
             <span key={i} className={x.text === '＿★＿' ? 'star-blank' : x.text === '★' ? 'star' : 'blank-no'}>{x.text}</span>
@@ -114,7 +116,9 @@ export function LookupText({
         })}
       </span>
     ) : (
-      <Rich text={text.replace(/\{\{(.+?)\}\}/g, '$1')} className={className} />
+      <span data-nolookup>
+        <Rich text={text.replace(/\{\{(.+?)\}\}/g, '$1')} className={className} />
+      </span>
     )
   return (
     <span className={`${className ?? ''} lookup ${furigana ? 'furi-on' : ''}`} ref={rootRef}>
@@ -285,6 +289,7 @@ function LookupCard({
         </p>
       )}
       {level && <span className={`lk-lv lv${level}`}>{LEVEL[level]}{level === 3 ? ' — usually written in kana on the test' : ''}</span>}
+      {dict && <Examples w={dict} avoid={plainText(root?.closest('.quiz-body') ?? root?.closest('.card, main'))} />}
 
       {!single && !phrase && words.length > 0 && (
         <ul className="lk-parts">

@@ -94,7 +94,7 @@ const COUNTER_KEYS = Object.keys(COUNTERS).sort((a, b) => b.length - a.length)
 export function readNumber(text: string, i: number): { n: number; len: number } | null {
   const d = text.slice(i).match(/^[0-9０-９][0-9０-９,，]*/)
   if (d) {
-    const n = Number(d[0].replace(/[,，]/g, '').replace(/[０-９]/g, (c) => String(c.charCodeAt(0) - 0xfee0)))
+    const n = Number(d[0].replace(/[,，]/g, '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)))
     return { n, len: d[0].replace(/[,，]+$/, '').length }
   }
   let j = i

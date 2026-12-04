@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Flashcards } from './components/Flashcards'
 import { Guide } from './components/Guide'
 import { Home } from './components/Home'
+import { HoverDict } from './components/HoverDict'
 import { Login } from './components/Login'
 import { BookCheck } from './components/BookCheck'
 import { buildPaper, MockPicker } from './components/MockPicker'
@@ -227,6 +228,7 @@ export default function App() {
   const level4or5: 4 | 5 = data.level === 'N5' ? 5 : 4
   return (
     <>
+      <HoverDict />
       {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} toggleTheme={() => setData((d) => ({ ...d, theme: d.theme === 'light' ? 'dark' : 'light' }))} go={go} start={start} onLogout={doLogout} />}
       {view.v === 'setup' && <Setup section={view.section} data={data} go={go} start={start} />}
       {view.v === 'quiz' && (

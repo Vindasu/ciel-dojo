@@ -204,7 +204,7 @@ export function SpeedRead({
               <p className="prompt">
                 <LookupText text={q.q} />
               </p>
-              <div className="choices long">
+              <div className="choices long" data-nolookup>
                 {q.choices.map((c, ci) => (
                   <button
                     key={ci}

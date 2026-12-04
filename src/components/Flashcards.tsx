@@ -95,6 +95,7 @@ export function Flashcards({
 
       <div
         className={`card flashcard ${flipped ? 'flipped' : ''}`}
+        data-nolookup={!flipped || undefined}
         onClick={() => setFlipped(true)}
         role={flipped ? undefined : 'button'}
         tabIndex={flipped ? undefined : 0}
