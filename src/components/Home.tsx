@@ -216,6 +216,16 @@ export function Home({
             })()}
           </span>
         </button>
+        <button className="card sec sec-kana" onClick={() => go({ v: 'kana' })}>
+          <span className="sec-icon" aria-hidden>か</span>
+          <span className="sec-name">
+            <b>かな</b> <span>Hiragana &amp; katakana</span>
+          </span>
+          <span className="sec-blurb">The full chart with audio, lookalike-trap quizzes in four directions, and hiragana-only speed reading.</span>
+          <span className="sec-foot">
+            <span>{(() => { try { const b = JSON.parse(localStorage.getItem('ciel.kana') ?? '{}'); return b.cpm ? `best ${b.cpm} chars/min` : 'not started' } catch { return '' } })()}</span>
+          </span>
+        </button>
         <button className="card sec sec-mock" onClick={() => go({ v: 'mock' })}>
           <span className="sec-icon" aria-hidden>試</span>
           <span className="sec-name">
@@ -233,6 +243,8 @@ export function Home({
 
       <nav className="bottom-nav">
         <button className="btn" onClick={() => go({ v: 'flash' })}>🃏 Kanji flashcards</button>
+        <button className="btn" onClick={() => go({ v: 'words' })}>📖 Word list &amp; pitch</button>
+        <button className="btn snow-btn" onClick={() => go({ v: 'snow' })}>🏂 Ski &amp; snowboard</button>
         <button className="btn" onClick={() => go({ v: 'stats' })}>📊 Stats</button>
         <button className="btn" onClick={() => go({ v: 'guide' })}>📜 Test-day guide</button>
         <button className="btn" onClick={onLogout}>🚪 Log out</button>

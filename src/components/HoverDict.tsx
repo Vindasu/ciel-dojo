@@ -4,6 +4,7 @@ import { kunText } from '../data/kanji'
 import { examplesFor, HAS_KANJI, kanjiInfo, lookupAt, tokenize, type DictWord, type Hit } from '../lib/dict'
 import { exampleSentences } from '../lib/gen'
 import { Ruby } from './LookupText'
+import { PitchLine } from './Pitch'
 
 // Yomitan-style hover dictionary: point at any Japanese word anywhere in the app and a
 // card shows its reading, meaning and a couple of example sentences.
@@ -203,6 +204,7 @@ export function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
           dictionary form <b>{w.w}</b>（{w.r}）
         </p>
       )}
+      {w && <PitchLine w={w} />}
       {w && <Examples w={w} avoid={avoid} />}
       {kanji.length > 0 && (
         <div className="hd-kanji">

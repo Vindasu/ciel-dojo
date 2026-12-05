@@ -3,6 +3,9 @@ import { Flashcards } from './components/Flashcards'
 import { Guide } from './components/Guide'
 import { Home } from './components/Home'
 import { HoverDict } from './components/HoverDict'
+import { KanaDojo } from './components/KanaDojo'
+import { SnowPage } from './components/SnowPage'
+import { WordList } from './components/WordList'
 import { Login } from './components/Login'
 import { BookCheck } from './components/BookCheck'
 import { buildPaper, MockPicker } from './components/MockPicker'
@@ -250,6 +253,9 @@ export default function App() {
       {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} />}
       {view.v === 'guide' && <Guide go={go} level={level4or5} />}
       {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
+      {view.v === 'kana' && <KanaDojo go={go} />}
+      {view.v === 'snow' && <SnowPage go={go} />}
+      {view.v === 'words' && <WordList go={go} level={level4or5} />}
       {view.v === 'book' && <BookCheck data={data} go={go} start={start} />}
       {view.v === 'speed' && <SpeedHub data={data} go={go} />}
       {view.v === 'speedread' && (

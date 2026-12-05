@@ -3,6 +3,7 @@ import { KANJI, kunText } from '../data/kanji'
 import { listeningQuestions } from '../data/listening'
 import { moreQuestions } from '../data/n4more'
 import { bookStyleQuestions } from '../data/bookstyle'
+import { n5Questions } from '../data/n5more'
 import { readingQuestions } from '../data/reading'
 import type { Kind, LevelPick, Question, Section, VocabEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
@@ -149,7 +150,7 @@ let exCorpus: string[] | null = null
 function exampleCorpus(): string[] {
   if (exCorpus) return exCorpus
   const out = new Set(corpus())
-  const qs = [...listeningQuestions(), ...bookStyleQuestions()]
+  const qs = [...listeningQuestions(), ...bookStyleQuestions(), ...n5Questions()]
   for (const q of qs)
     for (const t of [...(q.audio ?? []).map((l) => l.t), q.passage ?? ''])
       for (let line of t.split(/(?<=[。！？])|\n/)) {
@@ -368,6 +369,7 @@ export function allQuestions(): Question[] {
       ...grammarQuestions(),
       ...moreQuestions(),
       ...bookStyleQuestions(),
+      ...n5Questions(),
       ...readingQuestions(),
       ...listeningQuestions(),
     ].filter((q) => q.answer >= 0 && new Set(q.choices).size === q.choices.length)

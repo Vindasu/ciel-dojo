@@ -2,6 +2,7 @@ import { GLOSSARY } from '../data/glossary'
 import { EXTRA_KANJI, KANJI } from '../data/kanji'
 import type { KanjiEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
+import { SNOW } from '../data/snow'
 import { matchCounter } from './counters'
 
 // ---------------------------------------------------------------------------
@@ -68,7 +69,9 @@ function levelOf(w: string): 3 | 4 | 5 {
 let ALL: DictWord[] = []
 
 function build() {
-  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as 4 | 5 }))])
+  // snow-sports words (the ski page) — kana words keep their own spelling as the reading
+  const snow = SNOW.flatMap((g) => g.items).map(([w, r, , m]) => ({ w, r: /^[ァ-ヺー]+$/.test(w) ? w : r, m, l: levelOf(w) }))
+  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as 4 | 5 })), ...snow])
   // full forms first so they win over stems
   for (const w of words) add(w.w, { word: w, reading: w.r })
   for (const w of words) {
@@ -168,11 +171,13 @@ export function tokenize(text: string): Seg[] {
  */
 export function rubyParts(text: string, reading?: string): [string, string][] {
   if (!reading) return [[text, '']]
-  const runs = text.match(/[ぁ-ゖー]+|[^ぁ-ゖー]+/g) ?? [text]
-  const re = new RegExp('^' + runs.map((r) => (isKana(r[0]) ? `(${r})` : '(.+?)')).join('') + '$')
+  // kana (hiragana or katakana, e.g. リフト券) carries no furigana; only the kanji runs do
+  const kana = (c: string) => /[ぁ-ゖァ-ヺー]/.test(c)
+  const runs = text.match(/[ぁ-ゖァ-ヺー]+|[^ぁ-ゖァ-ヺー]+/g) ?? [text]
+  const re = new RegExp('^' + runs.map((r) => (kana(r[0]) ? `(${r})` : '(.+?)')).join('') + '$')
   const m = reading.match(re)
   if (!m) return [[text, reading]]
-  return runs.map((r, i) => [r, isKana(r[0]) ? '' : m[i + 1]])
+  return runs.map((r, i) => [r, kana(r[0]) ? '' : m[i + 1]])
 }
 
 /** Kana reading of a run of segments (plain kana kept as-is). Unknown kanji → undefined. */

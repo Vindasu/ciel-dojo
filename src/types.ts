@@ -40,3 +40,6 @@ export type View =
   | { v: 'speed' }
   | { v: 'speedread'; mode: 'timed' | 'pacer'; pace: number; key: number }
   | { v: 'flashwords'; key: number }
+  | { v: 'kana' }
+  | { v: 'snow' }
+  | { v: 'words' }

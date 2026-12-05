@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { kunText } from '../data/kanji'
 import { Rich } from './Rich'
 import { Examples, plainText } from './HoverDict'
+import { PitchLine } from './Pitch'
 import { examplesFor, HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, tokenize, type Seg } from '../lib/dict'
 
 /** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
@@ -289,6 +290,7 @@ function LookupCard({
         </p>
       )}
       {level && <span className={`lk-lv lv${level}`}>{LEVEL[level]}{level === 3 ? ' — usually written in kana on the test' : ''}</span>}
+      {dict && <PitchLine w={dict} />}
       {dict && <Examples w={dict} avoid={plainText(root?.closest('.quiz-body') ?? root?.closest('.card, main'))} />}
 
       {!single && !phrase && words.length > 0 && (
