@@ -981,3 +981,9 @@ main::after { content: ''; display: block; height: 72px; }
 }
 .snow-page { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 body:has(.snow-page) { overflow-x: hidden; }
+
+/* reading passage: every question on one page, pooled clock */
+.qcard .qnum { margin: 0 0 .25rem; font-weight: 700; font-size: .95rem; opacity: .75 }
+.qcard .qnum small { font-weight: 400 }
+.passage .pool-hint { margin: .5rem 0 0; font-size: .85rem; opacity: .7 }
+.group-next { display: flex; justify-content: center; margin: .5rem 0 1rem }

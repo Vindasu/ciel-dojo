@@ -30,7 +30,9 @@ export function Quiz({
   const [furi, toggleFuri] = useFurigana()
   const [queue, setQueue] = useState<Question[]>(cfg.questions)
   const [idx, setIdx] = useState(0)
-  const [chosen, setChosen] = useState<number | null>(null)
+  /** practice-mode picks for the questions on screen (one, or every question on a passage) */
+  const [picks, setPicks] = useState<Record<string, number>>({})
+  const [lastId, setLastId] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
   const [mockPicks, setMockPicks] = useState<(number | null)[]>(() => cfg.questions.map(() => null))
   const [streak, setStreak] = useState(0)
@@ -44,16 +46,25 @@ export function Quiz({
   const [now, setNow] = useState(() => Date.now())
   const requeued = useRef(new Set<string>())
   const qStart = useRef(Date.now())
+  const lastAt = useRef(Date.now())
   const paperEnd = useRef(cfg.paper && cfg.level ? Date.now() + cfg.paper.minutes[cfg.level] * 60_000 : 0)
   const answersRef = useRef<Answer[]>([])
   const feedbackRef = useRef<HTMLDivElement>(null)
 
   const q = queue[idx]
+  // a reading passage's questions share one page and one pooled clock (practice mode);
+  // the mock exam keeps one question per screen under its whole-paper timer
+  const run = useMemo(() => {
+    if (!q) return []
+    if (mock || !q.group || !q.passage || q.audio) return [q]
+    let end = idx + 1
+    while (end < queue.length && queue[end].group === q.group) end++
+    return queue.slice(idx, end)
+  }, [q, mock, idx, queue])
+  const grouped = run.length > 1
+  const allAnswered = run.length > 0 && run.every((qq) => picks[qq.id] !== undefined)
   const quizCat: CatName = idx % 2 ? 'beni' : 'shuna'
   const done = idx >= queue.length
-  const revealed = !mock && chosen !== null
-  // look-ups would give away kanji/vocab answers, so those unlock after answering
-  const canLook = !mock && (revealed || q?.section === 'grammar' || q?.section === 'reading' || q?.section === 'listening')
   const listening = q?.section === 'listening'
 
   // ticking clock for timers
@@ -81,6 +92,7 @@ export function Quiz({
   // new question: reset clock, autoplay audio
   useEffect(() => {
     qStart.current = Date.now()
+    lastAt.current = Date.now()
     setShowScript(false)
     setSpeaking(-1)
     if (q?.audio && !(mock && played.has(q.id))) {
@@ -95,8 +107,8 @@ export function Quiz({
 
   // on phones, bring the explanation + Next button into view after answering
   useEffect(() => {
-    if (chosen !== null) feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [chosen])
+    if (lastId) feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [lastId, allAnswered])
 
   const finish = useCallback(
     (ans: Answer[]) => {
@@ -107,29 +119,33 @@ export function Quiz({
   )
 
   const next = useCallback(() => {
-    setChosen(null)
+    setPicks({})
+    setLastId(null)
     setMood('idle')
     setBubble(undefined)
     stopSpeech()
-    if (idx + 1 >= queue.length) finish(answersRef.current)
+    const step = Math.max(1, run.length)
+    if (idx + step >= queue.length) finish(answersRef.current)
     else {
       qStart.current = Date.now()
-      setIdx(idx + 1)
+      setIdx(idx + step)
     }
-  }, [idx, queue.length, finish])
+  }, [idx, run.length, queue.length, finish])
 
-  const choose = useCallback(
-    (i: number) => {
-      if (!q) return
-      if (mock) {
-        setMockPicks((p) => p.map((v, j) => (j === idx ? i : v)))
-        return
-      }
-      if (chosen !== null) return
-      const ms = Date.now() - qStart.current
+  const pickedRef = useRef<Record<string, number>>({})
+  pickedRef.current = picks
+
+  const chooseFor = useCallback(
+    (q: Question, i: number) => {
+      if (pickedRef.current[q.id] !== undefined) return
+      const t = Date.now()
+      const ms = t - lastAt.current
+      lastAt.current = t
       const correct = i === q.answer
       const hard = correct && cfg.perQ != null && ms > cfg.perQ * 750
-      setChosen(i)
+      pickedRef.current = { ...pickedRef.current, [q.id]: i }
+      setPicks((p) => ({ ...p, [q.id]: i }))
+      setLastId(q.id)
       onAnswer(q.id, correct, ms, hard)
       const ans = [...answersRef.current, { q, chosen: i, correct, ms }]
       answersRef.current = ans
@@ -164,15 +180,31 @@ export function Quiz({
         }
       }
     },
-    [q, mock, chosen, cfg.perQ, sound, streak, idx, onAnswer],
+    [cfg.perQ, sound, streak, idx, onAnswer, quizCat],
   )
 
-  // per-question timeout
+  /** a number key or click: on a passage page it answers the first open question */
+  const choose = useCallback(
+    (i: number, target?: Question) => {
+      if (!q) return
+      if (mock) {
+        setMockPicks((p) => p.map((v, j) => (j === idx ? i : v)))
+        return
+      }
+      const tq = target ?? run.find((qq) => pickedRef.current[qq.id] === undefined)
+      if (tq) chooseFor(tq, i)
+    },
+    [q, mock, idx, run, chooseFor],
+  )
+
+  // timeout: per question, or pooled across a passage's questions
   const perQms = cfg.perQ != null ? cfg.perQ * 1000 : 0
+  const limitMs = perQms * Math.max(1, run.length)
   const elapsed = now - qStart.current
   useEffect(() => {
-    if (!mock && perQms && chosen === null && q && Date.now() - qStart.current >= perQms && !(listening && speaking >= 0)) choose(-1)
-  }, [elapsed, perQms, chosen, q, choose, mock, listening, speaking])
+    if (mock || !perQms || allAnswered || !q || listening && speaking >= 0) return
+    if (Date.now() - qStart.current >= limitMs) for (const qq of run) if (pickedRef.current[qq.id] === undefined) chooseFor(qq, -1)
+  }, [elapsed, perQms, limitMs, allAnswered, q, run, chooseFor, mock, listening, speaking])
 
   const submitMock = useCallback(() => {
     const ans: Answer[] = cfg.questions.map((qq, i) => {
@@ -199,7 +231,7 @@ export function Quiz({
       if (n >= 1 && n <= (q?.choices.length ?? 0)) {
         e.preventDefault()
         choose(n - 1)
-      } else if ((e.key === 'Enter' || e.key === ' ') && (revealed || mock)) {
+      } else if ((e.key === 'Enter' || e.key === ' ') && (allAnswered || mock)) {
         e.preventDefault()
         if (mock) {
           if (idx + 1 < queue.length) setIdx(idx + 1)
@@ -210,10 +242,10 @@ export function Quiz({
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [q, choose, revealed, mock, next, play, idx, queue.length])
+  }, [q, choose, allAnswered, mock, next, play, idx, queue.length])
 
   const kindInfo = q ? KIND_INFO[q.kind] : null
-  const pct = perQms ? Math.max(0, 1 - elapsed / perQms) : 1
+  const pct = limitMs ? Math.max(0, 1 - elapsed / limitMs) : 1
   const mm = (ms: number) => {
     const s = Math.max(0, Math.ceil(ms / 1000))
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -221,7 +253,104 @@ export function Quiz({
   const answeredMock = useMemo(() => mockPicks.filter((p) => p !== null).length, [mockPicks])
 
   if (done || !q) return null
-  const choiceHidden = q.spokenChoices && !revealed
+  const focusId = lastId ?? run[0].id
+
+  /** one question card; on a passage page there is one per question */
+  const card = (qq: Question, k: number) => {
+    const pick = mock ? mockPicks[idx] : picks[qq.id]
+    const shown = !mock && pick !== undefined && pick !== null
+    const hidden = qq.spokenChoices && !shown
+    const look = !mock && (shown || qq.section === 'grammar' || qq.section === 'reading' || qq.section === 'listening')
+    const focus = qq.id === focusId
+    return (
+      <section key={qq.id} className={`card qcard ${focus && mood === 'sad' ? 'shake' : ''} ${focus && mood === 'happy' ? 'glow' : ''}`}>
+        {focus && (
+          <div className="qcat">
+            <Cat type={quizCat} scale={4} mood={mood} bubble={bubble} />
+          </div>
+        )}
+        {grouped && (
+          <p className="qnum">
+            問{k + 1}
+            <small>
+              {' '}
+              of {run.length}
+            </small>
+          </p>
+        )}
+
+        {qq.audio && (
+          <div className="audio">
+            <button className="btn play" onClick={play} disabled={mock && played.has(qq.id)}>
+              {speaking >= 0 ? '🔊 playing…' : mock && played.has(qq.id) ? 'played (once, like the test)' : '▶ play audio (P)'}
+            </button>
+            {!mock && !shown && !showScript && (
+              <button className="link" onClick={() => setShowScript(true)}>show script</button>
+            )}
+          </div>
+        )}
+
+        {qq.display && qq.section === 'kanji' && <div className="display" data-nolookup={!shown || undefined}>{qq.display}</div>}
+
+        <p className={`prompt ${qq.section === 'kanji' ? 'small' : ''} ${qq.kind === 'kanji-reading' || qq.kind === 'orthography' ? 'jumbo' : ''}`}>
+          <LookupText text={qq.prompt} off={!look} />
+        </p>
+
+        {qq.audio && (showScript || shown) && !mock && (
+          <ol className="script">
+            {audioFor(qq).map((l, i) => (
+              <li key={i} className={`sp-${l.s} ${speaking === i ? 'now' : ''}`}>
+                <b>{l.s === 'M' ? '男' : l.s === 'F' ? '女' : '　'}</b> <LookupText text={l.t} />
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className={`choices n${qq.choices.length} ${qq.choices.some((c) => c.length > 14) ? 'long' : ''} ${!hidden && qq.choices.length === 4 && qq.choices.every((c) => c.length <= 6) ? 'short' : ''}`} data-nolookup={!shown || undefined}>
+          {qq.choices.map((c, i) => {
+            const picked = pick === i
+            const state = shown ? (i === qq.answer ? 'right' : picked ? 'wrong' : 'dim') : picked ? 'picked' : ''
+            return (
+              <button key={i} className={`choice ${state}`} onClick={() => choose(i, mock ? undefined : qq)} disabled={shown}>
+                <span className="num">{NUM[i]}</span>
+                <span className="txt">{hidden ? '（音声）' : c}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {shown && (
+          <div className={`feedback ${pick === qq.answer ? 'ok' : 'ng'}`} ref={qq.id === lastId ? feedbackRef : undefined}>
+            <p className="verdict">{pick === qq.answer ? 'せいかい！ Correct' : pick === -1 ? '時間切れ — Time’s up' : 'ざんねん — Not quite'}</p>
+            {catSays && qq.id === lastId && (
+              <p className={`cat-says cs-${quizCat}`}>
+                <b>{CAT_NAME[quizCat]}</b> {catSays}
+              </p>
+            )}
+            <Explain q={qq} chosen={pick} />
+            {!grouped && (
+              <button className="btn primary" onClick={next} autoFocus>
+                Next ↵
+              </button>
+            )}
+          </div>
+        )}
+
+        {mock && (
+          <div className="mock-nav">
+            <button className="btn" onClick={() => setIdx(idx - 1)} disabled={idx === 0}>← prev</button>
+            {idx + 1 < queue.length ? (
+              <button className="btn primary" onClick={() => setIdx(idx + 1)}>next →</button>
+            ) : (
+              <button className="btn primary" onClick={submitMock}>Submit paper ✓</button>
+            )}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  const left = limitMs - elapsed
 
   return (
     <main className={`quiz sec-${q.section}`}>
@@ -249,8 +378,11 @@ export function Quiz({
             </>
           ) : (
             <>
+              {grouped && perQms > 0 && !allAnswered && <span className={`clock ${pct < 0.25 ? 'low' : ''}`}>⏳ {mm(left)}</span>}
               <span className="streak" title="streak">🔥{streak}</span>
-              <span>{Math.min(idx + 1, queue.length)}/{queue.length}</span>
+              <span>
+                {grouped ? `${idx + 1}–${idx + run.length}` : Math.min(idx + 1, queue.length)}/{queue.length}
+              </span>
             </>
           )}
         </div>
@@ -260,7 +392,7 @@ export function Quiz({
       </div>
       {perQms > 0 && !mock && (
         <div className={`timer ${pct < 0.25 ? 'low' : ''}`} aria-hidden>
-          <i style={{ width: `${(chosen === null ? pct : 0) * 100}%` }} />
+          <i style={{ width: `${(allAnswered ? 0 : pct) * 100}%` }} />
         </div>
       )}
 
@@ -281,80 +413,23 @@ export function Quiz({
               <LookupText text={q.passage} className="passage-text" furigana={furi} />
             )}
             {!mock && <p className="lookup-hint">Hover any word for its reading, meaning and examples · tap it on a phone</p>}
+            {grouped && perQms > 0 && (
+              <p className="pool-hint">
+                {run.length} questions on this passage · {mm(limitMs)} for all of them together
+              </p>
+            )}
           </article>
         )}
 
-        <section className={`card qcard ${mood === 'sad' ? 'shake' : ''} ${mood === 'happy' ? 'glow' : ''}`}>
-          <div className="qcat">
-            <Cat type={quizCat} scale={4} mood={mood} bubble={bubble} />
+        {run.map(card)}
+
+        {grouped && allAnswered && (
+          <div className="group-next">
+            <button className="btn primary" onClick={next} autoFocus>
+              Next ↵
+            </button>
           </div>
-
-          {q.audio && (
-            <div className="audio">
-              <button className="btn play" onClick={play} disabled={mock && played.has(q.id)}>
-                {speaking >= 0 ? '🔊 playing…' : mock && played.has(q.id) ? 'played (once, like the test)' : '▶ play audio (P)'}
-              </button>
-              {!mock && !revealed && !showScript && (
-                <button className="link" onClick={() => setShowScript(true)}>show script</button>
-              )}
-            </div>
-          )}
-
-          {q.display && q.section === 'kanji' && <div className="display" data-nolookup={!revealed || undefined}>{q.display}</div>}
-
-          <p className={`prompt ${q.section === 'kanji' ? 'small' : ''} ${q.kind === 'kanji-reading' || q.kind === 'orthography' ? 'jumbo' : ''}`}>
-            <LookupText text={q.prompt} off={!canLook} />
-          </p>
-
-          {q.audio && (showScript || revealed) && !mock && (
-            <ol className="script">
-              {audioFor(q).map((l, i) => (
-                <li key={i} className={`sp-${l.s} ${speaking === i ? 'now' : ''}`}>
-                  <b>{l.s === 'M' ? '男' : l.s === 'F' ? '女' : '　'}</b> <LookupText text={l.t} />
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <div className={`choices n${q.choices.length} ${q.choices.some((c) => c.length > 14) ? 'long' : ''} ${!choiceHidden && q.choices.length === 4 && q.choices.every((c) => c.length <= 6) ? 'short' : ''}`} data-nolookup={!revealed || undefined}>
-            {q.choices.map((c, i) => {
-              const picked = mock ? mockPicks[idx] === i : chosen === i
-              const state = revealed ? (i === q.answer ? 'right' : picked ? 'wrong' : 'dim') : picked ? 'picked' : ''
-              return (
-                <button key={i} className={`choice ${state}`} onClick={() => choose(i)} disabled={revealed}>
-                  <span className="num">{NUM[i]}</span>
-                  <span className="txt">{choiceHidden ? '（音声）' : c}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          {revealed && (
-            <div className={`feedback ${chosen === q.answer ? 'ok' : 'ng'}`} ref={feedbackRef}>
-              <p className="verdict">{chosen === q.answer ? 'せいかい！ Correct' : chosen === -1 ? '時間切れ — Time’s up' : 'ざんねん — Not quite'}</p>
-              {catSays && (
-                <p className={`cat-says cs-${quizCat}`}>
-                  <b>{CAT_NAME[quizCat]}</b> {catSays}
-                </p>
-              )}
-              <Explain q={q} chosen={chosen ?? undefined} />
-              <button className="btn primary" onClick={next} autoFocus>
-                Next ↵
-              </button>
-            </div>
-          )}
-
-          {mock && (
-            <div className="mock-nav">
-              <button className="btn" onClick={() => setIdx(idx - 1)} disabled={idx === 0}>← prev</button>
-              {idx + 1 < queue.length ? (
-                <button className="btn primary" onClick={() => setIdx(idx + 1)}>next →</button>
-              ) : (
-                <button className="btn primary" onClick={submitMock}>Submit paper ✓</button>
-              )}
-            </div>
-          )}
-        </section>
+        )}
 
         {mock && (
           <div className="mock-dots" aria-label="question map">
