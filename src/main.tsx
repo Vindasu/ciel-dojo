@@ -11,6 +11,11 @@ document.documentElement.dataset.theme = localStorage.getItem('ciel.theme') === 
 unlockSpeechOnFirstTap()
 unlockAudioOnFirstTap()
 
+// offline copy of the app (production only; the dev server has no sw.js)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

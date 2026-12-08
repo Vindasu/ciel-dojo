@@ -1,4 +1,6 @@
 import react from '@vitejs/plugin-react'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 // Strict Content-Security-Policy, injected only into the production build
@@ -26,12 +28,28 @@ const csp = (CSP: string): Plugin => ({
     ),
 })
 
+// Offline support: a service worker that precaches the whole built app (every file
+// in this build plus public/), so after one visit the site opens with no connection.
+// The file list is baked in, so each deploy ships a new sw.js and phones pick it up.
+const offline = (): Plugin => ({
+  name: 'offline-sw',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const files = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...readdirSync('public')]
+    const version = createHash('sha256').update(files.join('|')).digest('hex').slice(0, 12)
+    const src = readFileSync('src/sw.js', 'utf8')
+      .replace('__VERSION__', version)
+      .replace('__FILES__', JSON.stringify([...new Set(files)]))
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: src })
+  },
+})
+
 // base './' makes the build work at any GitHub Pages path (user.github.io/<repo>/).
 // VITE_SYNC_URL / VITE_SYNC_KEY (Supabase project URL + publishable/anon key) turn on cloud sync.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
     base: './',
-    plugins: [react(), csp(cspFor(env.VITE_SYNC_URL))],
+    plugins: [react(), csp(cspFor(env.VITE_SYNC_URL)), offline()],
   }
 })
