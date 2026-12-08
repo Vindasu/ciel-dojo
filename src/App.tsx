@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Flashcards } from './components/Flashcards'
+import { KanjiType } from './components/KanjiType'
 import { Guide } from './components/Guide'
 import { Home } from './components/Home'
 import { HoverDict } from './components/HoverDict'
@@ -239,6 +240,19 @@ export default function App() {
       )}
       {view.v === 'flash' && (
         <Flashcards
+          data={data}
+          go={go}
+          onGrade={onAnswer}
+          onDone={(n, c) => {
+            if (n >= 10 && c / n >= 0.8) victoryRun(2)
+            setData((d) => ({ ...d, sessions: [...d.sessions.slice(-499), { at: Date.now(), mode: 'flash', section: 'kanji', n, correct: c, ms: 0, bestStreak: 0 }] }))
+            go({ v: 'home' })
+          }}
+        />
+      )}
+      {view.v === 'ktype' && (
+        <KanjiType
+          key={view.key}
           data={data}
           go={go}
           onGrade={onAnswer}

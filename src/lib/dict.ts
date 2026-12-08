@@ -1,3 +1,4 @@
+import { KANJI_WORDS } from '../data/kanjiwords'
 import { GLOSSARY } from '../data/glossary'
 import { EXTRA_KANJI, KANJI } from '../data/kanji'
 import type { KanjiEntry } from '../data/types'
@@ -205,6 +206,14 @@ export function examplesFor(k: string, n = 3, skip?: string): DictWord[] {
   return ALL.filter((w) => w.w.includes(k) && w.w !== skip && !(w.w.endsWith('する') && KEYS.has(w.w.slice(0, -2))) && !seen.has(w.w) && seen.add(w.w))
     .sort((a, b) => b.l - a.l || a.w.length - b.w.length)
     .slice(0, n)
+}
+
+/** Every dictionary word that uses this kanji: N5 first, then N4, then above-level, shorter first. */
+export function wordsWith(k: string): DictWord[] {
+  const seen = new Set<string>()
+  return [...ALL, ...KANJI_WORDS].filter((w) => w.w.includes(k) && !(w.w.endsWith('する') && KEYS.has(w.w.slice(0, -2))) && !seen.has(w.w) && seen.add(w.w)).sort(
+    (a, b) => b.l - a.l || a.w.length - b.w.length,
+  )
 }
 
 // ---------------------------------------------------------------------------

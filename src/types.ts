@@ -32,6 +32,7 @@ export type View =
   | { v: 'setup'; section: Section }
   | { v: 'quiz'; cfg: QuizCfg; key: number }
   | { v: 'flash' }
+  | { v: 'ktype'; key: number }
   | { v: 'results'; res: QuizResult }
   | { v: 'stats' }
   | { v: 'guide' }

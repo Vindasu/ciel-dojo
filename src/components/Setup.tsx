@@ -121,6 +121,11 @@ export function Setup({
             🃏 Flashcards
           </button>
         )}
+        {section === 'kanji' && (
+          <button className="btn big" onClick={() => go({ v: 'ktype', key: Date.now() })}>
+            ⌨ Type the reading
+          </button>
+        )}
       </div>
       <p className="fine center">
         {pool.length} questions available at {data.level} · {dueCount(pool, data)} due for review.<span className="kbd-only"> Keys: 1–4 to answer, Enter for next.</span>

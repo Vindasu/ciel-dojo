@@ -242,6 +242,7 @@ export function Home({
       </div>
 
       <nav className="bottom-nav">
+        <button className="btn" onClick={() => go({ v: 'ktype', key: Date.now() })}>⌨ Kanji review (type it)</button>
         <button className="btn" onClick={() => go({ v: 'flash' })}>🃏 Kanji flashcards</button>
         <button className="btn" onClick={() => go({ v: 'words' })}>📖 Word list &amp; pitch</button>
         <button className="btn snow-btn" onClick={() => go({ v: 'snow' })}>🏂 Ski &amp; snowboard</button>
