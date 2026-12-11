@@ -34,7 +34,8 @@ function units(text: string): Unit[] {
 }
 
 /** Above-N4 words get furigana automatically, as on the real test (but never the underlined target word). */
-const autoRuby = (x: Unit) => !x.u && !!x.reading && (aboveLevel(x.word?.l) || aboveLevel(x.kanji?.l))
+/** written in kana on the test when its kanji are above the level being studied */
+const autoRuby = (x: Unit) => !x.u && !!x.reading && (aboveLevel(x.word ? (x.word.k ?? x.word.l) : undefined) || aboveLevel(x.kanji?.l))
 
 const PUNCT = /^[\s　、。，．,.「」『』（）()【】！？!?・：:…〜~＋+＝=/※★→]+$/
 const lookable = (x: Unit) => !x.marker && !PUNCT.test(x.text)

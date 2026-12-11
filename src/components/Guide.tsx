@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KIND_INFO, PAPERS, PASS } from '../data/format'
+import { EXAM_LONG, KIND_INFO, PAPERS, PASS } from '../data/format'
 import type { Kind, Level } from '../data/types'
 import type { View } from '../types'
 import { Cat } from './Cat'
@@ -40,8 +40,8 @@ export function Guide({ go, level }: { go: (v: View) => void; level: Level }) {
       <section className="card guide-hero">
         <Cat type="shuna" scale={5} bubble="ファイト！" />
         <div>
-          <p className="big-date">Sunday, December 6, 2026</p>
-          <p>Second JLPT of 2026. Three papers in one sitting, with breaks between them.</p>
+          <p className="big-date">{EXAM_LONG}</p>
+          <p>First JLPT of 2027 (expected: the July test is on the first Sunday of July — confirm on jlpt.jp once dates are out). Three papers in one sitting, with breaks between them.</p>
         </div>
       </section>
 
@@ -89,7 +89,7 @@ export function Guide({ go, level }: { go: (v: View) => void; level: Level }) {
       </section>
 
       <section className="card">
-        <h2 className="h-mini">What’s new for December 2026</h2>
+        <h2 className="h-mini">Recent rule changes (from the Dec 2025 / Dec 2026 tests)</h2>
         <ul className="tips">
           <li><b>New check-in time</b> on the schedule, and <b>no entry after check-in ends</b> — the old late-arrival allowance is gone. Arrive early.</li>
           <li>Start times moved earlier from December 2025 — check the time on <i>your</i> test voucher, not last year’s.</li>

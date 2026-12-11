@@ -3,7 +3,14 @@ import type { Kind, Level, Section } from './types'
 // Official structure since the December 2020 revision (unchanged through Dec 2026).
 // Source: jlpt.jp "Test Sections and Test Times" + N4/N5 sample questions.
 
-export const EXAM_DATE = new Date('2026-12-06T09:00:00')
+/**
+ * Next sitting: the July 2027 JLPT (Ciel's N3). jlpt.jp hasn't published 2027 dates yet;
+ * the July test is held on the first Sunday of July, so this is Sunday 4 July 2027.
+ * Update when the official date is announced.
+ */
+export const EXAM_DATE = new Date('2027-07-04T09:00:00')
+export const EXAM_LABEL = 'Jul 4'
+export const EXAM_LONG = 'Sunday, July 4, 2027'
 
 export const SECTION_INFO: Record<Section, { jp: string; en: string; blurb: string; icon: string }> = {
   kanji: { jp: '漢字', en: 'Kanji', blurb: 'Meanings & 音/訓 readings — Anki-style flashcards and rapid-fire drills. (On the real test kanji live inside 文字・語彙.)', icon: '字' },

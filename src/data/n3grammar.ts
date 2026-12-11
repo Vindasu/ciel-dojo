@@ -18,10 +18,10 @@ interface F {
 const FORM: F[] = [
   // ---- cause / reason ----
   {
-    p: '台風の（　）、電車が止まってしまった。', c: ['せいで', 'おかげで', 'ために', 'ことで'],
+    p: '台風の（　）、電車が止まってしまった。', c: ['せいで', 'おかげで', 'くせに', 'ことで'],
     x: 'Noun ＋ のせいで = because of (something bad, blaming it).',
     en: 'The trains stopped because of the typhoon.',
-    why: { おかげで: 'おかげで is for good results (thanks to).', ために: 'のために can mean "because of", but it is formal and neutral; with てしまった (a bad result) せいで is the natural choice.', ことで: 'ことで doesn’t follow の.' },
+    why: { おかげで: 'おかげで is for good results (thanks to).', くせに: 'くせに = even though (criticizing a person).', ことで: 'ことで doesn’t follow の.' },
   },
   {
     p: '先生が丁寧に教えてくださった（　）、試験に合格できました。', c: ['おかげで', 'せいで', 'ように', 'ところで'],
@@ -141,10 +141,10 @@ const FORM: F[] = [
     why: { 以上: '以上 = since (therefore) / more than.', 以外: '以外 = except.', 以下: '以下 = below / the following.' },
   },
   {
-    p: '会議の（　）、携帯電話の電源を切ってください。', c: ['最中は', '途中で', '間に合って', 'うちで'],
+    p: '会議の（　）、携帯電話の電源を切ってください。', c: ['最中は', '中止で', '間に合って', 'うちで'],
     x: 'Noun ＋ の最中 = right in the middle of.',
     en: 'Please switch off your phones during the meeting.',
-    why: { 途中で: '途中で = partway through (then something happens).', 間に合って: '間に合う = be in time.', うちで: 'うちで = at home / among.' },
+    why: { 中止で: '中止 = cancellation (the meeting isn’t cancelled).', 間に合って: '間に合う = be in time.', うちで: 'うちで = at home / among.' },
   },
   {
     p: '電車に乗ろうとした（　）、ドアが閉まってしまった。', c: ['ところ', 'ばかり', 'まま', 'はず'],
@@ -247,10 +247,10 @@ const FORM: F[] = [
     why: { にとって: 'にとって = for (someone).', として: 'として = as (a role).', にしては: 'にしては = for (contrary to expectation).' },
   },
   {
-    p: '先生は学生の質問（　）丁寧に答えてくれた。', c: ['に対して', 'について', 'によると', 'として'],
+    p: '先生は学生の質問（　）丁寧に答えてくれた。', c: ['に対して', 'にかけて', 'によると', 'として'],
     x: '～に対して = to / toward (a response directed at something).',
     en: 'The teacher answered the students’ questions carefully.',
-    why: { について: 'について = about (topic), not the thing being responded to.', によると: 'によると = according to.', として: 'として = as (a role).' },
+    why: { にかけて: 'にかけて = over (a period) / when it comes to.', によると: 'によると = according to.', として: 'として = as (a role).' },
   },
   {
     p: '彼は留学生（　）この大学に来た。', c: ['として', 'にとって', 'にしては', 'に対して'],
@@ -339,10 +339,10 @@ const FORM: F[] = [
     why: { にある: 'The ほど comparison needs a negative.', でない: 'ほかでない is not natural.', もある: 'Would mean "there are others too".' },
   },
   {
-    p: 'この問題は子ども（　）分かるほど簡単だ。', c: ['でも', 'こそ', 'しか', 'まで'],
+    p: 'この問題は子ども（　）分かるほど簡単だ。', c: ['でも', 'こそ', 'しか', 'ほど'],
     x: 'Noun ＋ でも = even (an example of the extreme case).',
     en: 'This problem is so easy that even a child could understand it.',
-    why: { こそ: 'こそ = precisely this one (emphasis).', しか: 'しか needs a negative.', まで: 'まで = until / even (to that extent), not natural here.' },
+    why: { こそ: 'こそ = precisely this one (emphasis).', しか: 'しか needs a negative.', ほど: 'ほど already appears later in the sentence (分かるほど); 子どもほど here is ungrammatical.' },
   },
   {
     p: '忙しくて、昼ご飯を食べる時間（　）なかった。', c: ['さえ', 'こそ', 'ほど', 'だけ'],
@@ -432,10 +432,10 @@ const FORM: F[] = [
   },
   // ---- explanation / judgment ----
   {
-    p: 'あんなに練習したのだから、合格できた（　）だ。', c: ['わけ', 'はず', 'べき', 'ところ'],
+    p: 'なるほど、毎日三時間も練習していたのか。どうりで上手な（　）だ。', c: ['わけ', 'もの', 'べき', 'ところ'],
     x: '～わけだ = no wonder / that explains it.',
-    en: 'He practiced that much — no wonder he passed.',
-    why: { はず: 'できたはず = should have been able to (uncertain).', べき: 'べき doesn’t follow た-form like this.', ところ: 'ところ = just did.' },
+    en: 'I see — he was practicing three hours a day. No wonder he’s good.',
+    why: { もの: 'ものだ = that’s how things are (general truth), not "no wonder".', べき: 'べき = should (doesn’t follow な-adjectives).', ところ: 'ところ = moment / place.' },
   },
   {
     p: 'あの店がいつも込んでいる（　）ではない。週末だけだ。', c: ['わけ', 'はず', 'こと', 'もの'],
@@ -456,10 +456,10 @@ const FORM: F[] = [
     why: { わけ: 'わけだ = that’s why (explanation).', べき: 'べき = ought to (moral).', つもり: 'つもり = intention.' },
   },
   {
-    p: '子どもは外で元気に遊ぶ（　）だ。', c: ['もの', 'こと', 'わけ', 'はず'],
+    p: '子どもは外で元気に遊ぶ（　）だ。', c: ['もの', 'ため', 'わけ', 'はず'],
     x: '～ものだ = that’s how it is / naturally (general truth).',
     en: 'Kids naturally love to play outside.',
-    why: { こと: 'ことだ = you should (advice to someone).', わけ: 'わけだ = no wonder.', はず: 'はずだ = should be (specific expectation).' },
+    why: { ため: 'ためだ = it’s because of / for.', わけ: 'わけだ = no wonder.', はず: 'はずだ = should be (specific expectation).' },
   },
   {
     p: '学生のころは、よく友だちと夜遅くまで話した（　）だ。', c: ['もの', 'こと', 'はず', 'わけ'],

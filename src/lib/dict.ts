@@ -32,6 +32,8 @@ export interface DictWord {
   m: string
   /** 5 / 4 / 3 = its kanji are on the N5 / N4 / N3 lists; 2 = above N3 */
   l: WLevel
+  /** level of its kanji (5/4/3, 2 = above N3), when it differs from the word's own list level */
+  k?: WLevel
 }
 
 export interface Seg {
@@ -84,7 +86,7 @@ let ALL: DictWord[] = []
 function build() {
   // snow-sports words (the ski page) — kana words keep their own spelling as the reading
   const snow = SNOW.flatMap((g) => g.items).map(([w, r, , m]) => ({ w, r: /^[ァ-ヺー]+$/.test(w) ? w : r, m, l: levelOf(w) }))
-  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as WLevel })), ...snow])
+  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as WLevel, k: levelOf(v.w) })), ...snow])
   // full forms first so they win over stems
   for (const w of words) add(w.w, { word: w, reading: w.r })
   for (const w of words) {

@@ -7,6 +7,7 @@ import { n5Questions } from '../data/n5more'
 import { readingQuestions } from '../data/reading'
 import type { Kind, Level, LevelPick, Question, Section, VocabEntry } from '../data/types'
 import { n3GrammarQuestions } from '../data/n3grammar'
+import { n3GrammarPoints } from '../data/n3grammar2'
 import { n3VocabQuestions } from '../data/n3vocabq'
 import { n3ReadingQuestions } from '../data/n3reading'
 import { n3ListeningQuestions } from '../data/n3listening'
@@ -141,7 +142,7 @@ let sentences: string[] | null = null
 function corpus(): string[] {
   if (sentences) return sentences
   const out = new Set<string>()
-  const qs = [...grammarQuestions(), ...moreQuestions(), ...vocabAuthoredQuestions(), ...readingQuestions(), ...n3GrammarQuestions(), ...n3VocabQuestions(), ...n3ReadingQuestions()]
+  const qs = [...grammarQuestions(), ...moreQuestions(), ...vocabAuthoredQuestions(), ...readingQuestions(), ...n3GrammarQuestions(), ...n3GrammarPoints(), ...n3VocabQuestions(), ...n3ReadingQuestions()]
   for (const q of qs) {
     if (q.kind === 'composition' || q.kind === 'usage' || q.kind === 'paraphrase') continue
     const filled = q.prompt.includes('（　）') ? q.prompt.split('（　）').join(q.choices[q.answer]) : q.prompt
@@ -383,6 +384,7 @@ export function allQuestions(): Question[] {
       ...readingQuestions(),
       ...listeningQuestions(),
       ...n3GrammarQuestions(),
+      ...n3GrammarPoints(),
       ...n3VocabQuestions(),
       ...n3ReadingQuestions(),
       ...n3ListeningQuestions(),

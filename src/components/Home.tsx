@@ -1,4 +1,4 @@
-import { EXAM_DATE, SECTION_INFO } from '../data/format'
+import { EXAM_DATE, EXAM_LABEL, SECTION_INFO } from '../data/format'
 import type { LevelPick, Section } from '../data/types'
 import { CAT_NAME, meow, spawnCat } from '../lib/cats'
 import { questionsFor } from '../lib/gen'
@@ -135,7 +135,7 @@ export function Home({
         <div className="hero-stats">
           <div className="stat">
             <span className="num">{days > 0 ? days : '—'}</span>
-            <span className="lbl">days to Dec 6</span>
+            <span className="lbl">days to N3 · {EXAM_LABEL}</span>
           </div>
           <div className="stat">
             <span className="num">{streak}</span>

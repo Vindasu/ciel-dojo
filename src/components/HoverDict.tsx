@@ -258,7 +258,7 @@ function Sentence({ text }: { text: string }) {
   return (
     <>
       {tokenize(text).map((g, i) =>
-        g.reading && (aboveLevel(g.word?.l) || aboveLevel(g.kanji?.l)) ? <Ruby key={i} text={g.text} reading={g.reading} /> : <span key={i}>{g.text}</span>,
+        g.reading && (aboveLevel(g.word ? (g.word.k ?? g.word.l) : undefined) || aboveLevel(g.kanji?.l)) ? <Ruby key={i} text={g.text} reading={g.reading} /> : <span key={i}>{g.text}</span>,
       )}
     </>
   )

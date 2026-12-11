@@ -63,7 +63,7 @@ export const N3_KANJI_SRC = `
 原|ゲン|はら|original; field
 共|キョウ|とも|together
 得|トク|え.る|gain; profit
-解|カイ|と.く|solve; untie
+解|カイ、ゲ|と.く、と.ける|solve; untie
 交|コウ|ま.じる、か.わす|mix; exchange
 資|シ|—|resources; capital
 予|ヨ|—|in advance
@@ -86,11 +86,11 @@ export const N3_KANJI_SRC = `
 引|イン|ひ.く|pull
 求|キュウ|もと.める|request; seek
 所|ショ|ところ|place
-次|ジ|つぎ|next
+次|ジ、シ|つぎ、つ.ぐ|next
 昨|サク|—|yesterday; previous
 論|ロン|—|argument; theory
 官|カン|—|government official
-増|ゾウ|ふ.える、ふ.やす|increase
+増|ゾウ|ふ.える、ふ.やす、ま.す|increase
 係|ケイ|かか.り|person in charge; connection
 感|カン|—|feeling; emotion
 情|ジョウ|なさ.け|feelings; information
@@ -98,7 +98,7 @@ export const N3_KANJI_SRC = `
 示|ジ、シ|しめ.す|show; indicate
 変|ヘン|か.わる、か.える|change; strange
 打|ダ|う.つ|hit; strike
-直|チョク、ジキ|なお.す、ただ.ちに|direct; fix
+直|チョク、ジキ|なお.す、なお.る、ただ.ちに、す.ぐ|direct; fix
 両|リョウ|—|both
 式|シキ|—|ceremony; style; formula
 確|カク|たし.か、たし.かめる|certain; confirm
@@ -195,7 +195,7 @@ export const N3_KANJI_SRC = `
 港|コウ|みなと|harbor; port
 識|シキ|—|know; discriminate
 呼|コ|よ.ぶ|call
-達|タツ|—|reach; plural (-tachi)
+達|タツ|たち|reach; plural (-tachi)
 良|リョウ|よ.い|good
 候|コウ|そうろう|weather; climate
 程|テイ|ほど|extent; degree
@@ -371,21 +371,6 @@ export const N3_KANJI_SRC = `
 猫|ビョウ|ねこ|cat
 幾|キ|いく|how many; how much
 誰|—|だれ|who
-結|ケツ|むす.ぶ|tie; bind; conclude
-低|テイ|ひく.い|low
-念|ネン|—|thought; sense; wish
-階|カイ|—|floor (of a building); stairs
-保|ホ|たも.つ|protect; preserve
-張|チョウ|は.る|stretch; spread
-接|セツ|つ.ぐ|touch; contact; join
-府|フ|—|government office; prefecture (大阪府)
-省|ショウ、セイ|はぶ.く、かえり.みる|ministry; omit; reflect
-布|フ|ぬの|cloth
-希|キ|—|hope; rare
-条|ジョウ|—|article; clause
-則|ソク|—|rule; law
-換|カン|か.える|exchange; replace
-技|ギ|わざ|skill; technique
-準|ジュン|—|standard; semi-
-降|コウ|お.りる、ふ.る|get off; fall (rain)
+身|シン|み|body; oneself
+阪|ハン|さか|heights; slope (大阪)
 `
