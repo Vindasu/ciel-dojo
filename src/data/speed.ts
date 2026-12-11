@@ -1,5 +1,6 @@
 import type { Level } from './types'
 import { readingQuestions } from './reading'
+import { n3ReadingQuestions } from './n3reading'
 
 // Passages for the 速読 (reading speed) drills. Everyday N4/N5 topics, vocabulary and grammar
 // kept at level, two quick comprehension checks each so speed never comes at the cost of meaning.
@@ -135,7 +136,7 @@ export const SPEED_PASSAGES: SpeedPassage[] = [
   // plus the regular reading passages (with their own questions)
   ...(() => {
     const groups = new Map<string, SpeedPassage>()
-    for (const q of readingQuestions()) {
+    for (const q of [...readingQuestions(), ...n3ReadingQuestions()]) {
       if (!q.passage || q.kind === 'info-search') continue
       const g = groups.get(q.group!) ?? { id: q.group!, level: q.level, title: q.passageTitle ?? '', text: q.passage, qs: [] }
       if (g.qs.length < 2) g.qs.push({ q: q.prompt, choices: q.choices, answer: q.answer })
@@ -187,4 +188,4 @@ export function chunks(text: string): string[] {
  * Leaving ~25 min for reading the ~3,000–3,500 characters of N4 passages, plus answering,
  * works out to roughly 150 characters/minute. N5 is about 120.
  */
-export const TARGET_CPM: Record<Level, number> = { 4: 150, 5: 120 }
+export const TARGET_CPM: Record<Level, number> = { 3: 200, 4: 150, 5: 120 }

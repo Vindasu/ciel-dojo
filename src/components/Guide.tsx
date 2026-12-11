@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { KIND_INFO, PAPERS, PASS } from '../data/format'
-import type { Kind } from '../data/types'
+import type { Kind, Level } from '../data/types'
 import type { View } from '../types'
 import { Cat } from './Cat'
 
@@ -14,7 +14,7 @@ const BRING = [
   'Check the check-in time on your voucher and plan to arrive early',
 ]
 
-export function Guide({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
+export function Guide({ go, level }: { go: (v: View) => void; level: Level }) {
   const p = PASS[level]
   const [packed, setPacked] = useState<boolean[]>(() => {
     try {
@@ -46,7 +46,7 @@ export function Guide({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
       </section>
 
       <section className="card">
-        <h2 className="h-mini">The test is 3 papers, scored as 2 sections</h2>
+        <h2 className="h-mini">The test is 3 papers, scored as {p.reading ? 3 : 2} sections</h2>
         <p className="fine">
           “Kanji” is not its own paper — kanji reading and writing are 問題1–2 of the vocabulary paper. This app has a separate Kanji drill as a foundation, plus one section per real test chunk.
         </p>
@@ -71,7 +71,14 @@ export function Guide({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
             <tr><th>Scoring section</th><th>Range</th><th>Minimum</th></tr>
           </thead>
           <tbody>
-            <tr><td>言語知識（文字・語彙・文法）・読解</td><td>0–120</td><td>{p.lk}</td></tr>
+            {p.reading ? (
+              <>
+                <tr><td>言語知識（文字・語彙・文法）</td><td>0–60</td><td>{p.lk}</td></tr>
+                <tr><td>読解 Reading</td><td>0–60</td><td>{p.reading}</td></tr>
+              </>
+            ) : (
+              <tr><td>言語知識（文字・語彙・文法）・読解</td><td>0–120</td><td>{p.lk}</td></tr>
+            )}
             <tr><td>聴解 Listening</td><td>0–60</td><td>{p.listen}</td></tr>
             <tr><td><b>Total to pass</b></td><td>0–180</td><td><b>{p.total}</b></td></tr>
           </tbody>

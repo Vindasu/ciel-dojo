@@ -4,7 +4,7 @@ import { kunText } from '../data/kanji'
 import { Rich } from './Rich'
 import { Examples, plainText } from './HoverDict'
 import { PitchLine } from './Pitch'
-import { examplesFor, HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, tokenize, type Seg } from '../lib/dict'
+import { aboveLevel, examplesFor, HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, studyFloor, tokenize, type Seg } from '../lib/dict'
 
 /** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
 interface Unit extends Seg {
@@ -34,7 +34,7 @@ function units(text: string): Unit[] {
 }
 
 /** Above-N4 words get furigana automatically, as on the real test (but never the underlined target word). */
-const autoRuby = (x: Unit) => !x.u && !!x.reading && (x.word?.l === 3 || x.kanji?.l === 3)
+const autoRuby = (x: Unit) => !x.u && !!x.reading && (aboveLevel(x.word?.l) || aboveLevel(x.kanji?.l))
 
 const PUNCT = /^[\s　、。，．,.「」『』（）()【】！？!?・：:…〜~＋+＝=/※★→]+$/
 const lookable = (x: Unit) => !x.marker && !PUNCT.test(x.text)
@@ -67,7 +67,7 @@ export function useFurigana(): [boolean, () => void] {
   return [on, toggle]
 }
 
-const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'above N4' }
+const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'N3', 2: 'above N3' }
 
 /**
  * Passage text where every kanji word can be looked up:
@@ -194,7 +194,7 @@ function LookupCard({
   const phrase = !single ? lookupPhrase(text) : undefined
   const reading = readingOf(span)
   const kanji = [...new Set([...text].filter((c) => HAS_KANJI.test(c)))]
-    .map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 3 as const })
+    .map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 2 as const })
     .slice(0, 6)
 
   const canLeft = sel.a > 0 && lookable(us[sel.a - 1])
@@ -289,7 +289,7 @@ function LookupCard({
           dictionary form: <b>{dict.w}</b>（{dict.r}）
         </p>
       )}
-      {level && <span className={`lk-lv lv${level}`}>{LEVEL[level]}{level === 3 ? ' — usually written in kana on the test' : ''}</span>}
+      {level && <span className={`lk-lv lv${level}`}>{LEVEL[level]}{aboveLevel(level) ? ` — usually written in kana on the N${studyFloor()} test` : ''}</span>}
       {dict && <PitchLine w={dict} />}
       {dict && <Examples w={dict} avoid={plainText(root?.closest('.quiz-body') ?? root?.closest('.card, main'))} />}
 
@@ -311,7 +311,7 @@ function LookupCard({
             <div key={k.k} className="lk-k">
               <span className="lk-kc">{k.k}</span>
               <span className="lk-km">
-                {k.m || 'not on the N5/N4 list'}
+                {k.m || 'not on the N5–N3 lists'}
                 {k.on && (
                   <small>
                     音 {k.on}　訓 {k.kun && k.kun !== '—' ? kunText(k.kun) : '—'}

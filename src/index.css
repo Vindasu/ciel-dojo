@@ -653,7 +653,8 @@ button.cat { cursor: pointer; }
 .lk-lv { justify-self: start; font-size: 0.72rem; padding: 1px 6px; border: 1px solid var(--line); color: var(--ink3); }
 .lk-lv.lv5 { border-color: var(--mint); color: var(--mint); }
 .lk-lv.lv4 { border-color: var(--blue); color: var(--blue); }
-.lk-lv.lv3 { border-color: var(--salmon); color: var(--salmon); }
+.lk-lv.lv3 { border-color: var(--lav); color: var(--lav); }
+.lk-lv.lv2 { border-color: var(--salmon); color: var(--salmon); }
 .lk-parts { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 0.9rem; }
 .lk-parts b { font-family: var(--f-jp); margin-right: 6px; }
 .lk-pr { color: var(--pink); margin-right: 6px; font-family: var(--f-jp); }

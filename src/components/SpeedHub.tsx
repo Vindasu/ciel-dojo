@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { TARGET_CPM } from '../data/speed'
 import type { UserData } from '../lib/progress'
+import { levelNum } from '../lib/gen'
 import type { View } from '../types'
 import { Cat } from './Cat'
 
 export function SpeedHub({ data, go }: { data: UserData; go: (v: View) => void }) {
-  const level: 4 | 5 = data.level === 'N5' ? 5 : 4
+  const level = levelNum(data.level)
   const target = TARGET_CPM[level]
   const reads = (data.speed ?? []).filter((s) => s.cpm && s.level === level)
   const good = reads.filter((s) => s.correct === s.total)

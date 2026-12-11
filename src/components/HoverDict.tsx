@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { kunText } from '../data/kanji'
-import { examplesFor, HAS_KANJI, kanjiInfo, lookupAt, tokenize, type DictWord, type Hit } from '../lib/dict'
+import { aboveLevel, examplesFor, HAS_KANJI, kanjiInfo, lookupAt, tokenize, type DictWord, type Hit } from '../lib/dict'
 import { exampleSentences } from '../lib/gen'
 import { Ruby } from './LookupText'
 import { PitchLine } from './Pitch'
@@ -13,7 +13,7 @@ import { PitchLine } from './Pitch'
 
 const SKIP = '.hover-dict, .lookup-card, [data-nolookup], input, textarea, rt, script, style'
 const BLOCK = 'p, li, h1, h2, h3, h4, button, td, th, label, dd, dt, .lookup, article, section, div'
-const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'above N4' }
+const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'N3', 2: 'above N3' }
 
 interface Found {
   hit: Hit
@@ -187,7 +187,7 @@ function HoverCard({ f }: { f: Found }) {
 export function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
   const w = hit.word
   const kanji = [...new Set([...hit.text].filter((c) => HAS_KANJI.test(c)))]
-    .map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 3 as const })
+    .map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 2 as const })
     .slice(0, 4)
   const level = w?.l ?? hit.kanji?.l
   const reading = hit.reading ?? (w && w.w === hit.text ? w.r : undefined)
@@ -212,7 +212,7 @@ export function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
             <div key={k.k} className="hd-k">
               <span className="hd-kc">{k.k}</span>
               <span className="hd-km">
-                <span>{k.m || 'not on the N5/N4 list'}</span>
+                <span>{k.m || 'not on the N5–N3 lists'}</span>
                 {k.on && (
                   <small>
                     音 {k.on}　訓 {k.kun && k.kun !== '—' ? kunText(k.kun) : '—'}
@@ -258,7 +258,7 @@ function Sentence({ text }: { text: string }) {
   return (
     <>
       {tokenize(text).map((g, i) =>
-        g.reading && (g.word?.l === 3 || g.kanji?.l === 3) ? <Ruby key={i} text={g.text} reading={g.reading} /> : <span key={i}>{g.text}</span>,
+        g.reading && (aboveLevel(g.word?.l) || aboveLevel(g.kanji?.l)) ? <Ruby key={i} text={g.text} reading={g.reading} /> : <span key={i}>{g.text}</span>,
       )}
     </>
   )

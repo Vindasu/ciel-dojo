@@ -12,14 +12,26 @@ import { matchCounter } from './counters'
 // falls back to single-kanji entries so every kanji can be looked up.
 // ---------------------------------------------------------------------------
 
+/** 5 / 4 / 3 = N5 / N4 / N3 list; 2 = above N3 (not on any list) */
+export type WLevel = 2 | 3 | 4 | 5
+
+/** The lowest level being studied: words above it get furigana, as they would be in kana on that test. */
+let floor: 3 | 4 | 5 = 4
+export function setStudyLevel(f: 3 | 4 | 5) {
+  floor = f
+}
+export const studyFloor = () => floor
+/** Above the level being studied (written in kana / with furigana on that test). */
+export const aboveLevel = (l?: number) => l !== undefined && l < floor
+
 export interface DictWord {
   /** dictionary form as written */
   w: string
   /** reading of the dictionary form */
   r: string
   m: string
-  /** 5 / 4 = on the N5/N4 list; 3 = above level (written in kana on the real test) */
-  l: 3 | 4 | 5
+  /** 5 / 4 / 3 = its kanji are on the N5 / N4 / N3 lists; 2 = above N3 */
+  l: WLevel
 }
 
 export interface Seg {
@@ -29,7 +41,7 @@ export interface Seg {
   /** reading of exactly `text` (for furigana), when known */
   reading?: string
   /** single-kanji fallback */
-  kanji?: Omit<KanjiEntry, 'l'> & { l: 3 | 4 | 5 }
+  kanji?: Omit<KanjiEntry, 'l'> & { l: WLevel }
 }
 
 const HAS_KANJI = /[一-龯々〆ヵヶ]/
@@ -42,8 +54,8 @@ interface Key {
 }
 
 const KANJI_BY = new Map(KANJI.map((k) => [k.k, k]))
-/** off-list kanji (level 3 = above N4) so the lookup card can still explain them */
-const EXTRA_BY = new Map(EXTRA_KANJI.map((k) => [k.k, { ...k, l: 3 as const }]))
+/** off-list kanji (level 2 = above N3) so the lookup card can still explain them */
+const EXTRA_BY = new Map(EXTRA_KANJI.map((k) => [k.k, { ...k, l: 2 as const }]))
 export const kanjiInfo = (k: string) => KANJI_BY.get(k) ?? EXTRA_BY.get(k)
 
 const KEYS = new Map<string, Key>()
@@ -55,14 +67,14 @@ function add(key: string, k: Key) {
   maxLen = Math.max(maxLen, key.length)
 }
 
-/** 5 / 4 = every kanji is on that list; 3 = has a kanji above N4 (kana on the real test). */
-function levelOf(w: string): 3 | 4 | 5 {
-  let l: 3 | 4 | 5 = 5
+/** The highest list any of its kanji is on (5 → 4 → 3); 2 = has a kanji above N3. */
+function levelOf(w: string): WLevel {
+  let l: WLevel = 5
   for (const ch of w) {
     if (!/[一-龯]/.test(ch)) continue
     const k = KANJI_BY.get(ch)
-    if (!k) return 3
-    if (k.l === 4) l = 4
+    if (!k) return 2
+    if (k.l < l) l = k.l
   }
   return l
 }
@@ -72,7 +84,7 @@ let ALL: DictWord[] = []
 function build() {
   // snow-sports words (the ski page) — kana words keep their own spelling as the reading
   const snow = SNOW.flatMap((g) => g.items).map(([w, r, , m]) => ({ w, r: /^[ァ-ヺー]+$/.test(w) ? w : r, m, l: levelOf(w) }))
-  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as 4 | 5 })), ...snow])
+  const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as WLevel })), ...snow])
   // full forms first so they win over stems
   for (const w of words) add(w.w, { word: w, reading: w.r })
   for (const w of words) {

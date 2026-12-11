@@ -49,7 +49,7 @@ export function SpeedRead({
   const [answers, setAnswers] = useState<(number | null)[]>([])
   const textRef = useRef<HTMLDivElement>(null)
 
-  const level: 4 | 5 = passage.level
+  const level = passage.level
   const target = TARGET_CPM[level]
   const chars = useMemo(() => charCount(passage.text), [passage])
   const parts = useMemo(() => chunks(passage.text), [passage])

@@ -29,11 +29,21 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
     byKind.set(a.q.kind, [v[0] + (a.correct ? 1 : 0), v[1] + 1])
   }
 
+  // N3 scores Language Knowledge (vocab + grammar) and Reading separately, 60 points each
+  const part = (secs: string[]) => {
+    const xs = scored.filter((a) => secs.includes(a.q.section))
+    return xs.length ? xs.filter((a) => a.correct).length / xs.length : null
+  }
+  const n3 = cfg.level === 3
+  const lkPct = part(['vocab', 'grammar'])
+  const readPct = part(['reading'])
   const mockPassed =
     cfg.mode === 'mock' && cfg.level
       ? cfg.paper?.scoring === 'listen'
         ? Math.round(pct * 60) >= PASS[cfg.level].listen
-        : Math.round(pct * 120) >= PASS[cfg.level].lk
+        : n3
+          ? (lkPct === null || Math.round(lkPct * 60) >= PASS[3].lk) && (readPct === null || Math.round(readPct * 60) >= PASS[3].reading!)
+          : Math.round(pct * 120) >= PASS[cfg.level].lk
       : false
   // victorious = 80%+ on a real session, any perfect run of 3+, or clearing a mock paper's minimum
   const victorious = (pct >= 0.8 && n >= 5) || (pct === 1 && n >= 3) || (mockPassed && pct >= 0.6)
@@ -61,6 +71,24 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
         <p className={`mock-score ${est >= p.listen ? 'pass' : 'fail'}`}>
           Listening estimate: <b>{est}/60</b> (sectional minimum {p.listen}). A safe target is ≥ 40.
         </p>
+      )
+    } else if (n3) {
+      const lk = lkPct === null ? null : Math.round(lkPct * 60)
+      const rd = readPct === null ? null : Math.round(readPct * 60)
+      mockNote = (
+        <>
+          {lk !== null && (
+            <p className={`mock-score ${lk >= p.lk ? 'pass' : 'fail'}`}>
+              Language Knowledge (vocab + grammar) estimate: <b>{lk}/60</b> (sectional minimum {p.lk}). A safe target is ≥ 40.
+            </p>
+          )}
+          {rd !== null && (
+            <p className={`mock-score ${rd >= p.reading! ? 'pass' : 'fail'}`}>
+              Reading estimate: <b>{rd}/60</b> (sectional minimum {p.reading}). A safe target is ≥ 40.
+            </p>
+          )}
+          <p className="fine">To pass N3 you need {p.total}/180 overall across all three sections.</p>
+        </>
       )
     } else {
       const est = Math.round(pct * 120)

@@ -318,7 +318,7 @@ export function KanjiType({
           <ol className="kt-words">
             {words.map((w) => (
               <li key={w.w} onClick={() => void speakLines([{ s: 'N', t: w.r }], 0.9)}>
-                <span className={`kt-wl l${w.l}`}>{w.l === 3 ? '' : `N${w.l}`}</span>
+                <span className={`kt-wl l${w.l}`}>{w.l === 2 ? '' : `N${w.l}`}</span>
                 <span className="kt-ww">
                   {[...w.w].map((ch, n) => (
                     <span key={n} className={ch === k.k ? 'hit' : undefined}>

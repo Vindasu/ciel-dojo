@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { Level } from '../data/types'
 import { VOCAB } from '../data/vocab'
 import { speakLines } from '../lib/speech'
 import type { View } from '../types'
@@ -7,8 +8,8 @@ import { Pitch, pitchName, pitchOf, morae } from './Pitch'
 
 // 単語リスト — every vocab word with its reading, pitch accent and meaning.
 
-export function WordList({ go, level }: { go: (v: View) => void; level: 4 | 5 }) {
-  const [lv, setLv] = useState<4 | 5>(level)
+export function WordList({ go, level }: { go: (v: View) => void; level: Level }) {
+  const [lv, setLv] = useState<Level>(level)
   const [q, setQ] = useState('')
   const words = useMemo(() => {
     const s = q.trim().toLowerCase()
@@ -32,7 +33,7 @@ export function WordList({ go, level }: { go: (v: View) => void; level: 4 | 5 })
       </header>
       <div className="wl-bar">
         <div className="seg" role="radiogroup" aria-label="level">
-          {([5, 4] as const).map((l) => (
+          {([5, 4, 3] as const).map((l) => (
             <button key={l} role="radio" aria-selected={lv === l} onClick={() => setLv(l)}>N{l}</button>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import type { KanjiEntry, Level } from './types'
+import { N3_KANJI_SRC } from './kanjin3'
 
 // Format: kanji | on'yomi (katakana) | kun'yomi (hiragana, okurigana after ".") | meaning
 // Lists match JLPT Sensei's N5 (80) and N4 (167) kanji lists — the de-facto standard since
@@ -310,9 +311,13 @@ function parse(src: string, l: Level): KanjiEntry[] {
     })
 }
 
-export const KANJI: KanjiEntry[] = [...parse(N5, 5), ...parse(N4, 4)]
-/** Kanji outside the N5/N4 lists, for the dictionary only. */
-export const EXTRA_KANJI: KanjiEntry[] = parse(EXTRA, 4)
+const N54 = [...parse(N5, 5), ...parse(N4, 4)]
+const seen = new Set(N54.map((k) => k.k))
+/** N3 kanji: skip any already on the N5/N4 lists, and repeats. */
+const N3 = parse(N3_KANJI_SRC, 3).filter((k) => !seen.has(k.k) && seen.add(k.k))
+export const KANJI: KanjiEntry[] = [...N54, ...N3]
+/** Kanji outside the N5/N4/N3 lists, for the dictionary only. */
+export const EXTRA_KANJI: KanjiEntry[] = parse(EXTRA, 4).filter((k) => !seen.has(k.k))
 
 /** "き.る、つ.く" → "き(る)、つ(く)" — the part in parentheses is the okurigana (hiragana written after the kanji). */
 export const kunText = (kun: string) => kun.replace(/([^、.]+)\.([^、]+)/g, '$1($2)')

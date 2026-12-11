@@ -1,4 +1,5 @@
 import type { Level, VocabEntry } from './types'
+import { N3_VOCAB_SRC } from './vocabn3'
 
 // Kanji vocabulary used for 漢字読み (kanji reading) and 表記 (orthography) questions.
 // Every word only uses kanji from the N5 / N4 lists, as on the real test.
@@ -364,4 +365,7 @@ function parse(src: string, l: Level): VocabEntry[] {
     })
 }
 
-export const VOCAB: VocabEntry[] = [...parse(N5, 5), ...parse(N4, 4)]
+const N54 = [...parse(N5, 5), ...parse(N4, 4)]
+const have = new Set(N54.map((v) => v.w))
+/** N3 words (skipping any already on the N5/N4 lists, and repeats) */
+export const VOCAB: VocabEntry[] = [...N54, ...parse(N3_VOCAB_SRC, 3).filter((v) => !have.has(v.w) && have.add(v.w))]

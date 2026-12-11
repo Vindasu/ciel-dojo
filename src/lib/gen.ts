@@ -5,7 +5,11 @@ import { moreQuestions } from '../data/n4more'
 import { bookStyleQuestions } from '../data/bookstyle'
 import { n5Questions } from '../data/n5more'
 import { readingQuestions } from '../data/reading'
-import type { Kind, LevelPick, Question, Section, VocabEntry } from '../data/types'
+import type { Kind, Level, LevelPick, Question, Section, VocabEntry } from '../data/types'
+import { n3GrammarQuestions } from '../data/n3grammar'
+import { n3VocabQuestions } from '../data/n3vocabq'
+import { n3ReadingQuestions } from '../data/n3reading'
+import { n3ListeningQuestions } from '../data/n3listening'
 import { VOCAB } from '../data/vocab'
 import { vocabAuthoredQuestions } from '../data/vocabq'
 import { lookupAt, tokenize, type DictWord } from './dict'
@@ -85,6 +89,11 @@ const SIMILAR_GROUPS = [
   '声売', '世代', '切初', '族旅', '村材林', '短豆', '地池他', '着差', '昼書', '町田', '弟第', '度席', '同回',
   '堂当', '発登', '飯飲', '病痛', '物牛', '文父', '別列', '妹味', '夜液', '野理', '用月', '洋羊', '花化', '海毎',
   '計話', '紙級', '所近', '場湯', '急思', '親新', '森林', '物持', '品口', '風虫', '服報', '番米', '鉄銀', '上下',
+  // N3 lookalikes
+  '練連', '確催', '識織職', '績積責', '険検験', '観歓', '境競', '復複', '浅残', '泳永', '貸貨', '持特待', '際祭',
+  '暖緩', '性姓', '側測則', '帳張', '経軽', '格各', '因困', '晴情清', '洗先', '捕補', '援暖', '倒到', '徒従',
+  '能熊', '列例', '断継', '追迫', '幸辛', '季委', '刻劾', '求球救', '減感', '昔借', '費貴', '逃挑', '探深',
+  '遅違', '迎仰', '絶色', '婦掃', '頼願', '構講', '識説', '暮墓幕', '疲被', '怒努', '息急', '束東', '夫失',
 ]
 const SIMILAR = new Map<string, string[]>()
 for (const g of SIMILAR_GROUPS)
@@ -125,13 +134,14 @@ const diffCount = (a: string, b: string) => [...a].filter((c, i) => c !== [...b]
 const KLEVEL = new Map(KANJI.map((k) => [k.k, k.l]))
 /** every kanji is on the N5/N4 lists (others are printed with furigana / kana on the test) */
 const onList = (w: string) => [...w].every((c) => !isKanji(c) || KLEVEL.has(c))
-const wordLevel = (v: VocabEntry) => (v.l === 4 || [...v.w].some((c) => KLEVEL.get(c) === 4) ? 4 : 5)
+/** The highest list the word or any of its kanji is on (5 → 4 → 3). */
+const wordLevel = (v: VocabEntry): Level => Math.min(v.l, ...[...v.w].map((c) => KLEVEL.get(c) ?? 5)) as Level
 
 let sentences: string[] | null = null
 function corpus(): string[] {
   if (sentences) return sentences
   const out = new Set<string>()
-  const qs = [...grammarQuestions(), ...moreQuestions(), ...vocabAuthoredQuestions(), ...readingQuestions()]
+  const qs = [...grammarQuestions(), ...moreQuestions(), ...vocabAuthoredQuestions(), ...readingQuestions(), ...n3GrammarQuestions(), ...n3VocabQuestions(), ...n3ReadingQuestions()]
   for (const q of qs) {
     if (q.kind === 'composition' || q.kind === 'usage' || q.kind === 'paraphrase') continue
     const filled = q.prompt.includes('（　）') ? q.prompt.split('（　）').join(q.choices[q.answer]) : q.prompt
@@ -150,7 +160,7 @@ let exCorpus: string[] | null = null
 function exampleCorpus(): string[] {
   if (exCorpus) return exCorpus
   const out = new Set(corpus())
-  const qs = [...listeningQuestions(), ...bookStyleQuestions(), ...n5Questions()]
+  const qs = [...listeningQuestions(), ...bookStyleQuestions(), ...n5Questions(), ...n3ListeningQuestions()]
   for (const q of qs)
     for (const t of [...(q.audio ?? []).map((l) => l.t), q.passage ?? ''])
       for (let line of t.split(/(?<=[。！？])|\n/)) {
@@ -372,13 +382,20 @@ export function allQuestions(): Question[] {
       ...n5Questions(),
       ...readingQuestions(),
       ...listeningQuestions(),
+      ...n3GrammarQuestions(),
+      ...n3VocabQuestions(),
+      ...n3ReadingQuestions(),
+      ...n3ListeningQuestions(),
     ].filter((q) => q.answer >= 0 && new Set(q.choices).size === q.choices.length)
   return cache
 }
 
-export function levelMatch(l: 4 | 5, pick: LevelPick) {
-  return pick === 'N4+N5' || (pick === 'N4' ? l === 4 : l === 5)
+export function levelMatch(l: Level, pick: LevelPick) {
+  return pick === 'N4+N5' ? l === 4 || l === 5 : pick === `N${l}`
 }
+
+/** One level number for screens that show a single level (N4+N5 counts as N4). */
+export const levelNum = (pick: LevelPick): Level => (pick === 'N5' ? 5 : pick === 'N3' ? 3 : 4)
 
 export function questionsFor(pick: LevelPick, section?: Section, kinds?: Kind[]) {
   return allQuestions().filter(

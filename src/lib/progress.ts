@@ -1,4 +1,4 @@
-import type { Kind, LevelPick, Question, Section } from '../data/types'
+import type { Kind, Level, LevelPick, Question, Section } from '../data/types'
 
 export interface ItemStat {
   /** times seen */ s: number
@@ -21,7 +21,7 @@ export interface SessionLog {
 
 export interface MockLog {
   at: number
-  level: 4 | 5
+  level: Level
   paper: 'p1' | 'p2' | 'p3'
   correct: number
   total: number
@@ -36,7 +36,7 @@ export interface SpeedLog {
   mode: 'timed' | 'pacer' | 'flash'
   /** passage id (timed/pacer) */
   pid?: string
-  level: 4 | 5
+  level: Level
   /** characters per minute (timed/pacer) */
   cpm?: number
   /** pacer speed used */

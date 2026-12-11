@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { VocabEntry } from '../data/types'
 import { VOCAB } from '../data/vocab'
 import { CAT_NAME, chime, meow, spawnCat, victoryRun } from '../lib/cats'
-import { levelMatch } from '../lib/gen'
+import { levelMatch, levelNum } from '../lib/gen'
 import type { SpeedLog, UserData } from '../lib/progress'
 import type { View } from '../types'
 import { Cat } from './Cat'
@@ -101,7 +101,7 @@ export function WordFlash({
     if (i + 1 >= items.length) {
       setI(items.length)
       setFlashMs(flashMs)
-      log({ at: Date.now(), mode: 'flash', level: data.level === 'N5' ? 5 : 4, correct: score, total: items.length, flashMs })
+      log({ at: Date.now(), mode: 'flash', level: levelNum(data.level), correct: score, total: items.length, flashMs })
       if (score / items.length >= 0.8) {
         meow(data.sound)
         victoryRun(2)

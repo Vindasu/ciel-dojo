@@ -20,6 +20,8 @@ import { WordFlash } from './components/WordFlash'
 import type { Kind } from './data/types'
 import { loadEncrypted, logout as authLogout, persistSession, restoreSession, saveEncrypted, type Session } from './lib/auth'
 import { victoryRun } from './lib/cats'
+import { setStudyLevel } from './lib/dict'
+import { levelNum } from './lib/gen'
 import { dayKey, freshData, pickSession, recordAnswer, type SpeedLog, type UserData } from './lib/progress'
 import { Sync, type SyncState } from './lib/sync'
 import type { QuizCfg, QuizResult, View } from './types'
@@ -229,7 +231,9 @@ export default function App() {
       />
     )
 
-  const level4or5: 4 | 5 = data.level === 'N5' ? 5 : 4
+  const level1 = levelNum(data.level)
+  // furigana goes on words above the lowest level being studied (N4+N5 → above N4)
+  setStudyLevel(level1)
   return (
     <>
       <HoverDict />
@@ -265,11 +269,11 @@ export default function App() {
       )}
       {view.v === 'results' && <Results res={view.res} sound={data.sound} go={go} again={() => again(view.res)} />}
       {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} />}
-      {view.v === 'guide' && <Guide go={go} level={level4or5} />}
+      {view.v === 'guide' && <Guide go={go} level={level1} />}
       {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
       {view.v === 'kana' && <KanaDojo go={go} />}
       {view.v === 'snow' && <SnowPage go={go} />}
-      {view.v === 'words' && <WordList go={go} level={level4or5} />}
+      {view.v === 'words' && <WordList go={go} level={level1} />}
       {view.v === 'book' && <BookCheck data={data} go={go} start={start} />}
       {view.v === 'speed' && <SpeedHub data={data} go={go} />}
       {view.v === 'speedread' && (

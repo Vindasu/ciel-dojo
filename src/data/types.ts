@@ -1,5 +1,5 @@
-export type Level = 5 | 4
-export type LevelPick = 'N5' | 'N4' | 'N4+N5'
+export type Level = 5 | 4 | 3
+export type LevelPick = 'N5' | 'N4' | 'N4+N5' | 'N3'
 
 /** The four test chunks, mirroring the official JLPT N4/N5 sections. */
 export type Section = 'kanji' | 'vocab' | 'grammar' | 'reading' | 'listening'
@@ -19,10 +19,12 @@ export type Kind =
   // 読解
   | 'reading-short' // 内容理解（短文）
   | 'reading-mid' // 内容理解（中文）
+  | 'reading-long' // 内容理解（長文） — N3+
   | 'info-search' // 情報検索
   // 聴解
   | 'task' // 課題理解
   | 'point' // ポイント理解
+  | 'summary' // 概要理解 — N3+
   | 'utterance' // 発話表現
   | 'response' // 即時応答
   // App drills

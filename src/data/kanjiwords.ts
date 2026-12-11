@@ -499,5 +499,5 @@ export const KANJI_WORDS: DictWord[] = SRC.trim()
   .split('\n')
   .map((line) => {
     const [w, r, m] = line.split('|')
-    return { w, r, m, l: 3 as const }
+    return { w, r, m, l: 2 as const }
   })

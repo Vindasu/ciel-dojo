@@ -1,6 +1,6 @@
 import { KIND_INFO, PAPERS, PASS, type Paper } from '../data/format'
-import type { Kind, Question } from '../data/types'
-import { questionsFor } from '../lib/gen'
+import type { Kind, Level, LevelPick, Question } from '../data/types'
+import { levelNum, questionsFor } from '../lib/gen'
 import type { UserData } from '../lib/progress'
 import type { QuizCfg, View } from '../types'
 
@@ -14,8 +14,8 @@ function shuffle<T>(a: T[]) {
 }
 
 /** Assemble a paper with the official number of items per 問題 (as many as the bank allows). */
-export function buildPaper(paper: Paper, level: 4 | 5): { qs: Question[]; short: number } {
-  const pick = level === 4 ? 'N4' : 'N5'
+export function buildPaper(paper: Paper, level: Level): { qs: Question[]; short: number } {
+  const pick: LevelPick = `N${level}`
   const out: Question[] = []
   let short = 0
   for (const [kind, n] of Object.entries(paper.counts[level]) as [Kind, number][]) {
@@ -42,7 +42,7 @@ export function buildPaper(paper: Paper, level: 4 | 5): { qs: Question[]; short:
 }
 
 export function MockPicker({ data, go, start }: { data: UserData; go: (v: View) => void; start: (c: QuizCfg) => void }) {
-  const level: 4 | 5 = data.level === 'N5' ? 5 : 4
+  const level = levelNum(data.level)
   const pass = PASS[level]
   return (
     <main className="setup">
@@ -53,18 +53,18 @@ export function MockPicker({ data, go, start }: { data: UserData; go: (v: View) 
           <h1>模擬試験 <small>N{level} mock exam</small></h1>
           <p>
             Same structure and time limit as the real paper. No feedback until you submit. Listening plays each item once.
-            Pass line for N{level}: <b>{pass.total}/180</b> overall, and at least <b>{pass.lk}/120</b> in Language Knowledge + Reading and <b>{pass.listen}/60</b> in Listening.
+            Pass line for N{level}: <b>{pass.total}/180</b> overall, and at least {pass.reading ? <><b>{pass.lk}/60</b> in Language Knowledge, <b>{pass.reading}/60</b> in Reading</> : <><b>{pass.lk}/120</b> in Language Knowledge + Reading</>} and <b>{pass.listen}/60</b> in Listening.
           </p>
         </div>
       </header>
-      <button className="card book-link" onClick={() => go({ v: 'book' })}>
+      {level !== 3 && <button className="card book-link" onClick={() => go({ v: 'book' })}>
         <span className="sec-icon" aria-hidden>本</span>
         <span>
           <b>Practice book check 公式問題集</b>
-          <small>Do a paper from the N4 practice book, tap your answers, get graded per 問題 and drill your weak types. Book audio plays here too.</small>
+          <small>Do a paper from the N4 practice book (N4 only), tap your answers, get graded per 問題 and drill your weak types. Book audio plays here too.</small>
         </span>
         <span aria-hidden>→</span>
-      </button>
+      </button>}
       <div className="papers">
         {PAPERS.map((p) => {
           const counts = Object.entries(p.counts[level]) as [Kind, number][]

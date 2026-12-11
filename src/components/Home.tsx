@@ -110,7 +110,7 @@ export function Home({
           {data.theme === 'light' ? '☾' : '☀'}
         </button>
         <div className="levelbox" role="radiogroup" aria-label="JLPT level">
-          {(['N5', 'N4', 'N4+N5'] as LevelPick[]).map((l) => (
+          {(['N5', 'N4', 'N4+N5', 'N3'] as LevelPick[]).map((l) => (
             <button key={l} role="radio" aria-checked={data.level === l} className={data.level === l ? 'on' : ''} onClick={() => setLevel(l)}>
               {l}
             </button>

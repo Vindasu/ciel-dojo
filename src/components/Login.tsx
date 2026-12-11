@@ -51,7 +51,7 @@ export function Login({ onAuth }: { onAuth: (s: Session, remember: boolean) => v
         <span className="logo-jp">にゃんこ道場</span>
         <span className="logo-en">Ciel · JLPT Dojo</span>
       </h1>
-      <p className="tagline">N5 / N4 rapid-fire practice, guarded by Shuna-chan &amp; Benimaru-kun.</p>
+      <p className="tagline">N5 / N4 / N3 rapid-fire practice, guarded by Shuna-chan &amp; Benimaru-kun.</p>
 
       <form className="card login-card" onSubmit={submit}>
         {!restore && (

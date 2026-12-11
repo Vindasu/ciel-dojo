@@ -1,5 +1,5 @@
 import type { Paper } from './data/format'
-import type { Question, Section } from './data/types'
+import type { Level, Question, Section } from './data/types'
 import type { SessionLog } from './lib/progress'
 
 export interface QuizCfg {
@@ -11,7 +11,7 @@ export interface QuizCfg {
   perQ: number | null
   /** mock exam: whole-paper timer, no feedback until the end */
   paper?: Paper
-  level?: 4 | 5
+  level?: Level
 }
 
 export interface Answer {
