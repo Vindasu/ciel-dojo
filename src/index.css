@@ -9,7 +9,7 @@
   --line: #2f3566;
   --ink: #eef0ff;
   --ink2: #c6cbef;
-  --ink3: #a0a6d2;
+  --ink3: #b0b5dc;
   --blue: #a3c4ff;
   --blue-d: #6f8fe0;
   --pink: #f7b5d0;
@@ -21,6 +21,11 @@
   --ok: #9fe3bf;
   --ng: #ff9fae;
   --hi: #fff;
+  --sky:
+    radial-gradient(70% 45% at 8% 0%, rgba(92, 132, 255, 0.34), transparent 72%),
+    radial-gradient(60% 42% at 98% 14%, rgba(206, 104, 214, 0.28), transparent 72%),
+    radial-gradient(95% 34% at 50% 104%, rgba(255, 146, 118, 0.22), transparent 74%),
+    linear-gradient(180deg, #131a4a 0%, #231c58 38%, #361f5c 70%, #452152 100%);
   --f-px: 'DotGothic16', 'Pixelify Sans', ui-monospace, monospace;
   --f-px-en: 'Pixelify Sans', 'DotGothic16', ui-monospace, monospace;
   /* JLPT booklets are printed in Mincho (明朝体). BIZ UDMincho (Morisawa's universal-design Mincho, made for
@@ -35,7 +40,8 @@
 }
 
 * { box-sizing: border-box; }
-html { background: var(--bg0); }
+html { background: #131a4a; } /* matches the top of the sky, for overscroll and the iOS status bar */
+:root[data-theme='light'] { background: #e3eeff; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -45,14 +51,14 @@ body {
   line-height: 1.65;
   letter-spacing: 0.01em;
   color: var(--ink);
-  background:
-    radial-gradient(60% 40% at 15% 0%, rgba(163, 196, 255, 0.14), transparent 70%),
-    radial-gradient(50% 35% at 90% 10%, rgba(247, 181, 208, 0.12), transparent 70%),
-    radial-gradient(70% 40% at 50% 105%, rgba(247, 165, 138, 0.1), transparent 70%),
-    linear-gradient(180deg, var(--bg1), var(--bg0));
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+/* The sky. A fixed layer rather than background-attachment: fixed, which iOS Safari doesn't support
+   (it stretched the gradient over the whole page, so it looked flat). Dusk in dark mode, dawn in light mode. */
+body::before {
+  content: ''; position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none;
+  background: var(--sky);
 }
 #root { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -756,6 +762,11 @@ main::after { content: ''; display: block; height: 72px; }
   --ink2: #3f3b5c;
   --ink3: #67628a;
   --hi: #12101f;
+  --sky:
+    radial-gradient(70% 45% at 8% 0%, rgba(158, 200, 255, 0.6), transparent 72%),
+    radial-gradient(60% 42% at 98% 14%, rgba(226, 196, 255, 0.6), transparent 72%),
+    radial-gradient(95% 36% at 50% 104%, rgba(255, 214, 178, 0.75), transparent 74%),
+    linear-gradient(180deg, #e3eeff 0%, #efe8ff 40%, #fde8f3 74%, #ffe9dd 100%);
   /* accents: mid-tones so they read as text on white and still carry white text as fills */
   --blue: #4a72d4;
   --blue-d: #3456ad;
@@ -770,6 +781,7 @@ main::after { content: ''; display: block; height: 72px; }
 }
 :root[data-theme='light'] .card { box-shadow: var(--px), 0 8px 20px rgba(60, 40, 110, 0.1); }
 :root[data-theme='light'] .stars { opacity: 0.3; }
+:root[data-theme='light'] .h-section { color: #8f541c; }
 :root[data-theme='light'] .logo-jp { text-shadow: 3px 3px 0 #f2c6da; }
 :root[data-theme='light'] .btn { box-shadow: var(--px), inset 0 -4px 0 rgba(60, 40, 110, 0.08); }
 :root[data-theme='light'] .btn.primary,

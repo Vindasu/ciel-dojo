@@ -117,7 +117,7 @@ export default function App() {
     const t = data?.theme ?? (localStorage.getItem('ciel.theme') === 'light' ? 'light' : 'dark')
     document.documentElement.dataset.theme = t
     localStorage.setItem('ciel.theme', t)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f6f3fb' : '#0d0f1f')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#d3e4ff' : '#1e2a72')
   }, [data?.theme])
 
   // Japanese typeface preference → <html data-jp=…>
