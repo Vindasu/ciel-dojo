@@ -1,7 +1,7 @@
 # にゃんこ道場 · Ciel JLPT Dojo
 
 Rapid-fire, Anki-style JLPT **N5 / N4** practice with Shuna-chan (the Siamese) and Benimaru-kun (the brown floof), the royal pixel cats.
-React + TypeScript + Vite, static — hosts on GitHub Pages.
+React + TypeScript + Vite, static. Lives at https://ciel-dojo.vindasu.com (`npm run deploy`, hosted on Cloudflare). Pushing to `main` also publishes the older GitHub Pages address.
 
 ## What's inside
 
