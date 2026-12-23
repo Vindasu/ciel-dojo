@@ -250,7 +250,7 @@ export function Home({
         <button className="btn" onClick={() => go({ v: 'guide' })}>📜 Test-day guide</button>
         <button className="btn" onClick={onLogout}>🚪 Log out</button>
       </nav>
-      <p className="fine center">🧢 Shuna-chan loves fetch — tap the bottle cap (bottom-left), or drag &amp; fling it.</p>
+      <p className="fine center fetch-tip">🧢 Shuna-chan loves fetch — tap the bottle cap (bottom-left), or drag &amp; fling it.</p>
       <Fetch sound={data.sound} />
     </main>
   )

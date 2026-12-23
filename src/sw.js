@@ -8,7 +8,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(APP)
-      .then((c) => c.addAll(FILES))
+      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))) // never a stale copy from the HTTP cache
       .then(() => self.skipWaiting()),
   )
 })
@@ -26,7 +26,7 @@ self.addEventListener('activate', (e) => {
 async function page(req) {
   const cache = await caches.open(APP)
   try {
-    const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))])
+    const res = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))])
     if (res.ok) cache.put('./', res.clone())
     return res
   } catch {

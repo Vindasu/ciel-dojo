@@ -24,6 +24,7 @@ import { setStudyLevel } from './lib/dict'
 import { levelNum } from './lib/gen'
 import { dayKey, freshData, pickSession, recordAnswer, type SpeedLog, type UserData } from './lib/progress'
 import { Sync, type SyncState } from './lib/sync'
+import { reloadIfOutdated } from './lib/update'
 import type { QuizCfg, QuizResult, View } from './types'
 
 export default function App() {
@@ -111,6 +112,16 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [session])
+
+  // back on the home screen in a tab that was left open: pick up a newer deploy if there is one
+  useEffect(() => {
+    if (view.v !== 'home') return
+    const onVis = () => {
+      if (document.visibilityState === 'visible') reloadIfOutdated()
+    }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [view.v])
 
   // light / dark theme → <html data-theme=…> (also remembered locally so the login screen matches)
   useEffect(() => {
@@ -282,7 +293,6 @@ export default function App() {
       {view.v === 'flashwords' && (
         <WordFlash key={view.key} data={data} go={go} log={logSpeed} setFlashMs={(ms) => setData((d) => ({ ...d, flashMs: ms }))} />
       )}
-      <div className="stars" aria-hidden />
     </>
   )
 }

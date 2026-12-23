@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import Scene from './components/Scene'
 import { unlockAudioOnFirstTap } from './lib/cats'
 import { unlockSpeechOnFirstTap } from './lib/speech'
 
@@ -18,6 +19,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <Scene />
     <App />
   </StrictMode>,
 )

@@ -21,6 +21,7 @@
   --ok: #9fe3bf;
   --ng: #ff9fae;
   --hi: #fff;
+  --halo: #1d1748;
   --sky:
     radial-gradient(70% 45% at 8% 0%, rgba(92, 132, 255, 0.34), transparent 72%),
     radial-gradient(60% 42% at 98% 14%, rgba(206, 104, 214, 0.28), transparent 72%),
@@ -72,22 +73,16 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 }
 :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
 
-/* twinkling pixel stars */
-.stars {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image:
-    radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 30% 70%, var(--blue) 50%, transparent 51%),
-    radial-gradient(2px 2px at 55% 15%, var(--pink) 50%, transparent 51%),
-    radial-gradient(2px 2px at 75% 45%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 90% 80%, var(--lav) 50%, transparent 51%),
-    radial-gradient(2px 2px at 20% 90%, var(--peach) 50%, transparent 51%),
-    radial-gradient(2px 2px at 65% 85%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 42% 40%, var(--blue) 50%, transparent 51%);
-  opacity: 0.55;
-  animation: twinkle 4s steps(4) infinite;
+/* pixel-art view (components/Scene.tsx): a small canvas scaled up with hard edges */
+.scene {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: -1; pointer-events: none;
+  image-rendering: pixelated;
 }
-@keyframes twinkle { 50% { opacity: 0.25; } }
+/* text that sits straight on the view gets a halo of the sky color; text on cards and buttons doesn't need one */
+#root { text-shadow: 0 0 2px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo), 0 0 8px var(--halo), 0 0 14px var(--halo); }
+#root :is(.card, button, .btn, label, input, select, textarea, .snow-page, .ktype, .choice, .seg, .levelbox, .passage) { text-shadow: none; }
+#root :is(.back, .link) { text-shadow: inherit; }
+#root :is(.card, .passage, .snow-page, .ktype) :is(.back, .link) { text-shadow: none; }
 
 /* ---------- cards & buttons ---------- */
 .card {
@@ -762,6 +757,7 @@ main::after { content: ''; display: block; height: 72px; }
   --ink2: #3f3b5c;
   --ink3: #67628a;
   --hi: #12101f;
+  --halo: #f7f2ff;
   --sky:
     radial-gradient(70% 45% at 8% 0%, rgba(158, 200, 255, 0.6), transparent 72%),
     radial-gradient(60% 42% at 98% 14%, rgba(226, 196, 255, 0.6), transparent 72%),
@@ -780,7 +776,6 @@ main::after { content: ''; display: block; height: 72px; }
   --ng: #cf3c58;
 }
 :root[data-theme='light'] .card { box-shadow: var(--px), 0 8px 20px rgba(60, 40, 110, 0.1); }
-:root[data-theme='light'] .stars { opacity: 0.3; }
 :root[data-theme='light'] .h-section { color: #8f541c; }
 :root[data-theme='light'] .logo-jp { text-shadow: 3px 3px 0 #f2c6da; }
 :root[data-theme='light'] .btn { box-shadow: var(--px), inset 0 -4px 0 rgba(60, 40, 110, 0.08); }
@@ -1042,3 +1037,4 @@ body:has(.snow-page) { overflow-x: hidden; }
 .kt-modes { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: 1.25rem 0 .5rem }
 .kt-modes button { border: 1px solid rgba(127,127,127,.4); background: none; color: inherit; border-radius: 999px; padding: .35rem .8rem; cursor: pointer; font: inherit; font-size: .9rem }
 .kt-modes button.on { background: #8a1a5e; color: #fff; border-color: #8a1a5e }
+.fetch-tip { width: fit-content; margin-inline: auto; padding: 4px 12px; background: color-mix(in srgb, var(--card) 88%, transparent); text-shadow: none; }
