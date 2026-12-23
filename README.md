@@ -22,7 +22,9 @@ Plus **漢字** drills/flashcards (kanji meaning & 音/訓) and a **模擬試験
 
 ## Cloud sync (optional, end-to-end encrypted)
 
-Progress syncs across devices through a free Supabase project. The browser encrypts
+The live app syncs through `https://api.vindasu.com/ciel-dojo`
+(self-hosted). It works the same way with a free Supabase project,
+as described below. The browser encrypts
 everything before upload; the server stores only ciphertext and a hash of a
 password-derived access token.
 

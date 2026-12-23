@@ -44,10 +44,13 @@ security definer
 set search_path = public, extensions
 as $$
 begin
+  if p_token is null or p_token = '' then
+    return 'auth';
+  end if;
   if v.locked_until is not null and v.locked_until > now() then
     return 'locked';
   end if;
-  if v.token_hash <> extensions.digest(decode(p_token, 'base64'), 'sha256') then
+  if v.token_hash is distinct from extensions.digest(decode(p_token, 'base64'), 'sha256') then
     update public.vaults
        set fails = fails + 1,
            locked_until = case when fails + 1 >= 5
@@ -101,6 +104,9 @@ declare
   err text;
   new_version bigint;
 begin
+  if p_token is null or p_token = '' then
+    return json_build_object('error', 'auth');
+  end if;
   select * into v from public.vaults where username = lower(p_user) for update;
   if not found then
     insert into public.vaults (username, salt, iter, token_hash, data)
