@@ -8,6 +8,7 @@ import { KanaDojo } from './components/KanaDojo'
 import { SnowPage } from './components/SnowPage'
 import { WordList } from './components/WordList'
 import { Login } from './components/Login'
+import { PasswordNotice, type PasswordTools } from './components/PasswordHelp'
 import { BookCheck } from './components/BookCheck'
 import { buildPaper, MockPicker } from './components/MockPicker'
 import { Quiz } from './components/Quiz'
@@ -18,11 +19,12 @@ import { SpeedRead } from './components/SpeedRead'
 import { Stats } from './components/Stats'
 import { WordFlash } from './components/WordFlash'
 import type { Kind } from './data/types'
-import { loadEncrypted, logout as authLogout, persistSession, restoreSession, saveEncrypted, type Session } from './lib/auth'
+import { loadEncrypted, logout as authLogout, persistSession, remembered, restoreSession, saveEncrypted, type Session } from './lib/auth'
 import { victoryRun } from './lib/cats'
 import { setStudyLevel } from './lib/dict'
 import { levelNum } from './lib/gen'
-import { dayKey, freshData, pickSession, recordAnswer, type SpeedLog, type UserData } from './lib/progress'
+import { changePassword, reconnect, setSpareKey, type Help } from './lib/password'
+import { dayKey, freshData, mergeData, pickSession, recordAnswer, type SpeedLog, type UserData } from './lib/progress'
 import { Sync, type SyncState } from './lib/sync'
 import { reloadIfOutdated } from './lib/update'
 import type { QuizCfg, QuizResult, View } from './types'
@@ -36,6 +38,7 @@ export default function App() {
   const latest = useRef<UserData | null>(null)
   const syncRef = useRef<Sync | null>(null)
   const [syncState, setSyncState] = useState<SyncState>({ status: 'off' })
+  const [help, setHelp] = useState<Help | null>(null)
 
   const open = useCallback(async (s: Session) => {
     let d: UserData | null = null
@@ -54,6 +57,7 @@ export default function App() {
     // cloud sync: pull other devices' progress, merge, push back
     syncRef.current?.stop()
     syncRef.current = null
+    setHelp(null)
     const st = Sync.stateFor(s)
     setSyncState(st)
     if (st.status === 'syncing') {
@@ -66,6 +70,7 @@ export default function App() {
           saveEncrypted(s, remoteMerged)
         },
         setSyncState,
+        setHelp,
       )
       syncRef.current = sync
       sync.pull()
@@ -230,6 +235,15 @@ export default function App() {
     setView({ v: 'home' })
   }
 
+  /** Carry on with a new password: stop everything that still uses the old one, then save and reopen. */
+  const adopt = async (next: { session: Session; data: UserData }) => {
+    syncRef.current?.stop()
+    clearTimeout(saveTimer.current)
+    await saveEncrypted(next.session, mergeData(latest.current!, next.data))
+    persistSession(next.session, remembered())
+    await open(next.session)
+  }
+
   if (booting) return <div className="boot">にゃ…</div>
   if (!session || !data)
     return (
@@ -242,12 +256,25 @@ export default function App() {
       />
     )
 
+  const passwordTools: PasswordTools = {
+    session,
+    help,
+    changed: syncState.status === 'changed',
+    change: async (oldPw, newPw) => adopt(await changePassword(session, oldPw, newPw, () => latest.current!)),
+    reconnect: async (newPw) => adopt(await reconnect(session, newPw, () => latest.current!)),
+    setSpare: async (on) => {
+      await setSpareKey(session, on)
+      setHelp({ temp: false, ...help, spare: on })
+    },
+  }
+
   const level1 = levelNum(data.level)
   // furigana goes on words above the lowest level being studied (N4+N5 → above N4)
   setStudyLevel(level1)
   return (
     <>
       <HoverDict />
+      {(view.v === 'home' || view.v === 'stats') && <PasswordNotice key={session.user} {...passwordTools} />}
       {view.v === 'home' && <Home user={session.user} data={data} sync={syncState} setLevel={(l) => setData((d) => ({ ...d, level: l }))} toggleTheme={() => setData((d) => ({ ...d, theme: d.theme === 'light' ? 'dark' : 'light' }))} go={go} start={start} onLogout={doLogout} />}
       {view.v === 'setup' && <Setup section={view.section} data={data} go={go} start={start} />}
       {view.v === 'quiz' && (
@@ -279,7 +306,7 @@ export default function App() {
         />
       )}
       {view.v === 'results' && <Results res={view.res} sound={data.sound} go={go} again={() => again(view.res)} />}
-      {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} />}
+      {view.v === 'stats' && <Stats data={data} session={session} sync={syncState} syncNow={() => syncRef.current?.pull()} go={go} setData={setData} logout={doLogout} password={passwordTools} />}
       {view.v === 'guide' && <Guide go={go} level={level1} />}
       {view.v === 'mock' && <MockPicker data={data} go={go} start={start} />}
       {view.v === 'kana' && <KanaDojo go={go} />}

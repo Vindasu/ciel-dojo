@@ -161,12 +161,12 @@ button.cat { cursor: pointer; }
 .logo-en { font-family: var(--f-px-en); font-size: 1rem; color: var(--blue); letter-spacing: 0.12em; margin-top: 8px; text-transform: uppercase; }
 .tagline { color: var(--ink2); margin: 10px 0 0; text-align: center; font-size: 0.95rem; }
 .login-card { width: min(400px, 100%); display: grid; gap: 12px; }
-.login-card label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink2); font-weight: 700; }
-.login-card input[type='text'], .login-card input:not([type]), .login-card input[type='password'] {
+.login-card label, .pw-form label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--ink2); font-weight: 700; }
+.login-card input[type='text'], .login-card input:not([type]), .login-card input[type='password'], .pw-form input[type='password'] {
   font: inherit; font-size: 1rem; padding: 10px 12px; color: var(--ink); background: var(--bg0); border: 0;
   box-shadow: var(--px); --bc: var(--line); border-radius: 0;
 }
-.login-card input:focus { outline: none; --bc: var(--pink); }
+.login-card input:focus, .pw-form input:focus { outline: none; --bc: var(--pink); }
 .check { display: flex !important; grid-auto-flow: column; align-items: center; gap: 8px; cursor: pointer; font-weight: 500 !important; }
 .check input { accent-color: var(--pink); width: 18px; height: 18px; }
 .err { color: var(--ng); margin: 0; font-size: 0.9rem; }
@@ -1038,3 +1038,12 @@ body:has(.snow-page) { overflow-x: hidden; }
 .kt-modes button { border: 1px solid rgba(127,127,127,.4); background: none; color: inherit; border-radius: 999px; padding: .35rem .8rem; cursor: pointer; font: inherit; font-size: .9rem }
 .kt-modes button.on { background: #8a1a5e; color: #fff; border-color: #8a1a5e }
 .fetch-tip { width: fit-content; margin-inline: auto; padding: 4px 12px; background: color-mix(in srgb, var(--card) 88%, transparent); text-shadow: none; }
+
+/* password change and forgotten-password help */
+.pw-form { display: grid; gap: 12px; max-width: 400px; margin-top: 10px; }
+.pw-form label { display: grid; gap: 4px; }
+.pw-form .btn { justify-self: start; }
+.pw-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 0; }
+.pw-details summary { cursor: pointer; }
+.pw-notice { width: min(720px, calc(100% - 24px)); margin: 14px auto 0; }
+.pw-notice h2 { margin-top: 0; }

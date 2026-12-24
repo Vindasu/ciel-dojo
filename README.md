@@ -18,9 +18,9 @@ Plus **漢字** drills/flashcards (kanji meaning & 音/訓) and a **模擬試験
 - ~1,300 questions; kanji-reading distractors use the real traps (long vowels, small っ, ゛, ゃ/や)
 - Leitner spaced repetition, wrong answers come back a few cards later, keys 1–4 / Enter / P
 - Performance: daily activity, per-section and per-問題 accuracy, mastery, weakest items, mock history
-- Accounts: username + password, PBKDF2 (310k) verifier, progress AES-GCM encrypted per user, login throttling, strict CSP in the production build. Data stays in the browser; use **Stats → Download encrypted backup** to move devices.
+- Accounts: username + password, PBKDF2 (310k) verifier, progress AES-GCM encrypted per user, login throttling, strict CSP in the production build. **Stats** has change password, forgotten-password help and encrypted backups.
 
-## Cloud sync (optional, end-to-end encrypted)
+## Cloud sync (optional, encrypted in the browser)
 
 The live app syncs through `https://api.vindasu.com/ciel-dojo`
 (self-hosted). It works the same way with a free Supabase project,

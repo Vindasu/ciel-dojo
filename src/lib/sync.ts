@@ -1,8 +1,10 @@
 import { accountOf, openJSON, sealJSON, type Session } from './auth'
 import { cloudEnabled, CloudError, rpc, type VaultGet, type VaultPut } from './cloud'
+import { setSpareKey, type Help } from './password'
 import { mergeData, type UserData } from './progress'
+import { helpEnabled } from './spareKey'
 
-export type SyncStatus = 'off' | 'relogin' | 'syncing' | 'ok' | 'offline' | 'error'
+export type SyncStatus = 'off' | 'relogin' | 'changed' | 'syncing' | 'ok' | 'offline' | 'error'
 export interface SyncState {
   status: SyncStatus
   at?: number
@@ -36,12 +38,16 @@ export class Sync {
   private getData: () => UserData
   private apply: (d: UserData) => void
   private emit: (st: SyncState) => void
+  private onHelp: (h: Help) => void
+  private stopped = false
 
-  constructor(s: Session, getData: () => UserData, apply: (d: UserData) => void, emit: (st: SyncState) => void) {
+  constructor(s: Session, getData: () => UserData, apply: (d: UserData) => void, emit: (st: SyncState) => void, onHelp: (h: Help) => void) {
     this.s = s
     this.getData = getData
-    this.apply = apply
-    this.emit = emit
+    // a request still in flight when this stops must not touch the next session
+    this.apply = (d) => void (this.stopped || apply(d))
+    this.emit = (st) => void (this.stopped || emit(st))
+    this.onHelp = (h) => void (this.stopped || onHelp(h))
   }
 
   static stateFor(s: Session): SyncState {
@@ -63,6 +69,12 @@ export class Sync {
       this.schedule(1500)
       return
     }
+    if (code === 'changed') {
+      // nothing more can be sent with the old password
+      this.emit({ status: 'changed', msg: 'Your password was changed. Enter the new one to keep syncing.' })
+      this.stop()
+      return
+    }
     if (code === 'offline') this.emit({ status: 'offline', msg: 'Offline — progress is saved on this device and will sync when you’re back online.' })
     else if (code === 'auth')
       this.emit({ status: 'error', msg: 'The cloud copy of this username uses a different password, so it can’t sync.' })
@@ -72,14 +84,19 @@ export class Sync {
 
   pull() {
     return this.run(async () => {
+      if (this.stopped) return
       this.emit({ status: 'syncing' })
       try {
         const got = await rpc<VaultGet>('vault_get', { p_user: this.s.user, p_token: this.s.token })
         if (got.error === 'missing') {
           await this.pushNow(this.getData(), false)
+          const spare = helpEnabled && !!this.s.fresh
+          if (spare) await setSpareKey(this.s, true)
+          this.onHelp({ temp: false, spare })
           return
         }
         if (got.error) throw new CloudError(got.error)
+        if (got.spare !== undefined) this.onHelp({ temp: !!got.temp, spare: got.spare })
         const remote = await openJSON<UserData>(this.s, got.data!)
         this.version = got.version!
         const local = this.getData()
@@ -123,6 +140,7 @@ export class Sync {
 
   /** Debounced push after local changes. */
   schedule(delay = 2500) {
+    if (this.stopped) return
     this.dirty = true
     clearTimeout(this.timer)
     this.timer = window.setTimeout(() => this.flush(), delay)
@@ -143,6 +161,7 @@ export class Sync {
   }
 
   stop() {
+    this.stopped = true
     clearTimeout(this.timer)
   }
 }

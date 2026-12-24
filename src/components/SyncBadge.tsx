@@ -3,6 +3,7 @@ import type { SyncState } from '../lib/sync'
 const LABEL: Record<SyncState['status'], string> = {
   off: 'saved on this device',
   relogin: 'sync needs a re-login',
+  changed: 'password changed',
   syncing: 'syncing…',
   ok: 'synced',
   offline: 'offline — saved here',

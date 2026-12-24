@@ -14,7 +14,7 @@ export class CloudError extends Error {
   }
 }
 
-export async function rpc<T>(fn: 'vault_salt' | 'vault_get' | 'vault_put', args: Record<string, unknown>, keepalive = false): Promise<T> {
+export async function rpc<T>(fn: 'vault_salt' | 'vault_get' | 'vault_put' | 'vault_spare' | 'vault_rekey', args: Record<string, unknown>, keepalive = false): Promise<T> {
   if (!cloudEnabled) throw new CloudError('off')
   let res: Response
   try {
@@ -42,11 +42,14 @@ export interface VaultGet {
   data?: string
   version?: number
   updated_at?: string
-  error?: 'missing' | 'auth' | 'locked'
+  /** missing from servers that don't have password help yet */
+  spare?: boolean
+  temp?: boolean
+  error?: 'missing' | 'auth' | 'locked' | 'changed'
 }
 export interface VaultPut {
   ok?: boolean
   version?: number
-  error?: 'auth' | 'locked' | 'conflict'
+  error?: 'missing' | 'auth' | 'locked' | 'changed' | 'conflict'
   data?: string
 }

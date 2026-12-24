@@ -26,8 +26,8 @@ interface UserRecord {
 
 const enc = new TextEncoder()
 const dec = new TextDecoder()
-const b64 = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf)))
-const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+export const b64 = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf)))
+export const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 function users(): Record<string, UserRecord> {
   try {
@@ -70,6 +70,8 @@ export interface Session {
   keyBytes: Uint8Array
   /** cloud-sync access token (absent for sessions saved before sync existed) */
   token?: string
+  /** just signed up: password help was explained on the form */
+  fresh?: boolean
 }
 
 export function accountOf(user: string): UserRecord | undefined {
@@ -121,11 +123,38 @@ export async function register(user: string, password: string): Promise<Session>
       if (!(e instanceof Error) || !('code' in e)) throw e // offline: allow, sync claims it later
     }
   }
+  const { record, session } = await makeAccount(u, password)
+  storeAccount(u, record)
+  return { ...session, fresh: true }
+}
+
+/** A new salt and keys for this password. Nothing is saved yet. */
+export async function makeAccount(user: string, password: string): Promise<{ record: UserRecord; session: Session }> {
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const { verifier, keyBytes, token } = await derive(password, salt, ITER)
-  all[u] = { salt: b64(salt), verifier, iter: ITER, created: Date.now() }
-  localStorage.setItem(USERS_KEY, JSON.stringify(all))
-  return { user: u, key: await importKey(keyBytes), keyBytes, token }
+  return {
+    record: { salt: b64(salt), verifier, iter: ITER, created: accountOf(user)?.created ?? Date.now() },
+    session: { user, key: await importKey(keyBytes), keyBytes, token },
+  }
+}
+
+export function storeAccount(user: string, record: UserRecord) {
+  localStorage.setItem(USERS_KEY, JSON.stringify({ ...users(), [user]: record }))
+}
+
+export async function checkPassword(user: string, password: string) {
+  const rec = accountOf(user)
+  return !!rec && timingSafeEqual((await derive(password, unb64(rec.salt), rec.iter)).verifier, rec.verifier)
+}
+
+/** A different salt in the cloud means the password was changed on another device, or by an admin. */
+async function changedElsewhere(u: string, salt: string) {
+  try {
+    const meta = await rpc<{ salt: string } | null>('vault_salt', { p_user: u })
+    return !!meta && meta.salt !== salt
+  } catch {
+    return false
+  }
 }
 
 export async function login(user: string, password: string): Promise<Session> {
@@ -138,6 +167,7 @@ export async function login(user: string, password: string): Promise<Session> {
   // Always run the KDF so timing doesn't reveal whether the user exists.
   const { verifier, keyBytes, token } = await derive(password, rec ? unb64(rec.salt) : new Uint8Array(16), rec?.iter ?? ITER)
   if (!rec || !timingSafeEqual(verifier, rec.verifier)) {
+    if (rec && cloudEnabled && (await changedElsewhere(u, rec.salt))) return loginFromCloud(u, password)
     recordFail(u)
     throw new Error('Wrong username or password.')
   }
@@ -145,7 +175,7 @@ export async function login(user: string, password: string): Promise<Session> {
   return { user: u, key: await importKey(keyBytes), keyBytes, token }
 }
 
-async function loginFromCloud(u: string, password: string): Promise<Session> {
+export async function loginFromCloud(u: string, password: string): Promise<Session> {
   let meta: { salt: string; iter: number } | null
   try {
     meta = await rpc<{ salt: string; iter: number } | null>('vault_salt', { p_user: u })
@@ -195,6 +225,9 @@ export async function restoreSession(): Promise<Session | null> {
     return null
   }
 }
+
+/** Did they ask to stay signed in on this device? */
+export const remembered = () => localStorage.getItem(SESSION_KEY) !== null
 
 export function logout() {
   sessionStorage.removeItem(SESSION_KEY)

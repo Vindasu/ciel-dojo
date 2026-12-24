@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { importBackup, login, register, userExists, type Session } from '../lib/auth'
 import { meow, spawnCat } from '../lib/cats'
+import { helpEnabled } from '../lib/spareKey'
 import { Cat } from './Cat'
 
 export function Login({ onAuth }: { onAuth: (s: Session, remember: boolean) => void }) {
@@ -113,7 +114,10 @@ export function Login({ onAuth }: { onAuth: (s: Session, remember: boolean) => v
           )}
         </div>
         <p className="fine">
-          Progress is encrypted with your password and stays on this device. Passwords can’t be recovered — use a backup to move devices.
+          Progress is encrypted with your password before it’s saved.{' '}
+          {helpEnabled
+            ? 'If you forget it, ask the person who runs this app to reset it. For that, a spare key only they can open is saved with your account, so they could also read your study progress. You can turn that off under Stats.'
+            : 'Passwords can’t be recovered, so keep yours safe.'}
         </p>
       </form>
     </main>

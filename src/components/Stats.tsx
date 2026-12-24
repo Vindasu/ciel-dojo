@@ -6,6 +6,7 @@ import { byId, questionsFor } from '../lib/gen'
 import { accuracy, dayKey, dayStreak, mastered, type UserData } from '../lib/progress'
 import type { View } from '../types'
 import { Rich } from './Rich'
+import { PasswordSettings, type PasswordTools } from './PasswordHelp'
 import { SyncBadge } from './SyncBadge'
 import type { SyncState } from '../lib/sync'
 import { cloudEnabled } from '../lib/cloud'
@@ -19,10 +20,10 @@ export function Stats({
   syncNow,
   go,
   setData,
-  logout,
-}: {
+  logout, password }: {
   data: UserData
   session: Session
+  password: PasswordTools
   sync: SyncState
   syncNow: () => void
   go: (v: View) => void
@@ -208,14 +209,14 @@ export function Stats({
         <h2 className="h-mini">Settings</h2>
         <div className="sync-row">
           <SyncBadge sync={sync} />
-          {cloudEnabled && sync.status !== 'relogin' && (
+          {cloudEnabled && sync.status !== 'relogin' && sync.status !== 'changed' && (
             <button className="btn" onClick={syncNow}>⟳ Sync now</button>
           )}
         </div>
         <p className="fine">
           {sync.msg ??
             (cloudEnabled
-              ? 'Cloud sync is on: log in with the same username and password on any device and your progress follows you. It is end-to-end encrypted — the server only ever stores scrambled data.'
+              ? 'Cloud sync is on: log in with the same username and password on any device and your progress follows you. It is encrypted before it leaves this device — the server only ever stores scrambled data.'
               : 'Progress is saved on this device. Use the backup below to move it to another device.')}
         </p>
         <label className="check">
@@ -253,6 +254,7 @@ export function Stats({
           <span>Listening speed: {data.speechRate.toFixed(2)}×</span>
           <input type="range" min={0.6} max={1.2} step={0.05} value={data.speechRate} onChange={(e) => setData((d) => ({ ...d, speechRate: Number(e.target.value) }))} />
         </label>
+        <PasswordSettings {...password} />
         <div className="row-btns">
           <button className="btn" onClick={download}>⬇ Download encrypted backup</button>
           <button className="btn" onClick={logout}>Log out</button>
@@ -270,7 +272,7 @@ export function Stats({
             <button className="btn ghost" onClick={() => setConfirmReset(true)}>Reset progress…</button>
           )}
         </div>
-        <p className="fine">Backups are encrypted with your password. Restore one from the login screen on any device.</p>
+        <p className="fine">Backups are encrypted with the password you had when you made them. Restore one from the login screen on any device.</p>
       </section>
     </main>
   )
