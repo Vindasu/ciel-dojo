@@ -2,13 +2,13 @@ import type { Level } from './types'
 import { readingQuestions } from './questions/reading'
 import { n3ReadingQuestions } from './questions/n3Reading'
 
-// Passages for the 速読 (reading speed) drills. Everyday N4/N5 topics, vocabulary and grammar
-// kept at level, two quick comprehension checks each so speed never comes at the cost of meaning.
+// Passages for the 速読 (speed reading) drills, on everyday N4/N5 topics.
+// Each one has two quick questions, so you can't just race through without understanding it.
 
 interface SpeedQ {
   q: string
   choices: string[]
-  answer: number // 0-based
+  answer: number // counts from 0
 }
 export interface SpeedPassage {
   id: string
@@ -133,7 +133,7 @@ export const SPEED_PASSAGES: SpeedPassage[] = [
     text,
     qs: qs.map(([q, choices, answer]) => ({ q, choices, answer: answer ?? 0 })),
   })),
-  // plus the regular reading passages (with their own questions)
+  // the regular reading passages work here too, with their own questions
   ...(() => {
     const groups = new Map<string, SpeedPassage>()
     for (const q of [...readingQuestions(), ...n3ReadingQuestions()]) {
@@ -146,12 +146,12 @@ export const SPEED_PASSAGES: SpeedPassage[] = [
   })(),
 ]
 
-/** Japanese characters that count toward reading speed (no spaces / newlines). */
+/** How many characters count toward the speed. Spaces and line breaks don't. */
 export const charCount = (t: string) => t.replace(/[\s　]/g, '').length
 
 /**
- * Split text into short phrases for the pacer: break after punctuation, then split long runs
- * after common particles so each chunk is roughly one eye-fixation (≈4–12 characters).
+ * Splits text into short phrases for the pacer. It breaks at punctuation first, then after common
+ * particles, so each piece is about what your eyes take in at once (4–12 characters).
  */
 export function chunks(text: string): string[] {
   const out: string[] = []
@@ -174,7 +174,7 @@ export function chunks(text: string): string[] {
     }
     out.push('\n')
   }
-  // punctuation never stands alone — attach it to the phrase before
+  // punctuation can't stand alone, so stick it on the phrase before
   const merged: string[] = []
   for (const c of out) {
     if (/^[、。！？」）]+$/.test(c) && merged.length && merged[merged.length - 1] !== '\n') merged[merged.length - 1] += c
@@ -184,8 +184,8 @@ export function chunks(text: string): string[] {
 }
 
 /**
- * Pace the real N4 needs: paper 2 is 55 min for grammar (21 items) and reading (8 items).
- * Leaving ~25 min for reading the ~3,000–3,500 characters of N4 passages, plus answering,
- * works out to roughly 150 characters/minute. N5 is about 120.
+ * How fast you need to read on test day, in characters a minute. N4's paper 2 gives you 55 minutes
+ * for 21 grammar and 8 reading questions. That leaves about 25 minutes for 3,000–3,500 characters
+ * plus answering, so around 150. N5 is about 120.
  */
 export const TARGET_CPM: Record<Level, number> = { 3: 200, 4: 150, 5: 120 }

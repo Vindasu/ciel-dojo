@@ -5,7 +5,7 @@ import { helpEnabled } from '../lib/spareKey'
 
 export interface PasswordTools {
   session: Session
-  /** null until the server has answered */
+  /** null until the server answers */
   help: Help | null
   changed: boolean
   change: (oldPw: string, newPw: string) => Promise<void>
@@ -65,7 +65,7 @@ function PasswordForm({ kind, tools, done }: { kind: 'change' | 'temp' | 'reconn
   )
 }
 
-/** Shown above the page only when the password needs attention. */
+/** Only shows up when the password needs attention. */
 export function PasswordNotice(tools: PasswordTools) {
   const { session, help, changed, setSpare } = tools
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(dismissedKey(session.user)) !== null)
@@ -100,7 +100,7 @@ export function PasswordNotice(tools: PasswordTools) {
   )
 }
 
-/** For the settings page. */
+/** The password part of the Stats page. */
 export function PasswordSettings(tools: PasswordTools) {
   const { help, setSpare } = tools
   const [msg, setMsg] = useState('')

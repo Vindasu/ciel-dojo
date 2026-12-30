@@ -3,7 +3,7 @@ import type { Kind, Level, LevelPick, Question } from '../../data/types'
 import { shuffle } from '../random'
 import { questionsFor } from './bank'
 
-/** Assemble a paper with the official number of items per 問題 (as many as the bank allows). */
+/** Builds a paper with the official number of questions per 問題, or as many as we have. */
 export function buildPaper(paper: Paper, level: Level): Question[] {
   const pick: LevelPick = `N${level}`
   const out: Question[] = []
@@ -20,7 +20,7 @@ export function buildPaper(paper: Paper, level: Level): Question[] {
       if (picked.length >= n) break
       picked.push(...g)
     }
-    // like the real paper, 漢字読み items underline a word inside a sentence — use those first
+    // The real 漢字読み questions underline a word in a sentence, so use those first.
     const inSentence = (q: Question) => !q.prompt.startsWith('[[')
     const ordered = [...shuffle(singles.filter(inSentence)), ...shuffle(singles.filter((q) => !inSentence(q)))]
     picked.push(...ordered.slice(0, Math.max(0, n - picked.length)))

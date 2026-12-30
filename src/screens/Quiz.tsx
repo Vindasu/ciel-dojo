@@ -29,7 +29,7 @@ export function Quiz({
   const [furi, toggleFuri] = useFurigana()
   const [queue, setQueue] = useState<Question[]>(cfg.questions)
   const [idx, setIdx] = useState(0)
-  /** practice-mode picks for the questions on screen (one, or every question on a passage) */
+  /** what they picked for the questions on screen (a passage has more than one) */
   const [picks, setPicks] = useState<Record<string, number>>({})
   const [lastId, setLastId] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answer[]>([])
@@ -51,8 +51,8 @@ export function Quiz({
   const feedbackRef = useRef<HTMLDivElement>(null)
 
   const q = queue[idx]
-  // a reading passage's questions share one page and one pooled clock (practice mode);
-  // the mock exam keeps one question per screen under its whole-paper timer
+  // Questions on the same passage share a page and a clock.
+  // The mock exam shows them one at a time, on the clock for the whole paper.
   const run = useMemo(() => {
     if (!q) return []
     if (mock || !q.group || !q.passage || q.audio) return [q]
@@ -66,7 +66,7 @@ export function Quiz({
   const done = idx >= queue.length
   const listening = q?.section === 'listening'
 
-  // ticking clock for timers
+  // nothing to count down if it's untimed
   const timed = mock || cfg.perQ != null
   useEffect(() => {
     if (!timed) return
@@ -90,7 +90,7 @@ export function Quiz({
     speakLines(audioFor(q), rate, setSpeaking).then(() => setSpeaking(-1))
   }, [q, mock, played, rate, audioFor])
 
-  // new question: reset clock, autoplay audio
+  // new question: restart the clock and play the audio
   useEffect(() => {
     qStart.current = Date.now()
     lastAt.current = Date.now()
@@ -106,7 +106,7 @@ export function Quiz({
 
   useEffect(() => () => stopSpeech(), [])
 
-  // on phones, bring the explanation + Next button into view after answering
+  // on phones the explanation is off the bottom, so scroll to it
   useEffect(() => {
     if (lastId) feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [lastId, allAnswered])
@@ -171,7 +171,7 @@ export function Quiz({
         setBubble(i === -1 ? 'じかん！' : 'mrrp…')
         setCatSays(catLine(i === -1 ? 'timeout' : 'wrong', quizCat))
         setShowScript(true)
-        // Anki-style: see it again a few cards later (once per session)
+        // see it again a few cards later, but only once per session
         if (!requeued.current.has(q.id) && !q.group) {
           requeued.current.add(q.id)
           setQueue((qq) => {
@@ -184,7 +184,7 @@ export function Quiz({
     [cfg.perQ, sound, streak, idx, onAnswer, quizCat],
   )
 
-  /** a number key or click: on a passage page it answers the first open question */
+  /** From a number key or a tap. On a passage, a number key answers the first open question. */
   const choose = useCallback(
     (i: number, target?: Question) => {
       if (!q) return
@@ -198,7 +198,7 @@ export function Quiz({
     [q, mock, idx, run, chooseFor],
   )
 
-  // timeout: per question, or pooled across a passage's questions
+  // out of time, for one question or a whole passage
   const perQms = cfg.perQ != null ? cfg.perQ * 1000 : 0
   const limitMs = perQms * Math.max(1, run.length)
   const elapsed = now - qStart.current
@@ -217,13 +217,12 @@ export function Quiz({
     finish(ans)
   }, [cfg.questions, mockPicks, onAnswer, finish])
 
-  // whole-paper timer (mock)
+  // the mock exam's clock
   const paperLeft = paperEnd.current ? paperEnd.current - now : 0
   useEffect(() => {
     if (mock && paperEnd.current && paperLeft <= 0) submitMock()
   }, [mock, paperLeft, submitMock])
 
-  // keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -256,7 +255,7 @@ export function Quiz({
   if (done || !q) return null
   const focusId = lastId ?? run[0].id
 
-  /** one question card; on a passage page there is one per question */
+  /** One question. A passage page has a few of these. */
   const card = (qq: Question, k: number) => {
     const pick = mock ? mockPicks[idx] : picks[qq.id]
     const shown = !mock && pick !== undefined && pick !== null

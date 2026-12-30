@@ -1,4 +1,4 @@
-// Runs the app's TypeScript straight through Vite, so the tests need no extra packages.
+// Runs the app's own code through Vite, so the tests don't need any more packages.
 import { runnerImport } from 'vite'
 
 const store = () => {
@@ -9,7 +9,7 @@ globalThis.localStorage = store()
 globalThis.sessionStorage = store()
 globalThis.window = globalThis
 
-/** `files` is { name: 'src/…' }; they load together, so they share modules like they do in the app. */
+/** `files` is { name: 'src/…' }. They load together, so they share modules like in the app. */
 export async function load(files, env = {}) {
   const id = 'virtual:tests'
   const code = Object.entries(files).map(([name, f]) => `export * as ${name} from '/${f}'`).join('\n')

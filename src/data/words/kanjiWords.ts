@@ -1,9 +1,8 @@
 import type { DictWord } from '../../lib/japanese/dict'
 
-// Extra common words for the typed kanji review's word list (WaniKani-style), so every
-// N5/N4 kanji shows several real words. Many are above N4: they're here to see the kanji
-// at work and its readings in context, not to memorise. Only used by wordsWith().
-// Format: word|reading|meaning
+// More words for the typed kanji review, so every N5 and N4 kanji shows a few real ones.
+// A lot of them are above N4. They're there to show the kanji in use, not to memorize.
+// Only wordsWith() uses these. word|reading|meaning
 
 const SRC = `
 五月|ごがつ|May

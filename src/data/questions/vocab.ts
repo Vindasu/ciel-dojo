@@ -1,7 +1,7 @@
 import type { Level, Question } from '../types'
 import { rotate } from './build'
 
-// 問題3 文脈規定 — choose the word that fits （　）.
+// 問題3 文脈規定: pick the word that fits （　）.
 type Ctx = [Level, string, string[], number, string]
 const CONTEXT: Ctx[] = [
   // N4
@@ -56,7 +56,7 @@ const CONTEXT: Ctx[] = [
   [5, 'えんぴつを（　）。けしゴムもかしてください。', ['かしてください', 'かりてください', 'かえしてください', 'かってください'], 1, '貸す = lend (to me). 借りる = borrow.'],
 ]
 
-// 問題4 言い換え類義 — choose the sentence closest in meaning to the underlined part.
+// 問題4 言い換え類義: pick the sentence closest to the underlined part.
 type Para = [Level, string, string[], number, string]
 const PARA: Para[] = [
   // N4
@@ -88,7 +88,7 @@ const PARA: Para[] = [
   [5, 'この本は[[つまらないです]]。', ['この本はおもしろくないです。', 'この本はたかくないです。', 'この本はあたらしくないです。', 'この本はながくないです。'], 1, 'つまらない = boring.'],
 ]
 
-// 問題5 用法 — choose the sentence that uses the word correctly. (N4 only)
+// 問題5 用法: pick the sentence that uses the word right. (N4 only)
 type Use = [string, string[], number, string]
 const USAGE: Use[] = [
   ['ていねい', ['先生はていねいに説明してくれました。', 'この料理はとてもていねいです。', '昨日はていねいな雨でした。', 'あの山はていねいに高いです。'], 1, 'ていねい = careful, polite (of how something is done/spoken).'],

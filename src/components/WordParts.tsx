@@ -3,15 +3,15 @@ import { HAS_KANJI, kanjiInfo, rubyParts, tokenize, type DictWord, type Seg } fr
 import { aboveLevel } from '../lib/level'
 import { exampleSentences } from '../lib/questions/sentences'
 
-// What the hover card and the tap card share.
+// The hover card and the tap card both use these.
 
 export const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'N3', 2: 'above N3' }
 
-/** The kanji in a word, each once. Ones that aren't on any list still get an (empty) entry. */
+/** The kanji in a word, each one once. If it's not on any list, it still gets an empty entry. */
 export const kanjiIn = (text: string) =>
   [...new Set([...text].filter((c) => HAS_KANJI.test(c)))].map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 2 as const })
 
-/** Its kanji are above the level being studied, so the test would print it with furigana. */
+/** Its kanji are above the level being studied, so the test would print furigana. */
 export const needsRuby = (g: Seg) => !!g.reading && (aboveLevel(g.word ? (g.word.k ?? g.word.l) : undefined) || aboveLevel(g.kanji?.l))
 
 export function Ruby({ text, reading }: { text: string; reading?: string }) {
@@ -31,7 +31,7 @@ export function Ruby({ text, reading }: { text: string; reading?: string }) {
   )
 }
 
-/** Visible text of an element without furigana (rt), for overlap checks. */
+/** What's on screen without the furigana, so we can compare it with other text. */
 export function plainText(el: Element | null | undefined): string {
   if (!el) return ''
   let s = ''
@@ -42,7 +42,7 @@ export function plainText(el: Element | null | undefined): string {
   return s
 }
 
-/** Two short sentences from the question bank that use the word. */
+/** A couple of short sentences that use the word. */
 export function Examples({ w, avoid = '' }: { w: DictWord; avoid?: string }) {
   const ex = exampleSentences(w, 2, avoid)
   if (!ex.length) return null
@@ -61,7 +61,7 @@ export function Examples({ w, avoid = '' }: { w: DictWord; avoid?: string }) {
   )
 }
 
-/** A sentence with the word in bold; words above N4 get furigana, as on the test. */
+/** An example sentence, with furigana on words above the level being studied. */
 function Sentence({ text }: { text: string }) {
   return (
     <>

@@ -1,6 +1,6 @@
 import type { DictWord } from '../../lib/japanese/dict'
 
-/** Words that appear in passages but aren't in the vocab list. Format: written|reading|meaning (level is worked out from the kanji lists) */
+/** Words the passages use that aren't on the vocab lists: written|reading|meaning. The level comes from the kanji. */
 const RAW = `
 鳴く|なく|(animal) cry; sing
 歴史|れきし|history

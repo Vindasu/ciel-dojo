@@ -1,6 +1,6 @@
-// N3 kanji (the usual ~360-kanji N3 list that builds on N5 + N4).
-// Format: kanji | on'yomi (katakana) | kun'yomi (hiragana, okurigana after ".") | meaning
-// Kanji that are already on the N5/N4 lists are left out.
+// N3 kanji, from the usual list of about 360 that builds on N5 and N4.
+// kanji | on'yomi (katakana) | kun'yomi (hiragana, okurigana after ".") | meaning
+// Anything already on the N5 or N4 list is left out.
 
 export const N3_KANJI_SRC = `
 政|セイ、ショウ|まつりごと|politics; government

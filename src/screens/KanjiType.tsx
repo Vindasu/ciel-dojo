@@ -11,9 +11,8 @@ import type { View } from '../types'
 import { shuffle } from '../lib/random'
 import { readJSON } from '../lib/storage'
 
-// WaniKani-style kanji review: see the kanji, type its reading (romaji turns into
-// kana as you type) or its meaning. After answering: every reading, the meaning,
-// and every word in the dictionary that uses the kanji.
+// Typed kanji review, like WaniKani. You see a kanji and type its reading or its meaning.
+// Then you get every reading, the meaning, and every word we have that uses it.
 
 type Kind = 'reading' | 'meaning'
 type Mode = 'both' | Kind
@@ -26,7 +25,7 @@ const MODE_KEY = 'ciel.ktype.mode'
 const SYN_KEY = 'ciel.ktype.syn'
 const SIZE = 15
 
-/** Your own accepted answers ("+ accept my answer"), per kanji and prompt. */
+/** Answers they told us to accept ("+ accept my answer"), by kanji and prompt. */
 const loadSyn = () => readJSON<Record<string, string[]>>(SYN_KEY, {})
 
 /** Every on'yomi (as hiragana) and kun'yomi, with and without okurigana. */
@@ -59,14 +58,14 @@ function lev(a: string, b: string) {
   return d[a.length][b.length]
 }
 
-/** The kanji's own meanings, plus those of words written with it alone (力 "strength", 強い "strong", 分かる "understand"). */
+/** What the kanji means, plus any word written with just that kanji (力 "strength", 強い "strong", 分かる "understand"). */
 function meaningsOf(k: KanjiEntry): string[] {
   const own = wordsWith(k.k).filter((w) => w.w[0] === k.k && /^[ぁ-ん]*$/.test(w.w.slice(1)))
   const all = [k.m, ...own.map((w) => w.m)].flatMap((m) => m.split(/[;,/]/))
   return [...new Set(all.map(normMeaning).filter(Boolean))]
 }
 
-/** Meanings forgive small typos, like WaniKani. */
+/** Small typos are fine, like on WaniKani. */
 function meaningOk(ans: string, accepted: string[]) {
   const a = normMeaning(ans)
   if (!a) return false
@@ -94,7 +93,7 @@ function buildSession(data: UserData, mode: Mode): Item[] {
     .sort((a, b) => b.w - a.w)
     .slice(0, SIZE)
     .map((x) => x.k)
-  // both prompts for each kanji, shuffled so the pair isn't back to back when possible
+  // ask both for each kanji, but not back to back if we can help it
   const items = shuffle(picked.flatMap((k) => kinds.map((kind) => ({ k, kind }))))
   for (let i = 1; i < items.length; i++)
     if (items[i].k === items[i - 1].k) {
@@ -164,7 +163,7 @@ export function KanjiType({
       setShake('This one wants the English meaning')
       return
     }
-    // WaniKani-style nudge: right kind of answer, wrong prompt
+    // right answer to the wrong question, so nudge them instead of marking it wrong
     if (reading && meaningsOf(item.k).includes(normMeaning(ans))) {
       setShake('That’s the meaning — we want the reading')
       return
@@ -177,7 +176,7 @@ export function KanjiType({
     if (reading) say(ans, 0.9)
   }
 
-  /** Grade on leaving the card, so "+ accept my answer" can still flip a miss. */
+  /** Only grade when they leave the card, so "+ accept my answer" can still save a miss. */
   const advance = () => {
     if (!item || !verdict) return
     const ok = verdict === 'ok'
@@ -259,7 +258,7 @@ export function KanjiType({
           onChange={(e) => {
             setShake('')
             if (verdict) return
-            // keep the typed romaji (so "konn" + "i" can still become こんに); edits and kana keyboards pass through
+            // Keep the romaji they typed, so "konn" + "i" can still turn into こんに. Edits and kana keyboards go straight in.
             const v = e.target.value
             setRaw(reading && v.startsWith(value) ? raw + v.slice(value.length) : v)
           }}

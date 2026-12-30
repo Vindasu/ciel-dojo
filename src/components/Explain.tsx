@@ -2,7 +2,7 @@ import { GLOSS } from '../data/questions/grammarNotes'
 import type { Question } from '../data/types'
 import { LookupText } from './LookupText'
 
-/** Prompt with the blank （　） filled by the correct answer, highlighted. */
+/** The sentence with its blank filled in and highlighted. */
 function Filled({ q }: { q: Question }) {
   if (!q.prompt.includes('（　）')) return null
   return (
@@ -12,10 +12,7 @@ function Filled({ q }: { q: Question }) {
   )
 }
 
-/**
- * Full explanation for one question: completed sentence, translation, the grammar point,
- * and a line for every wrong choice saying what it means / why it doesn't fit.
- */
+/** The full explanation: the finished sentence, what it means, the grammar point, and why each wrong choice is wrong. */
 export function Explain({ q, chosen }: { q: Question; chosen?: number }) {
   const others = q.choices
     .map((c, i) => {

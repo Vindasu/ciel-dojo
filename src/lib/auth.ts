@@ -1,13 +1,10 @@
-// Client-side accounts. There is no server on GitHub Pages, so:
-//  • passwords are never stored — only a PBKDF2-SHA256 (310k iterations) verifier
-//  • each user's progress is encrypted at rest with AES-GCM using a key derived
-//    from their password, so another person on the same browser can't read or
-//    tamper with it without the password
-//  • repeated failed logins are throttled
-// With cloud sync configured (see cloud.ts) the same ciphertext is mirrored to the
-// server, which never sees the password or key. Without it,
-// this keeps progress private per user on a device; it is not a substitute for a
-// real backend and the data never leaves the device unless exported.
+// Accounts, all handled in the browser:
+//  • We never store the password, only a PBKDF2-SHA256 check of it (310k rounds).
+//  • Everyone's progress is encrypted with AES-GCM, using a key made from their password. Someone else
+//    on the same browser can't read or change it without that password.
+//  • Too many wrong passwords and you have to wait.
+// With cloud sync on (see cloud.ts), the server gets the same encrypted copy and never sees the password or key.
+// Without it, nothing leaves the device unless you export a backup.
 
 import { cloudEnabled, rpc, type VaultGet } from './cloud'
 
@@ -27,7 +24,7 @@ interface UserRecord {
 
 const enc = new TextEncoder()
 const dec = new TextDecoder()
-// One byte at a time. Spreading the whole array into fromCharCode crashes once there's enough progress to save.
+// One byte at a time. Passing them all to fromCharCode at once crashes when there's a lot of progress to save.
 export function b64(buf: ArrayBuffer | Uint8Array) {
   let s = ''
   for (const byte of new Uint8Array(buf)) s += String.fromCharCode(byte)
@@ -54,7 +51,7 @@ async function derive(password: string, salt: Uint8Array, iter: number) {
   )
   const verifier = b64(await crypto.subtle.digest('SHA-256', bits.slice(0, 32)))
   const keyBytes = bits.slice(32, 64)
-  // Cloud access token: independent of both the local verifier and the AES key.
+  // What gets us into the cloud copy. It's separate from the password check and the encryption key, so it can't stand in for either.
   const tag = enc.encode('ciel-sync-v1')
   const tok = new Uint8Array(tag.length + 32)
   tok.set(tag)
@@ -74,9 +71,9 @@ export interface Session {
   user: string
   key: CryptoKey
   keyBytes: Uint8Array
-  /** cloud-sync access token (absent for sessions saved before sync existed) */
+  /** gets us into the cloud copy (missing on sessions saved before sync existed) */
   token?: string
-  /** just signed up: password help was explained on the form */
+  /** just signed up, and the form already explained password help */
   fresh?: boolean
 }
 
@@ -114,7 +111,7 @@ function clearFails(user: string) {
   localStorage.setItem(THROTTLE_KEY, JSON.stringify(t))
 }
 
-// ---------- public API ----------
+// ---------- signing up and in ----------
 export async function register(user: string, password: string): Promise<Session> {
   const u = normalizeUser(user)
   if (!validUsername(u)) throw new Error('Username: 2–24 letters, numbers, . _ -')
@@ -126,7 +123,7 @@ export async function register(user: string, password: string): Promise<Session>
       const taken = await rpc<{ salt: string } | null>('vault_salt', { p_user: u })
       if (taken) throw new Error('That username is taken — if it’s yours, use Log in instead.')
     } catch (e) {
-      if (!(e instanceof Error) || !('code' in e)) throw e // offline: allow, sync claims it later
+      if (!(e instanceof Error) || !('code' in e)) throw e // offline: go ahead, and sync claims the name later
     }
   }
   const { record, session } = await makeAccount(u, password)
@@ -134,7 +131,7 @@ export async function register(user: string, password: string): Promise<Session>
   return { ...session, fresh: true }
 }
 
-/** A new salt and keys for this password. Nothing is saved yet. */
+/** A new salt and keys for this password. Doesn't save anything yet. */
 export async function makeAccount(user: string, password: string): Promise<{ record: UserRecord; session: Session }> {
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const { verifier, keyBytes, token } = await derive(password, salt, ITER)
@@ -153,7 +150,7 @@ export async function checkPassword(user: string, password: string) {
   return !!rec && timingSafeEqual((await derive(password, unb64(rec.salt), rec.iter)).verifier, rec.verifier)
 }
 
-/** A different salt in the cloud means the password was changed on another device, or by an admin. */
+/** If the cloud has a different salt, the password was changed on another device or by an admin. */
 async function changedElsewhere(u: string, salt: string) {
   try {
     const meta = await rpc<{ salt: string } | null>('vault_salt', { p_user: u })
@@ -168,9 +165,9 @@ export async function login(user: string, password: string): Promise<Session> {
   const wait = lockedFor(u)
   if (wait > 0) throw new Error(`Too many tries — wait ${Math.ceil(wait / 1000)}s.`)
   const rec = users()[u]
-  // Not on this device yet? Pull the account down from the cloud.
+  // Not on this device yet? Get the account from the cloud.
   if (!rec && cloudEnabled) return loginFromCloud(u, password)
-  // Always run the KDF so timing doesn't reveal whether the user exists.
+  // Do the slow password math even if there's no such user, so the timing doesn't give that away.
   const { verifier, keyBytes, token } = await derive(password, rec ? unb64(rec.salt) : new Uint8Array(16), rec?.iter ?? ITER)
   if (!rec || !timingSafeEqual(verifier, rec.verifier)) {
     if (rec && cloudEnabled && (await changedElsewhere(u, rec.salt))) return loginFromCloud(u, password)
@@ -200,7 +197,7 @@ export async function loginFromCloud(u: string, password: string): Promise<Sessi
     throw new Error('Wrong username or password.')
   }
   const key = await importKey(keyBytes)
-  // make sure it decrypts before saving anything locally
+  // make sure it opens before we save anything here
   const box = JSON.parse(got.data)
   await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct))
   const all = users()
@@ -211,7 +208,7 @@ export async function loginFromCloud(u: string, password: string): Promise<Sessi
   return { user: u, key, keyBytes, token }
 }
 
-/** Keep the session for this tab (or across restarts when remember=true). */
+/** Stay signed in for this tab, or after closing the browser too if they asked for that. */
 export function persistSession(s: Session, remember: boolean) {
   const v = JSON.stringify({ user: s.user, k: b64(s.keyBytes), t: s.token })
   sessionStorage.setItem(SESSION_KEY, v)
@@ -240,7 +237,7 @@ export function logout() {
   localStorage.removeItem(SESSION_KEY)
 }
 
-// ---------- encrypted storage ----------
+// ---------- saved progress ----------
 export async function sealJSON(s: Session, data: unknown): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, s.key, enc.encode(JSON.stringify(data)))
@@ -264,7 +261,7 @@ export async function loadEncrypted<T>(s: Session): Promise<T | null> {
   return raw ? openJSON<T>(s, raw) : null
 }
 
-/** Encrypted backup file: account record + ciphertext. Restorable with the same password. */
+/** A backup file: the account plus the encrypted progress. The same password opens it. */
 export function exportBackup(s: Session) {
   return JSON.stringify({
     app: 'ciel-jlpt',
@@ -283,7 +280,7 @@ export async function importBackup(text: string, password: string): Promise<Sess
   const { verifier, keyBytes } = await derive(password, unb64(b.account.salt), b.account.iter)
   if (!timingSafeEqual(verifier, b.account.verifier)) throw new Error('Password does not match this backup.')
   const key = await importKey(keyBytes)
-  // verify the data decrypts before writing anything
+  // make sure it opens before we overwrite anything
   await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.data.iv) }, key, unb64(b.data.ct))
   const all = users()
   all[u] = b.account

@@ -54,11 +54,11 @@ export function Home({
     start({
       mode: 'mix',
       title: 'Rapid-fire mix',
-      // exam-format questions only (the kanji meaning drills aren't on the test)
+      // only what's on the real test, so not the kanji meaning drills
       questions: pickSession(all.filter((q) => q.section !== 'listening' && q.section !== 'kanji' && !q.passage), data, 20),
       perQ: 20,
     })
-  // today's focus: the weakest section she has tried (or the first one not started)
+  // today's focus: the weakest section so far, or the first one they haven't started
   const focus = (() => {
     const rows = SECTIONS.map((s) => {
       const pool = questionsFor(data.level, s)

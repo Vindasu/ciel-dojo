@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------------------
-// Rich explanations for the end-of-test review.
-//  • GLOSS: what a common choice *means*, so every wrong option can say why it doesn't fit.
-//  • NOTES: per-question English translation + specific "why not" notes for trap choices.
-// Keyed by the exact prompt text so the question bank can be reordered freely.
+// The longer explanations.
+//  • GLOSS: what a common choice *means*, so we can say why it doesn't fit.
+//  • NOTES: a translation for each question, plus why the trap choices are wrong.
+// These go by the exact prompt text, so questions can move around. Change a prompt and you have to change it here too.
 // ---------------------------------------------------------------------------
 
-/** Short meaning of frequently-used choice words (particles, grammar words, auxiliaries). */
+/** What the common choices mean. */
 export const GLOSS: Record<string, string> = {
   // particles
   を: 'marks the direct object (what the verb acts on)',
@@ -124,9 +124,9 @@ export const GLOSS: Record<string, string> = {
 }
 
 export interface Note {
-  /** English translation of the completed sentence. */
+  /** What the finished sentence means. */
   en: string
-  /** Specific reasons the trap choices are wrong (choice text → reason). Falls back to GLOSS. */
+  /** Why the trap choices are wrong (choice → reason). If one isn't here, we use GLOSS. */
   why?: Record<string, string>
 }
 
@@ -335,7 +335,7 @@ export const NOTES: Record<string, Note> = {
   '3時（　）に来てください。': { en: 'Please come around 3 o\'clock.', why: { しか: 'しか needs a negative.' } },
 }
 
-/** TEXT-grammar passage blanks: `${title}#${blank}` → note. */
+/** Notes for the blanks in passages, by `${title}#${blank}`. */
 export const TEXT_NOTES: Record<string, Note> = {
   'わたしの好きな季節#0': { en: 'Autumn is neither hot nor cold, so it\'s very pleasant.', why: { にくい: '過ごしにくい = hard to live in — the opposite.' } },
   'わたしの好きな季節#1': { en: 'There\'s no autumn in my country. So, until I came to Japan, I had never seen leaves change color.', why: { それに: 'それに adds a similar point — but never seeing the leaves is a RESULT of having no autumn.', でも: 'でも = but — there’s no contrast here.', ところで: 'ところで changes the topic.' } },

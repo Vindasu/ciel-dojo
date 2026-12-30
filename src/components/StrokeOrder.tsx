@@ -1,26 +1,23 @@
 import { useEffect, useState } from 'react'
 
 interface Strokes {
-  /** stroke paths in writing order (109×109 grid) */
+  /** the strokes in writing order, on a 109×109 grid */
   p: string[]
-  /** where to draw each stroke number */
+  /** where each stroke's number goes */
   n: [number, number][]
 }
 
-// Stroke data from KanjiVG (© Ulrich Apel, CC BY-SA 3.0) — loaded once, only when first needed.
+// Stroke data from KanjiVG (© Ulrich Apel, CC BY-SA 3.0). It's a big file, so only get it once someone needs it.
 let cache: Promise<Record<string, Strokes>> | null = null
 const load = (): Promise<Record<string, Strokes>> =>
   (cache ??= fetch('./strokes.json')
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({})) as Promise<Record<string, Strokes>>)
 
-/**
- * Animated stroke-order diagram: strokes draw in order with numbers, then a strip of
- * step-by-step panels (stroke k highlighted) like a textbook 書き順 chart.
- */
+/** Draws a kanji stroke by stroke, then shows every step in a row like a textbook 書き順 chart. */
 export function StrokeOrder({ kanji }: { kanji: string }) {
   const [data, setData] = useState<Strokes | null | undefined>(undefined)
-  const [run, setRun] = useState(0) // bump to replay
+  const [run, setRun] = useState(0) // bump this to replay
 
   useEffect(() => {
     let live = true
@@ -33,7 +30,7 @@ export function StrokeOrder({ kanji }: { kanji: string }) {
   if (data === undefined) return <div className="so so-loading" aria-hidden />
   if (data === null) return null
   const n = data.p.length
-  const per = Math.min(0.6, 4 / n) // seconds per stroke, faster for big kanji
+  const per = Math.min(0.6, 4 / n) // seconds per stroke, quicker for kanji with lots of them
 
   return (
     <div className="so" onClick={(e) => e.stopPropagation()}>

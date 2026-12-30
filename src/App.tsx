@@ -8,11 +8,11 @@ import { Sync, type SyncState } from './lib/sync'
 import { loadPart } from './lib/update'
 import { Login } from './screens/Login'
 
-// start fetching right away, so it's usually here before anyone has typed a password
+// Start fetching now, so it's usually here before anyone has typed a password.
 const dojo = import('./Dojo')
-dojo.catch(() => {}) // only matters once someone is signed in
+dojo.catch(() => {}) // we only care if it failed once someone is signed in
 
-/** Who is signed in, their saved progress, and keeping it in sync. The screens are in Dojo. */
+/** Who's signed in, their progress, and keeping it saved and synced. The screens live in Dojo. */
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [data, setDataState] = useState<UserData | null>(null)
@@ -34,12 +34,12 @@ export default function App() {
     }
     setSession(s)
     localStorage.setItem('ciel.lastUser', s.user)
-    // ask the browser not to evict saved progress under storage pressure / inactivity
+    // Ask the browser not to throw out saved progress when it runs low on space.
     navigator.storage?.persist?.().catch(() => {})
     const merged = { ...freshData(), ...(d ?? {}) }
     latest.current = merged
     setDataState(merged)
-    // cloud sync: pull other devices' progress, merge, push back
+    // Get what other devices saved, merge it with ours, and send it back.
     syncRef.current?.stop()
     syncRef.current = null
     setHelp(null)
@@ -96,14 +96,14 @@ export default function App() {
 
   const saveNow = useCallback(() => {
     if (session && latest.current) saveEncrypted(session, latest.current)
-    // an answer from the last moment is still waiting on the timer, so sync doesn't know about it yet
+    // The last answer may still be waiting on the timer. Tell sync about it, or it only gets saved here.
     if (saveTimer.current) syncRef.current?.schedule()
     clearTimeout(saveTimer.current)
     saveTimer.current = 0
     syncRef.current?.flush(true)
   }, [session])
 
-  // save + sync when the tab is hidden/closed; pull other devices' progress when it comes back
+  // Leaving might be the last chance to save. Coming back, another device may have new progress.
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === 'hidden') saveNow()
@@ -117,7 +117,7 @@ export default function App() {
     }
   }, [saveNow])
 
-  // light / dark theme → <html data-theme=…> (also remembered locally so the login screen matches)
+  // Remember the theme outside the account too, so the login screen matches.
   useEffect(() => {
     const t = data?.theme ?? (localStorage.getItem('ciel.theme') === 'light' ? 'light' : 'dark')
     document.documentElement.dataset.theme = t
@@ -125,7 +125,6 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#d3e4ff' : '#1e2a72')
   }, [data?.theme])
 
-  // Japanese typeface preference → <html data-jp=…>
   useEffect(() => {
     document.documentElement.dataset.jp = data?.jpFont ?? 'textbook'
   }, [data?.jpFont])
@@ -140,7 +139,7 @@ export default function App() {
     setDataState(null)
   }
 
-  /** Carry on with a new password: stop everything that still uses the old one, then save and reopen. */
+  /** Switch to a new password. Stop everything still using the old one first, then save and reopen. */
   const adopt = async (next: { session: Session; data: UserData }) => {
     syncRef.current?.stop()
     clearTimeout(saveTimer.current)

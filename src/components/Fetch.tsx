@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { drawSprite, meow, SHUNA } from '../lib/cats'
 
-// Shuna-chan plays fetch. Tap the bottle cap to toss it (or drag & fling to aim).
-// The cap flies and bounces; Shuna-chan chases it, leaps for mid-air catches,
-// and trots it back to the slot.
+// Shuna-chan plays fetch. Tap the bottle cap to toss it, or drag and fling to aim.
+// She chases it, jumps for it if she can, and trots it back.
 
 const CAP_PAL: Record<string, string> = { r: '#b8453a', R: '#f7a58a', W: '#fff6e6', k: '#7a2a22' }
-// face-on frame and edge-on frame alternate while spinning
+// these two alternate while it spins
 const CAP_FACE = ['..rrrr..', '.rRRRRr.', 'rRWWWWRr', 'rRWRRWRr', 'rRWRRWRr', 'rRWWWWRr', '.rRRRRr.', '..rrrr..']
 const CAP_EDGE = ['........', '........', '........', 'rRrRrRrR', 'RRRRRRRR', 'kkkkkkkk', '........', '........']
 
@@ -65,7 +64,7 @@ export function Fetch({ sound }: { sound: boolean }) {
       cv.style.height = innerHeight + 'px'
       c.setTransform(dpr, 0, 0, dpr, 0, 0)
       c.imageSmoothingEnabled = false
-      drawn = -1 // resizing wipes the canvas
+      drawn = -1 // resizing wipes the canvas, so draw again
     }
     resize()
     window.addEventListener('resize', resize)
@@ -137,10 +136,9 @@ export function Fetch({ sound }: { sound: boolean }) {
         cat.x = Math.max(0, Math.min(W - SW, cat.x))
         const catTop = F - SH - cat.jump
         const capBottom = cap.y + CAP
-        // leap for a falling cap that's within reach
+        // jump if it's coming down within reach
         if (cat.jump === 0 && cap.state === 'flying' && cap.vy > 0 && Math.abs(dx) < 70 && capBottom > F - 150 && capBottom < F - SH - 6)
           cat.vy = -640
-        // catch / pick up: cap overlaps Shuna-chan's body
         const overlap = cap.x < cat.x + SW && cap.x + CAP > cat.x && cap.y < catTop + SH && capBottom > catTop - 4
         if (overlap) {
           const midAir = cat.jump > 8 || capBottom < F - 4
@@ -156,7 +154,6 @@ export function Fetch({ sound }: { sound: boolean }) {
           cat.x += Math.sign(dx) * Math.min(Math.abs(dx), TROT * dt)
           moving = true
         } else if (cat.jump === 0) {
-          // drop it back in the slot
           cap.state = 'home'
           cat.mode = 'idle'
           cat.face = 1
@@ -176,7 +173,7 @@ export function Fetch({ sound }: { sound: boolean }) {
 
       const frameMs = cat.mode === 'chase' ? 70 : cat.mode === 'return' ? 110 : 160
       const bob = moving || cat.mode === 'idle' ? Math.floor(t / frameMs) % 2 : 0
-      // just sitting there: only redraw when the frame flips
+      // Nothing moves while she sits there, so only redraw when she bobs.
       const pose = cat.mode === 'idle' && cat.jump === 0 && cat.vy === 0 && t > s.bubbleUntil ? bob : -1
       raf = requestAnimationFrame(tick)
       if (pose >= 0 && pose === drawn) return
@@ -194,7 +191,7 @@ export function Fetch({ sound }: { sound: boolean }) {
       drawSprite(c, SHUNA, 0, bob)
       if (cap.state === 'carried') {
         c.scale(1 / S, 1 / S)
-        // held in her mouth, in front of her face
+        // in her mouth
         drawSprite(c, CAP_FACE, -4 * 2, 3 * S + bob * S, 2, CAP_PAL)
       }
       c.restore()
@@ -203,10 +200,9 @@ export function Fetch({ sound }: { sound: boolean }) {
         drawSprite(c, rows, cap.x, cap.y, CS, CAP_PAL)
       }
 
-      // bubble follows her head
       const b = bubbleRef.current
       if (b) {
-        // keep the bubble fully on screen
+        // don't let it run off the screen
         const bw = b.offsetWidth
         const bx = Math.max(6, Math.min(W - bw - 6, cat.x + SW / 2 - bw / 2))
         b.style.transform = `translate(${bx}px, ${sy - 8}px) translateY(-100%)`
@@ -245,7 +241,7 @@ export function Fetch({ sound }: { sound: boolean }) {
     const dy = e.clientY - d.y
     const dt = Math.max(40, performance.now() - d.t) / 1000
     if (Math.hypot(dx, dy) < 14) {
-      // simple tap: a random lob across the screen
+      // just a tap: lob it somewhere random
       const far = innerWidth * (0.35 + Math.random() * 0.55)
       const vy = -(900 + Math.random() * 450)
       const air = (2 * -vy) / G

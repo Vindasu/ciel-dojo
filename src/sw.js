@@ -1,10 +1,10 @@
-/* Offline service worker. The build fills in the version and file list below (see vite.config.ts). */
+/* Keeps a copy of the app so it works offline. The build fills in the version and file list (see vite.config.ts). */
 const VERSION = '__VERSION__'
 const FILES = __FILES__
 const APP = 'ciel-app-' + VERSION
 const FONTS = 'ciel-fonts'
 
-/** Files in assets/ get a new name when they change, so any copy we already have is good. Always ask about the rest. */
+/** Files in assets/ get a new name when they change, so if we have one it's good. Ask the server about the rest. */
 async function save(cache, file) {
   const named = file.startsWith('assets/')
   const have = named && (await caches.match(file, { ignoreVary: true }))
@@ -30,7 +30,7 @@ self.addEventListener('activate', (e) => {
   )
 })
 
-/** Network first for the page itself (so updates show up), cached copy when offline or slow. */
+/** Ask the server for the page first, so updates show up. If it's slow or we're offline, use our copy. */
 async function page(req) {
   const cache = await caches.open(APP)
   try {
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
 
-  // Google Fonts: keep whatever has been used, refresh in the background
+  // Google Fonts: use what we have, and get a fresh one in the background
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(
       caches.open(FONTS).then(async (c) => {
@@ -64,11 +64,11 @@ self.addEventListener('fetch', (e) => {
     return
   }
 
-  if (url.origin !== self.location.origin) return // cloud sync etc. go straight to the network
+  if (url.origin !== self.location.origin) return // sync and such go straight to the network
   if (req.mode === 'navigate') {
     e.respondWith(page(req))
     return
   }
-  // app files: cache first (their names change with every build)
+  // our copy first, since the names change when the files do
   e.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)))
 })

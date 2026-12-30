@@ -7,7 +7,7 @@ import { Ruby } from '../components/WordParts'
 import { Pitch } from '../components/Pitch'
 import { morae, pitchName, pitchOf } from '../lib/japanese/pitch'
 
-// 単語リスト — every vocab word with its reading, pitch accent and meaning.
+// 単語リスト: every word with its reading, pitch and meaning.
 
 export function WordList({ go, level }: { go: (v: View) => void; level: Level }) {
   const [lv, setLv] = useState<Level>(level)

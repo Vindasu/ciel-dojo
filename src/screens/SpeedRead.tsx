@@ -10,7 +10,7 @@ import { shuffle } from '../lib/random'
 
 type Phase = 'ready' | 'reading' | 'questions' | 'result'
 
-/** Least-recently-read passage at the chosen level. */
+/** The passage at their level they haven't read in the longest time. */
 function pickPassage(data: UserData): SpeedPassage {
   const pool = SPEED_PASSAGES.filter((p) => levelMatch(p.level, data.level))
   const last = new Map<string, number>()
@@ -55,19 +55,18 @@ export function SpeedRead({
   )
   const prevBest = useMemo(
     () => Math.max(0, ...(data.speed ?? []).filter((s) => s.cpm && s.level === level && s.correct === s.total).map((s) => s.cpm!)),
-    // only on mount / passage change
+    // only when it opens or the passage changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [passage],
   )
 
-  // live clock while reading
   useEffect(() => {
     if (phase !== 'reading') return
     const t = setInterval(() => setNow(Date.now()), 200)
     return () => clearInterval(t)
   }, [phase])
 
-  // pacer: advance the highlight chunk by chunk at the chosen characters-per-minute
+  // move the highlight along one phrase at a time, at the speed they picked
   useEffect(() => {
     if (mode !== 'pacer' || phase !== 'reading') return
     if (chunkIdx >= parts.length) {
@@ -77,7 +76,7 @@ export function SpeedRead({
     const c = parts[chunkIdx]
     const wait = c === '\n' ? 120 : Math.max(180, (charCount(c) / pace) * 60_000)
     const t = setTimeout(() => setChunkIdx((i) => i + 1), wait)
-    // keep the current phrase in view
+    // keep the phrase on screen
     textRef.current?.querySelector('.pc-now')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps

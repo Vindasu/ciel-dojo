@@ -1,7 +1,6 @@
-// The royal felines from name-day-quest.html — same sprite rows, palette, 2-frame bob
-// (150 ms), walk-across animation and triangle-wave meow.
-//   Shuna-chan   — the tortie-point Siamese
-//   Benimaru-kun — the brown floof
+// The royal cats, borrowed from name-day-quest.html: same pixels, same colors, same walk, same meow.
+//   Shuna-chan: the tortie-point Siamese
+//   Benimaru-kun: the brown floof
 
 export type CatName = 'shuna' | 'beni'
 
@@ -30,7 +29,7 @@ function ctx() {
   if (actx.state === 'suspended') actx.resume()
   return actx
 }
-/** iOS keeps Web Audio suspended until a tap; resume it on the first one. */
+/** iOS keeps sound off until someone taps, so turn it on with the first tap. */
 export function unlockAudioOnFirstTap() {
   document.addEventListener('pointerdown', () => { try { ctx() } catch { /* no audio */ } }, { once: true, capture: true })
 }
@@ -56,7 +55,7 @@ export function meow(on: boolean) {
   }
 }
 
-/** Soft two-note chirp for a correct answer. */
+/** Two quick notes, going up if it's right and down if it's wrong. */
 export function chime(on: boolean, good: boolean) {
   if (!on) return
   try {
@@ -96,7 +95,7 @@ interface RunOpts {
   fromLeft?: boolean
   /** px from the bottom */ bottom?: number
 }
-/** A cat strolls (or sprints / hops) across the screen, sometimes with a speech bubble. */
+/** Sends a cat across the screen, sometimes with something to say. */
 export function spawnCat(type: CatName, bubbleText?: string, opts: RunOpts = {}) {
   if (catCount >= 40) return
   catCount++
@@ -130,7 +129,7 @@ export function spawnCat(type: CatName, bubbleText?: string, opts: RunOpts = {})
   const span = innerWidth + 20 + 14 * scale
   const hop = opts.hop ?? rnd(0, 1) < 0.3
   const ph = rnd(0, 6)
-  // running cats move their legs faster
+  // legs go faster when they run
   const frameMs = dur < 2600 ? 80 : 150
   if (fromLeft) cv.style.transform = 'scaleX(-1)'
   const step = (t: number) => {
@@ -153,7 +152,7 @@ const VICTORY_SHOUTS: Record<CatName, string[]> = {
   shuna: ['やったー！', 'Shuna-chan wins!', 'ごうかく！', 'えらい！', 'かんぺき〜'],
   beni: ['にゃっほー！', 'Benimaru-kun zoomies!', 'すごい！', 'ばんざい！', 'victory snacks?'],
 }
-/** Victory lap: Shuna-chan and Benimaru-kun sprint and bounce across the whole screen, both directions. */
+/** Both cats sprint across the whole screen, in both directions. */
 export function victoryRun(waves = 3) {
   const lanes = [0.08, 0.3, 0.52, 0.74]
   let i = 0
@@ -171,7 +170,7 @@ export function victoryRun(waves = 3) {
   }
 }
 
-// ---------- named lines for feedback & results ----------
+// ---------- what they say about your answers ----------
 export const CAT_NAME: Record<CatName, string> = { shuna: 'Shuna-chan', beni: 'Benimaru-kun' }
 
 const LINES = {

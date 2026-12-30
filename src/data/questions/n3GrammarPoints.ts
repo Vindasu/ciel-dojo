@@ -2,9 +2,9 @@ import type { Question } from '../types'
 import { rotate } from './build'
 
 // ---------------------------------------------------------------------------
-// N3 文法形式 — one question for every N3 grammar point on the standard list
-// (JLPT Sensei's 182-point N3 list) that n3grammar.ts doesn't already drill.
-// [prompt, [correct, wrong×3], grammar point, translation, why-not for each wrong choice]
+// N3 文法形式: one question for each point on JLPT Sensei's 182-point N3 list
+// that n3Grammar.ts doesn't already cover.
+// [prompt, [right, wrong×3], grammar point, translation, why each wrong choice doesn't fit]
 // ---------------------------------------------------------------------------
 
 type T = [string, [string, string, string, string], string, string, [string, string, string]]

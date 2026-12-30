@@ -7,18 +7,18 @@ import { readZipDeep } from '../lib/zip'
 import type { QuizCfg, View } from '../types'
 
 // ---------------------------------------------------------------------------
-// 公式問題集 self-check: Ciel works a paper from her own copy of the practice book
-// (timed, like the real test), taps her answers here, and gets graded per 問題 with
-// a one-tap drill for each weak question type. The book's audio can be loaded from
-// the zip on her device; it's kept in this browser (IndexedDB) and never uploaded.
+// 公式問題集 check. Ciel does a paper from their own copy of the practice book, timed like the real test,
+// and taps the answers in here. We grade each 問題 and offer a drill for the weak ones.
+// The book's audio can come from the zip on their device. It stays in this browser (IndexedDB)
+// and never gets uploaded.
 // ---------------------------------------------------------------------------
 
-type Answers = Record<string, number[]> // paper id → chosen numbers (0 = blank), in question order
+type Answers = Record<string, number[]> // paper → the numbers they picked, in order (0 = blank)
 const KEY = 'ciel.book'
 
 const load = (): { a: Answers; checked: string[] } => ({ a: {}, checked: [], ...readJSON(KEY, {}) })
 
-// ---------- audio + PDFs kept on this device ----------
+// ---------- the book's audio and PDFs, kept on this device ----------
 const DB = 'ciel-book'
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
@@ -81,7 +81,6 @@ export function BookCheck({ data, go, start }: { data: UserData; go: (v: View) =
 
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(state)), [state])
 
-  // load saved book files once
   useEffect(() => {
     let made: string[] = []
     getFiles()
@@ -94,7 +93,6 @@ export function BookCheck({ data, go, start }: { data: UserData; go: (v: View) =
     return () => made.forEach((u) => URL.revokeObjectURL(u))
   }, [])
 
-  // paper timer
   useEffect(() => {
     if (!endAt) return
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -170,7 +168,6 @@ export function BookCheck({ data, go, start }: { data: UserData; go: (v: View) =
   const hasAudio = Object.keys(urls).some((k) => k.startsWith('t'))
   const pdfs = (['N4V', 'N4G', 'N4R', 'N4L', 'N4script'] as const).filter((k) => urls[k])
 
-  // results
   const rows = paper.parts.map((part) => {
     const o = offset(paper, part)
     const right = part.key.filter((k, i) => ans[o + i] === k).length

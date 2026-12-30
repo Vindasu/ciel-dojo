@@ -1,6 +1,6 @@
 import type { Line } from '../data/types'
 
-// Japanese text-to-speech for the listening section (Web Speech API, offline on most devices).
+// Reads Japanese out loud with the browser's own voices. Most devices can do it offline.
 
 let voices: SpeechSynthesisVoice[] = []
 function loadVoices() {
@@ -20,7 +20,7 @@ function pickVoice(s: Line['s']) {
   const females = voices.filter((v) => v !== male && /haruka|ayumi|kyoko|nanami|sayaka|female|女|google/i.test(v.name))
   if (s === 'M') return male ?? voices[0]
   if (s === 'F') return females[0] ?? voices[voices.length > 1 ? 1 : 0]
-  // narrator: a different voice from the female speaker when possible
+  // give the narrator a different voice from the woman, if there is one
   return females[1] ?? females[0] ?? voices[0]
 }
 
@@ -30,7 +30,7 @@ export function stopSpeech() {
   if (speechAvailable()) speechSynthesis.cancel()
 }
 
-/** Speak lines in order. Different voices / pitch per speaker. Resolves when finished or stopped. */
+/** Reads the lines in order, with a different voice or pitch for each speaker. Done when it finishes or gets stopped. */
 export function speakLines(lines: Line[], rate = 0.9, onLine?: (i: number) => void): Promise<void> {
   stopSpeech()
   const my = ++token
@@ -46,7 +46,7 @@ export function speakLines(lines: Line[], rate = 0.9, onLine?: (i: number) => vo
       const v = pickVoice(ln.s)
       if (v) u.voice = v
       u.rate = rate
-      // If only one voice exists, pitch distinguishes speakers.
+      // if there's only one voice, pitch is how you tell them apart
       u.pitch = ln.s === 'M' ? 0.75 : ln.s === 'F' ? 1.3 : 1
       u.onend = () => {
         i++
@@ -62,10 +62,10 @@ export function speakLines(lines: Line[], rate = 0.9, onLine?: (i: number) => vo
   })
 }
 
-/** Read one word or sentence aloud. */
+/** Reads one word or sentence out loud. */
 export const say = (t: string, rate = 0.85) => void speakLines([{ s: 'N', t }], rate)
 
-/** iOS/Safari only allow speech after a user gesture. Speak a silent utterance on the first tap. */
+/** iOS won't speak until someone taps, so say nothing (literally) on the first tap. */
 export function unlockSpeechOnFirstTap() {
   if (!speechAvailable()) return
   const unlock = () => {

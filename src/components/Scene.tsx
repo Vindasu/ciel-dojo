@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { rngOf, type Rng } from '../lib/random'
 
-// The view behind the dojo, drawn as pixel art on a small canvas that CSS scales up:
-// Mt. Fuji over a lake, a torii, a pagoda, cherry trees swaying on the bank and wisteria
-// hanging from the top corners. Dusk in dark mode, dawn in light mode; the sky itself is
-// the CSS gradient (--sky) showing through. Everything is generated here, no image files.
+// The view behind the app: Mt. Fuji over a lake, a torii, a pagoda, cherry trees and wisteria.
+// It's drawn small and CSS scales it up, which is what makes it pixel art. Dusk in dark mode, dawn in light mode.
+// The sky is just the CSS gradient (--sky) showing through. No image files.
 
 type Sprite = HTMLCanvasElement
 type Pal = {
@@ -46,7 +45,7 @@ const px = (g: CanvasRenderingContext2D, col: string, x: number, y: number, w = 
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
 }
 
-/** Filled disc made of whole pixels. */
+/** A filled circle made of whole pixels. */
 function disc(g: CanvasRenderingContext2D, col: string, cx: number, cy: number, r: number) {
   for (let y = -Math.ceil(r); y <= r; y++) {
     const half = Math.floor(Math.sqrt(Math.max(0, r * r - y * y)))
@@ -54,7 +53,7 @@ function disc(g: CanvasRenderingContext2D, col: string, cx: number, cy: number, 
   }
 }
 
-/** A clump of blossom: many small puffs, dark ones underneath, lit ones towards the top left. */
+/** A clump of blossom: lots of small puffs, dark at the bottom and lit from the top left. */
 function clump(rx: number, ry: number, pal: string[], rnd: Rng): Sprite {
   const pad = 4
   const [c, g] = sprite(rx * 2 + pad * 2, ry * 2 + pad * 2)
@@ -69,7 +68,7 @@ function clump(rx: number, ry: number, pal: string[], rnd: Rng): Sprite {
     const tone = Math.max(0, Math.min(pal.length - 1, Math.floor(((p.lit + 0.85) / 1.7) * pal.length)))
     const x = Math.round(pad + rx + p.x * rx)
     const y = Math.round(pad + ry + p.y * ry)
-    // a five-petal-ish plus shape
+    // a plus is close enough to five petals
     px(g, pal[tone], x - 1, y, 3, 1)
     px(g, pal[tone], x, y - 1, 1, 3)
     if (rnd() < 0.4) px(g, pal[tone], x + 1, y + 1)
@@ -80,7 +79,7 @@ function clump(rx: number, ry: number, pal: string[], rnd: Rng): Sprite {
 type Swayer = { s: Sprite; x: number; y: number; amp: number; ph: number }
 type Raceme = { s: Sprite; x: number; y: number; amp: number; ph: number }
 
-/** Trunk and boughs go on the still layer; the blossom clumps are returned so they can sway. */
+/** Draws the trunk and branches, and hands back the blossom so it can sway on its own. */
 function tree(g: CanvasRenderingContext2D, x: number, base: number, h: number, dir: number, p: Pal, pal: string[], rnd: Rng): Swayer[] {
   const limb = (x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, r0: number, r1: number) => {
     const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.6)
@@ -106,7 +105,7 @@ function tree(g: CanvasRenderingContext2D, x: number, base: number, h: number, d
   limb(X(0.06), Y(0.47), X(0.1), Y(0.62), X(0.06), Y(0.85), r * 0.7, r * 0.2)
   // roots
   px(g, p.bark[2], x - r * 2, base - 1, r * 4, 1)
-  // [x, y, rx, ry] in tree heights, back to front
+  // [x, y, width, height] as fractions of the tree's height, back to front
   const crown = [
     [-0.12, 0.8, 0.26, 0.15], [0.24, 0.78, 0.26, 0.15], [0.05, 0.9, 0.24, 0.12],
     [-0.42, 0.62, 0.21, 0.11], [0.54, 0.6, 0.22, 0.11], [-0.24, 0.7, 0.2, 0.11],
@@ -114,12 +113,12 @@ function tree(g: CanvasRenderingContext2D, x: number, base: number, h: number, d
   ]
   return crown.map(([cx, cy, rx, ry]) => {
     const s = clump(Math.max(2, rx * h), Math.max(2, ry * h), pal, rnd)
-    // outer and higher clumps move more; neighbours are nearly in step, like a gust crossing the tree
+    // The outer and higher clumps move more. Neighbors move nearly together, like a gust crossing the tree.
     return { s, x: Math.round(X(cx) - s.width / 2), y: Math.round(Y(cy) - s.height / 2), amp: h * (0.008 + Math.abs(cx) * 0.02 + cy * 0.006), ph: X(cx) * 0.035 }
   })
 }
 
-/** One hanging wisteria flower: wide and pale-tipped at the top, tapering to a point. */
+/** One hanging wisteria flower, wide at the top and down to a point. */
 function raceme(len: number, wide: number, pal: string[], rnd: Rng): Sprite {
   const [c, g] = sprite(wide * 2 + 3, len + 2)
   const mid = wide + 1
@@ -145,7 +144,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   const [back, g] = sprite(W, H)
   const sway: Swayer[] = []
 
-  // moon / morning sun, with two stepped halos
+  // moon or morning sun, with two halos
   const mx = Math.round(W * 0.865)
   const my = Math.round(H * 0.33)
   const mr = Math.max(6, Math.min(15, Math.round(W * 0.026)))
@@ -153,7 +152,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   disc(g, p.halo, mx, my, mr * 1.6)
   disc(g, p.disc, mx, my, mr)
 
-  // Fuji: concave slopes, broken snow line
+  // Fuji, with a broken snow line
   const fx = Math.round(W * (W < 220 ? 0.4 : 0.2))
   const fh = Math.round(Math.min(H * 0.36, W * 0.2 + 22))
   const fw = fh * 2.1
@@ -163,7 +162,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
     const top = horizon - Math.round(fh * Math.min(0.98 - ((x * 3) % 4) * 0.006, Math.pow(1 - d, 1.9) * 1.04))
     const line = horizon - fh * 0.66 + (((x * 7) % 5) - 2) * fh * 0.02 + (Math.floor(x / 4) % 2 ? fh * 0.06 : -fh * 0.02)
     for (let y = top; y < horizon; y++) {
-      // light from the left; the ridge between the sides wanders, and gullies fan out from the summit
+      // Light comes from the left. The ridge wanders a bit, and gullies fan out from the top.
       const ridgeX = fx + (y - peak) * 0.16 + (Math.floor((y - peak) / 5) % 3) * 2 - 2
       const fan = Math.abs(((x - fx) / (y - peak + fh * 0.12)) * 7 + 40) % 2
       const shade = x > ridgeX ? 2 : fan < 0.55 ? 1 : 0
@@ -171,7 +170,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
     }
   }
 
-  // two low ranges in front
+  // two low ranges in front of it
   const ridge = (col: string, h: number, f: number, seed: number) => {
     for (let x = 0; x < W; x++) {
       const y = h * (0.55 + 0.28 * Math.sin(x * f + seed) + 0.17 * Math.sin(x * f * 2.7 + seed * 2))
@@ -179,7 +178,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
     }
   }
   ridge(p.range[0], H * 0.1, 0.032, 1.4)
-  // cherry groves far off on the slopes
+  // cherry trees way off on the slopes
   const grove = (n: number, y: number, size: number) => {
     for (let i = 0; i < n; i++) {
       const s = clump(size * (0.8 + rnd() * 0.7), size * (0.45 + rnd() * 0.3), p.far, rnd)
@@ -189,14 +188,14 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   ridge(p.range[1], H * 0.055, 0.05, 4)
   grove(Math.round(W / 26), H * 0.015, Math.max(4, H * 0.024))
 
-  // lake, in bands that pick up the sky
+  // the lake, in bands that pick up the sky
   const depth = H - horizon
   p.lake.forEach((c, i) => px(g, c, 0, horizon + (depth * i) / p.lake.length, W, depth / p.lake.length + 1))
   for (let i = 1; i < p.lake.length; i++) {
     const y = Math.round(horizon + (depth * i) / p.lake.length)
-    for (let x = i % 2; x < W; x += 2) px(g, p.lake[i], x, y - 1) // one dithered row between bands
+    for (let x = i % 2; x < W; x += 2) px(g, p.lake[i], x, y - 1) // one speckled row so the bands blend
   }
-  // faint reflection of Fuji
+  // a faint reflection of Fuji
   g.globalAlpha = 0.35
   for (let y = 0; y < depth * 0.45; y += 2) {
     const half = fw * 0.5 * (1 - y / (depth * 0.5))
@@ -204,7 +203,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   }
   g.globalAlpha = 1
 
-  // torii standing in the water
+  // the torii, standing in the water
   const t = Math.max(9, Math.round(H * 0.085))
   const tx = Math.round(W * (W < 220 ? 0.78 : 0.275))
   const ty = horizon + Math.round(depth * 0.3)
@@ -223,7 +222,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   for (let y = 1; y < t * 0.7; y += 2) for (const s of [-1, 1]) px(g, p.torii[1], tx + s * tw - pw / 2 + (y % 4 ? 0 : 1), ty + y, pw, 1)
   g.globalAlpha = 1
 
-  // near bank, with grass tufts
+  // the near bank, with some grass
   const [front, f] = sprite(W, H)
   const bankY = (x: number) => shore + Math.round(H * 0.035 * Math.cos((x / W) * Math.PI * 2 + Math.PI) + Math.sin(x * 0.09) * 1.2)
   for (let x = 0; x < W; x++) {
@@ -274,7 +273,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   // wisteria hanging from the top corners
   const racemes: Raceme[] = []
   const [vine, v] = sprite(W, Math.ceil(H * 0.2))
-  const reach = Math.max(W * 0.13, Math.min(margin, 150)) // stays beside the page column, clear of its header
+  const reach = Math.max(W * 0.13, Math.min(margin, 150)) // keep it beside the page, not over its header
   const longest = Math.min(H * 0.2, W < 220 ? 14 : 16 + reach * 0.26)
   for (const side of [0, 1]) {
     const at = (d: number) => (side ? W - 1 - d : d)
@@ -293,7 +292,7 @@ function paint(W: number, H: number, light: boolean, margin: number) {
     }
   }
 
-  // clouds: flat stacked bars
+  // clouds are just stacked bars
   const clouds = Array.from({ length: Math.max(3, Math.round(W / 90)) }, (_, i) => {
     const w = 26 + rnd() * 34
     const [s, c] = sprite(w, 7)
@@ -308,10 +307,10 @@ function paint(W: number, H: number, light: boolean, margin: number) {
   }))
   const glints = Array.from({ length: Math.round(W / 9) }, () => ({ x: rnd() * W, y: horizon + 2 + rnd() * (shore - horizon), w: 3 + rnd() * 7, ph: rnd() * 6 }))
 
-  /** Draw the moment t (seconds). */
+  /** Draws one moment. t is in seconds. */
   return (out: CanvasRenderingContext2D, t: number) => {
     out.clearRect(0, 0, W, H)
-    // the breeze swells and fades instead of ticking like a metronome
+    // let the breeze come and go, or it ticks like a metronome
     const gust = 0.65 + 0.35 * Math.sin(t * 0.23)
     const wind = (ph: number, amp: number) => Math.round((Math.sin(t * 1.15 - ph) * 0.8 + Math.sin(t * 0.47 - ph * 1.7) * 0.4) * amp * gust)
 
@@ -356,7 +355,7 @@ export default function Scene() {
       clearTimeout(timer)
       if (document.hidden) return
       draw?.(out, calm.matches ? 0 : performance.now() / 1000)
-      if (!calm.matches) timer = window.setTimeout(tick, 100) // 10 frames a second suits pixel art, and batteries
+      if (!calm.matches) timer = window.setTimeout(tick, 100) // 10 frames a second looks right for pixel art, and it's easy on the battery
     }
     const build = () => {
       const w = el.clientWidth

@@ -4,12 +4,12 @@ import { F, M, N, rotate } from './build'
 interface LItem {
   level: Level
   kind: 'task' | 'point' | 'utterance' | 'response'
-  /** situation text shown on screen (for 発話表現 the real test shows a picture) */
+  /** what's going on, in words (for 発話表現 the real test shows a picture) */
   scene?: string
   lines: Line[]
   question?: string
   choices: string[]
-  answer: number // 1-based
+  answer: number // counts from 1
   explain: string
 }
 
@@ -523,7 +523,7 @@ const ITEMS: LItem[] = [
 export function listeningQuestions(): Question[] {
   return ITEMS.map((it, i) => {
     const spoken = it.kind === 'utterance' || it.kind === 'response'
-    // The real test asks the question before AND after the dialogue (課題理解/ポイント理解).
+    // The real test asks before AND after the dialogue (課題理解/ポイント理解).
     const audio: Line[] =
       it.question && !spoken ? [N(it.question), ...it.lines, N(it.question)] : it.lines
     return {

@@ -27,7 +27,7 @@ import { WordFlash } from './screens/WordFlash'
 import { WordList } from './screens/WordList'
 import type { QuizCfg, QuizResult, View } from './types'
 
-/** Everything behind the login. It loads as its own file, because the question bank is most of the download. */
+/** Everything behind the login. It's its own file because the questions are most of the download. */
 export function Dojo({
   session,
   data,
@@ -47,7 +47,7 @@ export function Dojo({
 }) {
   const [view, setView] = useState<View>({ v: 'home' })
 
-  // back on the home screen in a tab that was left open: pick up a newer deploy if there is one
+  // A tab left open on the home screen has nothing to lose, so check for a new version when it's shown again.
   const atHome = view.v === 'home'
   useEffect(() => (atHome ? reloadOnReturn() : undefined), [atHome])
 
@@ -110,7 +110,7 @@ export function Dojo({
       if (cfg.mode === 'mock' && cfg.paper && cfg.level) {
         start({ ...cfg, questions: buildPaper(cfg.paper, cfg.level) })
       } else {
-        // fresh pick from the same pool: prefer what was missed + due
+        // same questions, but missed and due ones come first
         const pool = [...new Map(cfg.questions.map((q) => [q.id, q])).values()]
         start({ ...cfg, questions: pickSession(pool, data, pool.length) })
       }
@@ -118,7 +118,7 @@ export function Dojo({
     [start, data],
   )
 
-  // reading-speed drills: keep their own history, and count toward today's activity / streak
+  // Speed drills keep their own history, but they still count toward today and the streak.
   const logSpeed = useCallback(
     (l: SpeedLog) =>
       setData((d) => {
@@ -144,7 +144,7 @@ export function Dojo({
   )
 
   const level1 = levelNum(data.level)
-  // furigana goes on words above the lowest level being studied (N4+N5 → above N4)
+  // N4+N5 counts as N4, so furigana goes on words above N4
   setStudyLevel(level1)
   return (
     <>

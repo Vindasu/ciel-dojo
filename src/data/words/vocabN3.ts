@@ -1,9 +1,9 @@
-// N3 vocabulary: drills (漢字読み / 表記), flashcards and the word list.
-// First block: hand-picked core words with app-written meanings.
-// Second block: the rest of the standard N3 list (Jonathan Waller / tanos.co.uk N3 list,
-// via jamsinclair/open-anki-jlpt-decks, MIT), meanings shortened to the main senses.
-// Words already on the N5 / N4 lists are skipped when loaded.
-// Format: written | reading | meaning
+// N3 words for drills, flashcards and the word list.
+// The first block is hand-picked core words, with meanings written for this app.
+// The second is the rest of Jonathan Waller's N3 list (tanos.co.uk), by way of
+// jamsinclair/open-anki-jlpt-decks (MIT), with the meanings cut down to the main ones.
+// Words already on the N5 or N4 list get skipped when this loads.
+// written | reading | meaning
 
 export const N3_VOCAB_SRC = `
 政治|せいじ|politics

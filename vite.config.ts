@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
-// Strict Content-Security-Policy, injected only into the production build
-// (Vite's dev server needs inline scripts for hot reload).
+// A strict security policy for the real build: the page only runs our own code.
+// The dev server can't have it, because hot reload needs inline scripts.
 const cspFor = (syncUrl?: string) => [
   "default-src 'self'",
   "script-src 'self'",
@@ -28,9 +28,8 @@ const csp = (CSP: string): Plugin => ({
     ),
 })
 
-// Offline support: a service worker that precaches the whole built app (every file
-// in this build plus public/), so after one visit the site opens with no connection.
-// The file list is baked in, so each deploy ships a new sw.js and phones pick it up.
+// Works offline: after one visit, the whole app is saved on the device.
+// The list of files is written into sw.js, so every publish changes it and phones notice.
 const offline = (): Plugin => ({
   name: 'offline-sw',
   apply: 'build',
@@ -38,7 +37,7 @@ const offline = (): Plugin => ({
     const fixed = readdirSync('public')
     const files = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...fixed]
     const worker = readFileSync('src/sw.js', 'utf8')
-    // public/ files keep their names when they change, so what's in them counts too
+    // files in public/ keep their name when they change, so what's in them counts too
     const hash = createHash('sha256').update(files.join('|') + worker)
     for (const f of fixed) hash.update(readFileSync(`public/${f}`))
     const version = hash.digest('hex').slice(0, 12)
@@ -49,8 +48,8 @@ const offline = (): Plugin => ({
   },
 })
 
-// base './' makes the build work at any GitHub Pages path (user.github.io/<repo>/).
-// VITE_SYNC_URL / VITE_SYNC_KEY (Supabase project URL + publishable/anon key) turn on cloud sync.
+// base './' lets the site live in any folder, which GitHub Pages needs.
+// VITE_SYNC_URL and VITE_SYNC_KEY turn on cloud sync.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
@@ -59,7 +58,7 @@ export default defineConfig(({ mode }) => {
     build: {
       chunkSizeWarningLimit: 900,
       rolldownOptions: {
-        // The questions and word lists are most of the app but rarely change, so they get their own file.
+        // The questions and word lists are most of the app but don't change much, so they get their own file.
         output: { codeSplitting: { groups: [{ name: 'study-data', test: /[\\/]src[\\/]data[\\/](questions|words)[\\/]/ }] } },
       },
     },

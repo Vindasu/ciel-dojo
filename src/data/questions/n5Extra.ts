@@ -2,16 +2,15 @@ import type { Kind, Line, Question } from '../types'
 import { F, N, M, rotate, scramble, starQuestion, type Star } from './build'
 
 // ---------------------------------------------------------------------------
-// Extra N5 items in the style of the N5 paper: only N5-list kanji, everything else
-// in kana, short everyday sentences. Covers every N5 問題 type:
-//  文字・語彙: 漢字読み, 表記 (incl. katakana), 文脈規定, 言い換え類義
+// More N5 questions, covering every type on the N5 paper:
+//  文字・語彙: 漢字読み, 表記 (with katakana), 文脈規定, 言い換え類義
 //  文法: 文法形式, ★ 文の組み立て, 文章の文法
 //  読解: 短文, 中文, 情報検索
 //  聴解: 課題理解, ポイント理解, 発話表現, 即時応答
-// All sentences are original.
+// Short everyday sentences, with only N5 kanji and the rest in kana. All original.
 // ---------------------------------------------------------------------------
 
-// 文法形式 — [prompt, choices (correct first), point, translation]
+// 文法形式: [prompt, choices (right one first), point, translation]
 type Form = [string, string[], string, string]
 const FORM: Form[] = [
   ['わたしは　まいあさ　パン（　）たべます。', ['を', 'に', 'が', 'で'], 'Object of a verb → を.', 'I eat bread every morning.'],
@@ -52,7 +51,7 @@ const FORM: Form[] = [
   ['A「にほんごの　べんきょうは　どうですか。」\nB「むずかしいです（　）、たのしいです。」', ['が', 'から', 'と', 'て'], 'が = but.', '"How is studying Japanese?" "It’s hard, but fun."'],
 ]
 
-// ★ — [before, pieces in order, star (1-4), after, translation]
+// ★: [before, pieces in order, which one is on ★ (1-4), after, translation]
 const COMP: Star[] = [
   ['A「きのうは　何を　しましたか。」\nB「ともだちと', ['こうえん', 'で', 'テニス', 'を'], 3, 'しました。」', 'I played tennis in the park with a friend.'],
   ['わたしの', ['うち', 'から', 'えき', 'まで'], 3, 'あるいて　１０分です。', 'It’s a ten-minute walk from my house to the station.'],
@@ -66,7 +65,7 @@ const COMP: Star[] = [
   ['父は', ['しんぶん', 'を', 'よみながら', 'あさ'], 3, 'ごはんを　たべます。', 'My father eats breakfast while reading the newspaper.'],
 ]
 
-// 文脈規定 — [prompt, choices (correct first), note, translation]
+// 文脈規定: [prompt, choices (right one first), note, translation]
 type Ctx = [string, string[], string, string]
 const CONTEXT: Ctx[] = [
   ['テレビの　（　）が　大きいですから、小さく　して　ください。', ['おと', 'こえ', 'いろ', 'え'], '音（おと）= sound (of things). 声（こえ）= voice.', 'The TV is loud, so please turn it down.'],
@@ -86,7 +85,7 @@ const CONTEXT: Ctx[] = [
   ['（　）が　ふって、さむいです。', ['ゆき', 'そら', 'くも', 'かぜ'], '雪が降る = it snows.', 'It’s snowing and cold.'],
 ]
 
-// 言い換え類義 — [prompt with [[x]], choices (correct first), note]
+// 言い換え類義: [prompt with [[x]], choices (right one first), note]
 type Para = [string, string[], string]
 const PARA: Para[] = [
   ['この　まちは　[[ゆうめいです]]。', ['この　まちは　みんなが　しって　います。', 'この　まちは　ひとが　すくないです。', 'この　まちは　あたらしいです。', 'この　まちは　にぎやかでは　ありません。'], '有名 = everyone knows it.'],
@@ -101,7 +100,7 @@ const PARA: Para[] = [
   ['山田さんは　[[おしゃべりです]]。', ['山田さんは　よく　はなします。', '山田さんは　あまり　はなしません。', '山田さんは　よく　ねます。', '山田さんは　よく　たべます。'], 'おしゃべり = talkative.'],
 ]
 
-// 漢字読み — [sentence with [[target]], choices (correct first), note]
+// 漢字読み: [sentence with [[target]], choices (right one first), note]
 const READ: [string, string[], string][] = [
   ['あそこに　[[白い]]　くるまが　あります。', ['しろい', 'くろい', 'あかい', 'あおい'], '白い（しろい）= white.'],
   ['[[毎日]]　にほんごを　べんきょうします。', ['まいにち', 'まいひ', 'まいび', 'まいじつ'], '毎日（まいにち）= every day.'],
@@ -121,7 +120,7 @@ const READ: [string, string[], string][] = [
   ['[[今年]]の　なつは　とても　あついです。', ['ことし', 'こんねん', 'いまとし', 'きょねん'], '今年（ことし）= this year — a special reading.'],
 ]
 
-// 表記 — [sentence with [[kana]], choices (correct first), note]. N5 includes katakana words.
+// 表記: [sentence with [[kana]], choices (right one first), note]. N5 asks katakana words too.
 const WRITE: [string, string[], string][] = [
   ['[[テレビ]]を　見ます。', ['テレビ', 'テレビー', 'テルビ', 'デレビ'], 'テレビ. Watch for extra ー and dakuten.'],
   ['あさは　[[コーヒー]]を　のみます。', ['コーヒー', 'コーヒ', 'コヒー', 'ユーヒー'], 'コーヒー — two long vowels.'],
@@ -238,7 +237,7 @@ const PASSAGES: Passage[] = [
   },
 ]
 
-// 文章の文法 — passage with blanks
+// 文章の文法: a passage with blanks
 const TEXT: { title: string; intro: string; text: string; blanks: { c: string[]; x: string }[] }[] = [
   {
     title: 'わたしの　すきな　たべもの', intro: 'りゅうがくせいが　かいた　さくぶんです。',
@@ -318,7 +317,7 @@ const LISTEN: LItem[] = [
     lines: [F('あしたの　パーティー、６じからですよね。'), M('いいえ、７じからに　なりました。'), F('そうですか。じゃあ、６じはんに　えきで　あいましょう。')],
     c: ['７じ', '６じ', '６じはん', '５じはん'], x: 'Changed to 7. 6:30 is when they meet at the station.',
   },
-  // 発話表現 — narrator describes the scene; choices are what you say
+  // 発話表現: the narrator sets the scene, and the choices are what you'd say
   { kind: 'utterance', scene: 'ともだちの　いえに　つきました。なんと　いいますか。', lines: [], c: ['おじゃまします。', 'いってきます。', 'ただいま。'], x: 'Entering someone else’s home: おじゃまします. ただいま is for your own home.' },
   { kind: 'utterance', scene: 'ごはんを　たべる　まえです。なんと　いいますか。', lines: [], c: ['いただきます。', 'ごちそうさまでした。', 'おやすみなさい。'], x: 'Before eating: いただきます. After: ごちそうさまでした.' },
   { kind: 'utterance', scene: 'みちが　わかりません。なんと　いいますか。', lines: [], c: ['すみません、えきは　どこですか。', 'えきは　あそこですよ。', 'えきへ　行きませんか。'], x: 'Asking the way: すみません、～はどこですか.' },

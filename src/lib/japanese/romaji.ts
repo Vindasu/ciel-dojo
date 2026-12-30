@@ -1,4 +1,4 @@
-// Romaji → hiragana as you type (WaniKani-style). Kana typed directly passes through.
+// Turns romaji into hiragana as you type, like WaniKani. Kana you type yourself is left alone.
 
 const T: Record<string, string> = {
   a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お',
@@ -14,13 +14,13 @@ const T: Record<string, string> = {
   ja: 'じゃ', ju: 'じゅ', jo: 'じょ', je: 'じぇ', sha: 'しゃ', shu: 'しゅ', sho: 'しょ', she: 'しぇ', cha: 'ちゃ', chu: 'ちゅ', cho: 'ちょ', che: 'ちぇ',
   xa: 'ぁ', xi: 'ぃ', xu: 'ぅ', xe: 'ぇ', xo: 'ぉ', xya: 'ゃ', xyu: 'ゅ', xyo: 'ょ', xtu: 'っ', xtsu: 'っ', ltu: 'っ', '-': 'ー',
 }
-// きゃ-style combos: kya, sya, nya…
+// the きゃ kind: kya, sya, nya…
 for (const [c, k] of Object.entries({ k: 'き', g: 'ぎ', s: 'し', z: 'じ', j: 'じ', t: 'ち', c: 'ち', d: 'ぢ', n: 'に', h: 'ひ', b: 'び', p: 'ぴ', m: 'み', r: 'り' }))
   for (const [v, y] of [['a', 'ゃ'], ['u', 'ゅ'], ['o', 'ょ']]) T[c + 'y' + v] ??= k + y
 
 const VOWEL = /[aeiou]/
 
-/** Convert what has been typed so far. A trailing "n" stays a letter until the next key (or `final`). */
+/** Converts what's typed so far. An "n" at the end waits for the next key, unless this is `final`. */
 export function toKana(input: string, final = false): string {
   const s = input.toLowerCase()
   let out = ''
@@ -32,7 +32,7 @@ export function toKana(input: string, final = false): string {
       i++
       continue
     }
-    // small っ: doubled consonant (kk, tt, ss…, but not nn)
+    // double letters make a small っ (kk, tt, ss…, but not nn)
     if (c !== 'n' && /[a-z]/.test(c) && !VOWEL.test(c) && s[i + 1] === c) {
       out += 'っ'
       i++
@@ -43,13 +43,13 @@ export function toKana(input: string, final = false): string {
       i++
       continue
     }
-    // "nn" before a vowel: ん + な行 (konnichiha → こんにちは)
+    // "nn" before a vowel is ん plus な行 (konnichiha → こんにちは)
     if (c === 'n' && s[i + 1] === 'n' && s[i + 2] && /[aeiouy]/.test(s[i + 2])) {
       out += 'ん'
       i++
       continue
     }
-    // ん before a consonant other than y
+    // n before any consonant but y is ん
     if (c === 'n' && s[i + 1] && !VOWEL.test(s[i + 1]) && s[i + 1] !== 'y' && s[i + 1] !== 'n' && s[i + 1] !== "'") {
       out += 'ん'
       i++
@@ -67,7 +67,7 @@ export function toKana(input: string, final = false): string {
       out += T[hit]
       i += hit.length
     } else {
-      out += c // still typing (k, sh, ky…)
+      out += c // not finished yet (k, sh, ky…)
       i++
     }
   }
@@ -75,5 +75,5 @@ export function toKana(input: string, final = false): string {
   return out
 }
 
-/** カタカナ → ひらがな (for comparing on'yomi). */
+/** カタカナ → ひらがな, so on'yomi can be compared. */
 export const hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))

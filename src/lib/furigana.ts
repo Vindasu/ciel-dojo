@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-/** Remembered "show furigana on everything" switch. */
+/** The "furigana on everything" switch. It remembers what you picked. */
 export function useFurigana(): [boolean, () => void] {
   const [on, setOn] = useState(() => localStorage.getItem('ciel.furigana') === '1')
   const toggle = () =>

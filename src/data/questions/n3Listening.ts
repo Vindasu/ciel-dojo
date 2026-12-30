@@ -2,14 +2,14 @@ import type { Line, Question } from '../types'
 import { F, M, N, rotate } from './build'
 
 // ---------------------------------------------------------------------------
-// N3 聴解 — 課題理解 / ポイント理解 / 概要理解 / 発話表現 / 即時応答.
-// Natural-speed casual and business Japanese. Original scripts.
+// N3 聴解: 課題理解 / ポイント理解 / 概要理解 / 発話表現 / 即時応答.
+// Casual and business Japanese at natural speed. The scripts are all original.
 // ---------------------------------------------------------------------------
 
 interface LItem {
   kind: 'task' | 'point' | 'summary' | 'utterance' | 'response'
   scene?: string
-  /** said before the dialogue (and again after it for task / point) */
+  /** said before the dialogue, and again after it for task and point questions */
   question?: string
   lines: Line[]
   choices: string[] // correct first
@@ -541,7 +541,7 @@ const ITEMS: LItem[] = [
 
 export function n3ListeningQuestions(): Question[] {
   return ITEMS.map((it, i) => {
-    // 発話表現 / 即時応答 / 概要理解: the choices are only heard, as on the test
+    // 発話表現 / 即時応答 / 概要理解: you only hear the choices, like on the test
     const spoken = it.kind === 'utterance' || it.kind === 'response' || it.kind === 'summary'
     const audio: Line[] = it.kind === 'summary'
       ? [N(it.scene ?? ''), ...it.lines, N(it.question ?? '')]

@@ -22,7 +22,7 @@ test('every question can be answered, and no id is used twice', () => {
   }
 })
 
-// Progress is saved under these ids. Renaming one would wipe what someone has learned.
+// Progress is saved under these ids. Rename one and everything learned on it is gone.
 test('question ids keep the shape people have progress saved under', () => {
   const ids = new Set(all.map((q) => q.id))
   for (const id of ['kr-学校', 'or-学校', 'km-水', 'ky-水', 'gf-0', 'gc-0', 'gt-0-0', 'vc-0', 'vp-0', 'vu-0', 'r-0-0', 'l-0', 'gf2-0', 'n5f-0', 'rb-0-0', 'lb-0', 'n3gf-0', 'n3gp-0', 'n3vc-0', 'n3r-0-0', 'n3l-0'])

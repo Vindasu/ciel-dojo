@@ -10,7 +10,7 @@ import { Fetch } from '../components/Fetch'
 
 export function Results({ res, sound, go, again }: { res: QuizResult; sound: boolean; go: (v: View) => void; again: () => void }) {
   const { answers, cfg } = res
-  // count each question once (first attempt) for the score; re-queued repeats are practice
+  // Only the first try counts. Seeing it again later was practice.
   const first = new Map<string, (typeof answers)[number]>()
   for (const a of answers) if (!first.has(a.q.id)) first.set(a.q.id, a)
   const scored = [...first.values()]
@@ -29,7 +29,7 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
     byKind.set(a.q.kind, [v[0] + (a.correct ? 1 : 0), v[1] + 1])
   }
 
-  // N3 scores Language Knowledge (vocab + grammar) and Reading separately, 60 points each
+  // N3 scores Language Knowledge (vocab and grammar) and Reading separately, 60 points each
   const part = (secs: string[]) => {
     const xs = scored.filter((a) => secs.includes(a.q.section))
     return xs.length ? xs.filter((a) => a.correct).length / xs.length : null
@@ -45,7 +45,7 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
           ? (lkPct === null || Math.round(lkPct * 60) >= PASS[3].lk) && (readPct === null || Math.round(readPct * 60) >= PASS[3].reading!)
           : Math.round(pct * 120) >= PASS[cfg.level].lk
       : false
-  // victorious = 80%+ on a real session, any perfect run of 3+, or clearing a mock paper's minimum
+  // It's a win with 80% or more, a perfect 3+, or a passing mock paper.
   const victorious = (pct >= 0.8 && n >= 5) || (pct === 1 && n >= 3) || (mockPassed && pct >= 0.6)
   const tier: LineKind = victorious ? 'great' : pct >= 0.5 ? 'good' : 'low'
   const [lines] = useState(() => ({ shuna: catLine(tier, 'shuna'), beni: catLine(tier, 'beni') }))
@@ -61,7 +61,7 @@ export function Results({ res, sound, go, again }: { res: QuizResult; sound: boo
   const mood = pct >= 0.8 ? 'happy' : pct >= 0.5 ? 'idle' : 'sad'
   const line = pct === 1 ? 'かんぺき！ Perfect!' : victorious ? 'しょうり！ Victory!' : pct >= 0.6 ? 'いいね！ Getting there.' : 'だいじょうぶ — keep going!'
 
-  // Mock: rough scaled estimate for the scoring section this paper feeds.
+  // A rough guess at the real score for this paper.
   let mockNote: React.ReactNode = null
   if (cfg.mode === 'mock' && cfg.paper && cfg.level) {
     const p = PASS[cfg.level]

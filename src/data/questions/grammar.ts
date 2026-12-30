@@ -3,7 +3,7 @@ import type { Level, Question } from '../types'
 import { rotate, starQuestion, type Star } from './build'
 
 // ---------------------------------------------------------------------------
-// 問題1 文法形式の判断 — choose the form that fits （　）.
+// 問題1 文法形式の判断: pick what fits （　）.
 // g(level, prompt, [4 choices], correct (1-4), explanation)
 // ---------------------------------------------------------------------------
 type G = [Level, string, string[], number, string]
@@ -120,7 +120,7 @@ const FORM: G[] = [
 ]
 
 // ---------------------------------------------------------------------------
-// 問題2 文の組み立て — arrange 4 pieces; which one lands on ★ ?
+// 問題2 文の組み立て: put 4 pieces in order. Which one lands on ★ ?
 // [level, before, pieces in correct order, star position (1-4), after, translation]
 // ---------------------------------------------------------------------------
 type C = [Level, ...Star]
@@ -150,7 +150,7 @@ const COMP: C[] = [
 ]
 
 // ---------------------------------------------------------------------------
-// 問題3 文章の文法 — fill blanks in a passage written by a student.
+// 問題3 文章の文法: fill the blanks in something a student wrote.
 // ---------------------------------------------------------------------------
 interface TextG {
   level: Level
@@ -206,7 +206,7 @@ export function grammarQuestions(): Question[] {
     out.push({ id: `gf-${i}`, level, section: 'grammar', kind: 'grammar-form', prompt, ...rotate(choices, i * 7 + 3, choices[ans - 1]), explain, ...NOTES[prompt] })
   })
   COMP.forEach(([level, ...c], i) => {
-    // Show pieces in a scrambled order, as on the test.
+    // mix up the pieces, like the test does
     const shown = rotate(c[1], i + 1).choices
     if (i % 2) shown.reverse()
     out.push(starQuestion(`gc-${i}`, level, c, shown))

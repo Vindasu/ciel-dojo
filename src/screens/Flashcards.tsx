@@ -36,7 +36,7 @@ export function Flashcards({
       .sort((a, b) => b.w - a.w)
       .slice(0, 20)
       .map((x) => x.k)
-    // only build once per visit
+    // pick the cards once, or they'd change under you after every answer
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const [queue, setQueue] = useState(deck)

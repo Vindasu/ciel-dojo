@@ -1,6 +1,6 @@
 export type Rng = () => number
 
-/** Same seed, same numbers. */
+/** Same seed, same numbers every time. */
 export function rngOf(seed: number): Rng {
   let a = seed || 1
   return () => {

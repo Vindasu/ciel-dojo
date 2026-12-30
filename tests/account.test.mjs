@@ -7,7 +7,7 @@ const { auth, sync, p } = await load(
   { VITE_SYNC_URL: 'https://sync.test', VITE_SYNC_KEY: 'public', VITE_ADMIN_KEY: '' },
 )
 
-/** The four server functions the app needs, kept in memory. */
+/** Stands in for the server. Just the functions the app calls, kept in memory. */
 const vaults = new Map()
 let sent = []
 let offline = false
@@ -75,7 +75,7 @@ test('two devices end up with the same progress', async () => {
   await a.sync.pull()
   assert.deepEqual(Object.keys(a.data.items).sort(), ['x', 'y'])
   assert.deepEqual(Object.keys(b.data.items).sort(), ['x', 'y'])
-  // both save at once: the second one merges instead of overwriting
+  // both save at once, and the second one has to merge, not overwrite
   a.data = p.recordAnswer(a.data, 'a2', true, 1)
   b.data = p.recordAnswer(b.data, 'b2', true, 1)
   a.sync.schedule(1e6)
@@ -103,7 +103,7 @@ test('offline keeps the change and sends it later', async () => {
   a.sync.stop()
 })
 
-// Big saves used to crash the encoder, and browsers refuse a keepalive request over 64 KB.
+// A big save used to crash before it was even sent. Browsers also refuse keepalive over 64 KB.
 test('saving works however much progress there is', async () => {
   const s = await auth.register('big', 'a-good-password')
   const a = device(s, p.freshData())

@@ -2,16 +2,16 @@ import type { Level, Question } from '../types'
 import { rotate, scramble, starQuestion, type Star } from './build'
 
 // ---------------------------------------------------------------------------
-// Extra N4 items, written to match the style of the official-format N4 workbook:
-// A/B dialogues, compound particles, adverbs, giving/receiving, keigo, and vocab
-// questions whose wrong answers come from the same category (着る/はく/かぶる/かける).
-// All original sentences. Kanji outside the N5/N4 lists are written in kana, as on the test.
+// More N4 questions, in the style of the official workbook: dialogues, particles, adverbs,
+// giving and receiving, keigo, and vocab where the wrong answers are the same kind of word
+// (着る/はく/かぶる/かける). The sentences are all original.
+// Kanji that aren't on the N5 or N4 lists are written in kana, like on the test.
 // ---------------------------------------------------------------------------
 
 interface F {
   l: Level
   p: string
-  c: [string, string, string, string] // correct answer first
+  c: [string, string, string, string] // right one first
   x: string // grammar point
   en: string
   why?: Record<string, string>
@@ -427,7 +427,7 @@ const FORM: F[] = [
   },
 ]
 
-// 問題2 ★ — [level, before, pieces in correct order, star position, after, translation]
+// 問題2 ★: [level, before, pieces in the right order, which one is on ★, after, translation]
 type C = [Level, ...Star]
 const COMP: C[] = [
   [4, 'A「すみません、駅はどこですか。」\nB「この道を', ['まっすぐ', '行って', '二つ目の', 'かどを'], 3, '右にまがってください。」', 'Go straight along this road and turn right at the second corner.'],
@@ -442,7 +442,7 @@ const COMP: C[] = [
   [4, 'A「日曜日は何をしましたか。」\nB「部屋の', ['そうじを', 'したり', '買い物に', '行ったり'], 3, 'しました。」', 'I did things like clean my room and go shopping.'],
 ]
 
-// 問題3 文脈規定 — [level, prompt, choices (correct first), explanation, translation]
+// 問題3 文脈規定: [level, prompt, choices (right one first), explanation, translation]
 type Ctx = [Level, string, string[], string, string]
 const CONTEXT: Ctx[] = [
   [4, 'せんたくものがよく（　）いるので、たたみましょう。', ['かわいて', 'ぬれて', 'よごれて', 'やけて'], 'かわく = get dry.', 'The laundry is nice and dry, so let’s fold it.'],
@@ -471,7 +471,7 @@ const CONTEXT: Ctx[] = [
   [5, 'えきまで（　）で１０分です。', ['あるいて', 'はしって', 'のって', 'およいで'], '歩いて = on foot.', 'It’s ten minutes on foot to the station.'],
 ]
 
-// 問題4 言い換え — [level, prompt with [[x]], choices (correct first), explanation]
+// 問題4 言い換え: [level, prompt with [[x]], choices (right one first), explanation]
 type Para = [Level, string, string[], string]
 const PARA: Para[] = [
   [4, 'バスは８時に[[しゅっぱつしました]]。', ['バスは８時に出ました。', 'バスは８時に着きました。', 'バスは８時に止まりました。', 'バスは８時にこみました。'], '出発する = 出る (leave, depart).'],
@@ -487,7 +487,7 @@ const PARA: Para[] = [
   [5, 'この本は[[つまらなかったです]]。', ['この本はおもしろくなかったです。', 'この本はやさしかったです。', 'この本はたかかったです。', 'この本はみじかかったです。'], 'つまらない = boring (not interesting).'],
 ]
 
-// 問題5 用法 — [word, sentences (correct first), explanation]
+// 問題5 用法: [word, sentences (right one first), explanation]
 type Use = [string, string[], string]
 const USAGE: Use[] = [
   ['こしょう', ['エアコンがこしょうして、部屋がとてもあついです。', 'かぜでこしょうして、学校を休みました。', '友だちとのやくそくがこしょうしました。', 'テストの点がこしょうしました。'], '故障 = (machines) break down. People get sick (病気), plans change (変わる).'],

@@ -7,11 +7,11 @@ import { PitchLine } from './Pitch'
 import { isMarker, Marker, Rich } from './Rich'
 import { Examples, kanjiIn, LEVEL, needsRuby, plainText, Ruby } from './WordParts'
 
-/** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
+/** One thing you can tap: a word, or a single kana or punctuation mark. */
 interface Unit extends Seg {
-  /** wrapper: underline [[x]] or blank marker ［1］ */
+  /** [[x]] gets an underline, ［1］ is a blank's number */
   u?: boolean
-  /** highlighted answer {{x}} */
+  /** {{x}} is the highlighted answer */
   hl?: boolean
   marker?: boolean
 }
@@ -34,16 +34,15 @@ function units(text: string): Unit[] {
   return out
 }
 
-/** Above-N4 words get furigana automatically, as on the real test (but never the underlined target word). */
-/** written in kana on the test when its kanji are above the level being studied */
+/** The test would write it in kana at this level, so show furigana. Never on the underlined word, since that's the question. */
 const autoRuby = (x: Unit) => !x.u && needsRuby(x)
 
 const PUNCT = /^[\s　、。，．,.「」『』（）()【】！？!?・：:…〜~＋+＝=/※★→]+$/
 const lookable = (x: Unit) => !x.marker && !PUNCT.test(x.text)
 
 /**
- * Passage text where every kanji word can be looked up:
- * hover → furigana, click/tap → definition card, with ◀ ▶ to extend the selection into a phrase.
+ * Text where you can look up every word. Hover for furigana, tap for a card,
+ * and use ◀ ▶ to stretch the selection into a phrase.
  */
 export const LookupText = memo(function LookupText({
   text,
@@ -54,7 +53,7 @@ export const LookupText = memo(function LookupText({
   text: string
   className?: string
   furigana?: boolean
-  /** render plain (no lookups), e.g. before answering a kanji/vocab question */
+  /** no lookups, like before a vocab question is answered */
   off?: boolean
 }) {
   const us = useMemo(() => units(text), [text])
@@ -66,14 +65,14 @@ export const LookupText = memo(function LookupText({
     setSel({ a: i, b: i })
     setAnchor(el.getBoundingClientRect())
   }
-  // re-anchor to the current selection's first unit when it changes
+  // the selection moved, so move the card with it
   useLayoutEffect(() => {
     if (!sel) return
     const el = rootRef.current?.querySelector<HTMLElement>(`[data-i="${sel.a}"]`)
     if (el) setAnchor(el.getBoundingClientRect())
   }, [sel])
 
-  // data-nolookup: the hover dictionary skips this too (e.g. the kanji being tested)
+  // the hover dictionary skips this too, like when the kanji is the question
   if (off)
     return us.some(autoRuby) ? (
       <span className={className} data-nolookup>
@@ -169,7 +168,7 @@ function LookupCard({
 
   const canLeft = sel.a > 0 && lookable(us[sel.a - 1])
   const canRight = sel.b < us.length - 1 && lookable(us[sel.b + 1])
-  // grow by one phrase chunk: a word plus the kana that follow it (図書館が → 開いている → 時間が)
+  // Grow by a whole chunk, the word plus the kana after it (図書館が → 開いている → 時間が).
   const kana = (x?: Unit) => !!x && lookable(x) && !x.word && !x.kanji && /^[ぁ-ゖー]$/.test(x.text)
   const grow = (dir: -1 | 1) => {
     if (dir > 0) {
@@ -188,11 +187,10 @@ function LookupCard({
     setSel({ a: first >= 0 ? first : sel.a, b: first >= 0 ? first : sel.a })
   }
 
-  // close on outside click / Escape; arrow keys extend
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node
-      // clicks on the card, or on another word (which re-opens the card there), keep it open
+      // A tap on the card, or on another word (which moves the card there), shouldn't close it.
       if (ref.current?.contains(t) || (root?.contains(t) && (t as Element).closest?.('.lw'))) return
       close()
     }
@@ -211,12 +209,12 @@ function LookupCard({
     }
   })
 
-  // place below the word (or above if no room), clamped to the viewport
+  // under the word, or above it if there's no room
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     if (window.innerWidth < 600) {
-      setPos(null) // bottom sheet via CSS
+      setPos(null) // phones get a sheet at the bottom, done in CSS
       return
     }
     const w = el.offsetWidth

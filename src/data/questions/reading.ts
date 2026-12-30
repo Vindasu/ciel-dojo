@@ -4,7 +4,7 @@ import { rotate } from './build'
 interface RQ {
   q: string
   choices: string[]
-  answer: number // 1-based
+  answer: number // counts from 1
   explain: string
 }
 interface Passage {

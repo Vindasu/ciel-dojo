@@ -1,4 +1,4 @@
-// Hiragana / katakana tables for the kana dojo. [hiragana, katakana, romaji]
+// The kana tables: [hiragana, katakana, romaji]
 export type Kana = [string, string, string]
 
 export interface KanaRow {
@@ -38,7 +38,7 @@ export const KANA_ROWS: KanaRow[] = [
   row('my', 'みゃ', 'combo', 'みゃ,ミャ,mya みゅ,ミュ,myu みょ,ミョ,myo りゃ,リャ,rya りゅ,リュ,ryu りょ,リョ,ryo'),
 ]
 
-/** Pairs people mix up — used as wrong answers first. */
+/** Ones people mix up, so they make the best wrong answers. */
 export const LOOKALIKE: string[][] = [
   ['ぬ', 'め', 'ね'], ['わ', 'れ', 'ね'], ['る', 'ろ'], ['は', 'ほ', 'け'], ['さ', 'ち', 'き'], ['い', 'り', 'こ'], ['あ', 'お', 'め'],
   ['く', 'へ'], ['う', 'ら', 'つ'], ['ま', 'も', 'よ'], ['た', 'な'], ['し', 'つ', 'も'], ['そ', 'ろ'],
@@ -46,7 +46,7 @@ export const LOOKALIKE: string[][] = [
   ['ア', 'マ'], ['ル', 'レ'], ['セ', 'ヤ'], ['ロ', 'コ'], ['ホ', 'オ'], ['ナ', 'メ'], ['エ', 'ニ', 'ユ'], ['カ', 'ヤ', '力'],
 ]
 
-/** Short everyday words for word-reading drills: [word in kana, meaning] */
+/** Short everyday words: [word in kana, meaning] */
 export const KANA_WORDS: [string, string][] = [
   ['ねこ', 'cat'], ['いぬ', 'dog'], ['さかな', 'fish'], ['とり', 'bird'], ['みず', 'water'], ['おちゃ', 'tea'], ['ごはん', 'rice; meal'],
   ['くるま', 'car'], ['でんしゃ', 'train'], ['きっぷ', 'ticket'], ['えき', 'station'], ['みせ', 'shop'], ['がっこう', 'school'], ['せんせい', 'teacher'],

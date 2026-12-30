@@ -1,6 +1,6 @@
-// Forgotten-password help. With the user's OK, the key that opens their data is locked with the
-// admin's public key and kept beside their encrypted data. Only the admin's private key opens it, and
-// that never goes on the server. vps-infra/admin/reset-password.mjs is the other half of this file.
+// Forgotten-password help. If someone says yes, we lock the key to their data with the admin's public key
+// and keep it next to their encrypted data. Only the admin's private key can open it, and that never
+// goes on the server. The other half of this is vps-infra/admin/reset-password.mjs.
 import { ADMIN_KEY } from './adminKey'
 import { b64, unb64 } from './auth'
 import { cloudEnabled } from './cloud'
@@ -14,7 +14,7 @@ export async function lockSpareKey(user: string, keyBytes: Uint8Array) {
   const once = (await crypto.subtle.generateKey(curve, false, ['deriveBits'])) as CryptoKeyPair
   const oncePublic = new Uint8Array(await crypto.subtle.exportKey('raw', once.publicKey))
   const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: admin }, once.privateKey, 256)
-  // the app and username are mixed in, so one account's spare key can't be passed off as another's
+  // The app and username are part of the lock, so nobody can pass one account's spare key off as another's.
   const info = new TextEncoder().encode(`ciel-dojo|${user}|spare-key-v1`)
   const key = await crypto.subtle.deriveKey(
     { name: 'HKDF', hash: 'SHA-256', salt: oncePublic, info },

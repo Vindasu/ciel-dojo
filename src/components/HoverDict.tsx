@@ -5,10 +5,9 @@ import { examplesFor, HAS_KANJI, lookupAt, type Hit } from '../lib/japanese/dict
 import { PitchLine } from './Pitch'
 import { Examples, kanjiIn, LEVEL, plainText, Ruby } from './WordParts'
 
-// Yomitan-style hover dictionary: point at any Japanese word anywhere in the app and a
-// card shows its reading, meaning and a couple of example sentences.
-// Text inside [data-nolookup] (unanswered choices, flashcard fronts, mock exams) is skipped
-// so a hover never gives an answer away.
+// Point at any Japanese word in the app and a card shows its reading, meaning and a couple of examples, like Yomitan.
+// It skips anything inside [data-nolookup] (unanswered choices, flashcard fronts, mock exams),
+// so hovering never gives an answer away.
 
 const SKIP = '.hover-dict, .lookup-card, [data-nolookup], input, textarea, rt, script, style'
 const BLOCK = 'p, li, h1, h2, h3, h4, button, td, th, label, dd, dt, .lookup, article, section, div'
@@ -17,7 +16,7 @@ interface Found {
   hit: Hit
   range: Range
   rect: DOMRect
-  /** text on screen around the word, so example sentences don't repeat (or answer) it */
+  /** what's on screen around the word, so the examples don't repeat it or give the answer away */
   avoid: string
 }
 
@@ -50,7 +49,7 @@ function find(x: number, y: number): Found | null {
   if (!c || c.node.nodeType !== Node.TEXT_NODE) return null
   const node = c.node as Text
   if (node.parentElement?.closest(SKIP)) return null
-  // the caret lands between characters: the one actually under the pointer is on either side
+  // The caret lands between two characters. The one we're pointing at could be on either side.
   let idx = -1
   for (const i of [c.offset, c.offset - 1])
     if (i >= 0 && i < node.length && inside(charRect(node, i), x, y)) {
@@ -59,7 +58,7 @@ function find(x: number, y: number): Found | null {
     }
   if (idx < 0 || !/[ぁ-ゖァ-ヺー一-龯々0-9０-９]/.test(node.data[idx])) return null
 
-  // the whole line of text the word sits in, across the per-word spans and ruby of the reading view
+  // Each word is its own span, so gather the whole line the word sits in.
   const block = node.parentElement?.closest(BLOCK) ?? node.parentElement!
   const parts: { n: Text; at: number }[] = []
   let text = ''
@@ -170,7 +169,7 @@ function HoverCard({ f }: { f: Found }) {
   )
 }
 
-/** Reading, meaning, example sentences and the kanji inside — shared by the hover card. */
+/** What's on the card. */
 function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
   const w = hit.word
   const kanji = kanjiIn(hit.text).slice(0, 4)

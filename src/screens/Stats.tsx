@@ -47,7 +47,7 @@ export function Stats({
   })
   const maxN = Math.max(10, ...days.map((d) => d.n))
 
-  // weakest items: seen ≥ 2, lowest accuracy
+  // seen at least twice, worst first
   const qmap = byId()
   const weak = Object.entries(data.items)
     .filter(([id, s]) => s.s >= 2 && qmap.has(id) && s.c / s.s < 0.75)
@@ -65,7 +65,6 @@ export function Stats({
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
 
-  // chart geometry
   const narrow = typeof window !== 'undefined' && window.innerWidth < 560
   const W = narrow ? 340 : 560
   const H = narrow ? 190 : 150

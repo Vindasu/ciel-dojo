@@ -13,7 +13,7 @@ const TIMERS: { label: string; v: number | null }[] = [
   { label: 'Untimed', v: null },
 ]
 
-// Roughly what the real test allows per item (vocab 25min/28, grammar ~50s, reading ~3-4 min/passage)
+// About what the real test gives you (vocab 28 in 25 min, grammar ~50s each, reading ~3-4 min a passage)
 const examPace: Record<Section, number | null> = { kanji: 15, vocab: 50, grammar: 60, reading: 180, listening: null }
 
 export function Setup({

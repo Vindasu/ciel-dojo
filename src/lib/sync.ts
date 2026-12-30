@@ -11,7 +11,7 @@ export interface SyncState {
   msg?: string
 }
 
-/** Key-order-independent JSON, so "did anything change?" checks are reliable. */
+/** JSON with the keys in order, so two copies with the same data always match. */
 function stable(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`
   if (v && typeof v === 'object')
@@ -23,11 +23,11 @@ function stable(v: unknown): string {
 }
 
 /**
- * Mirrors one user's encrypted progress to the cloud.
- * - pull(): fetch → merge with this device → push back if the merge added anything
- * - schedule(): debounced push after local changes
- * - flush(): immediate push (tab hidden / logout), uses keepalive so it survives closing
- * Every operation is serialized; conflicts (another device saved first) are merged and retried.
+ * Keeps an encrypted copy of someone's progress in the cloud.
+ * - pull(): get the cloud copy, merge it, and send it back if we had anything new
+ * - schedule(): save soon, once things settle down
+ * - flush(): save now, because the tab is closing or they're logging out
+ * These run one at a time. If another device saved first, we merge and try again.
  */
 export class Sync {
   private version = 0
@@ -44,7 +44,7 @@ export class Sync {
   constructor(s: Session, getData: () => UserData, apply: (d: UserData) => void, emit: (st: SyncState) => void, onHelp: (h: Help) => void) {
     this.s = s
     this.getData = getData
-    // a request still in flight when this stops must not touch the next session
+    // a request can still be out when this stops, and it can't be allowed to touch the next session
     this.apply = (d) => void (this.stopped || apply(d))
     this.emit = (st) => void (this.stopped || emit(st))
     this.onHelp = (h) => void (this.stopped || onHelp(h))
@@ -65,12 +65,12 @@ export class Sync {
   private fail(e: unknown) {
     const code = e instanceof CloudError ? e.code : 'error'
     if (code === 'conflict') {
-      // still racing another device: just try again shortly
+      // still racing another device, so try again in a bit
       this.schedule(1500)
       return
     }
     if (code === 'changed') {
-      // nothing more can be sent with the old password
+      // the old password can't send anything anymore
       this.emit({ status: 'changed', msg: 'Your password was changed. Enter the new one to keep syncing.' })
       this.stop()
       return
@@ -126,19 +126,19 @@ export class Sync {
       return
     }
     if (res.error === 'conflict' && attempts > 1 && res.data) {
-      // Another device saved first: merge both and try again.
+      // Another device saved first. Merge the two and try again.
       const remote = await openJSON<UserData>(this.s, res.data)
       this.version = res.version!
       const merged = mergeData(this.getData(), remote)
       this.apply(merged)
-      // small random backoff so two devices don't keep colliding
+      // wait a random moment, or two devices could keep bumping into each other
       await new Promise((r) => setTimeout(r, 120 + Math.random() * 380))
       return this.pushNow(merged, keepalive, attempts - 1)
     }
     throw new CloudError(res.error ?? 'error')
   }
 
-  /** Debounced push after local changes. */
+  /** Saves soon. Every new change restarts the wait. */
   schedule(delay = 2500) {
     if (this.stopped) return
     this.dirty = true

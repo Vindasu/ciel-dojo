@@ -1,10 +1,10 @@
 import { Fragment } from 'react'
 
-/** The ★ slot of a sentence-building question, or a numbered blank ［1］. */
+/** The ★ in a sentence-building question, or a numbered blank like ［1］. */
 export const isMarker = (t: string) => t === '＿★＿' || t === '★' || /^［\d］$/.test(t)
 export const Marker = ({ t }: { t: string }) => <span className={t === '＿★＿' ? 'star-blank' : t === '★' ? 'star' : 'blank-no'}>{t}</span>
 
-/** Renders prompt text: [[word]] → underlined (as on the JLPT), ★ highlighted, newlines kept. Never uses innerHTML. */
+/** Question text. [[word]] gets underlined like on the test. This never uses innerHTML, so text can't turn into code. */
 export function Rich({ text, className }: { text: string; className?: string }) {
   const parts = text.split(/(\[\[.+?\]\]|＿★＿|★|［\d］)/g)
   return (

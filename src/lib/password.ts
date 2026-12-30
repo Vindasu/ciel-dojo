@@ -3,11 +3,11 @@ import { cloudEnabled, CloudError, rpc, type VaultGet, type VaultPut } from './c
 import { mergeData, type UserData } from './progress'
 import { helpEnabled, lockSpareKey } from './spareKey'
 
-/** What the server says about this account's password. */
+/** What the server tells us about this account's password. */
 export interface Help {
-  /** an admin set the current password */
+  /** an admin set this password */
   temp: boolean
-  /** a spare key is saved, so an admin can reset it */
+  /** there's a spare key, so an admin can reset it */
   spare: boolean
 }
 
@@ -17,7 +17,7 @@ const WHY: Record<string, string> = {
   changed: 'Your password was already changed on another device.',
 }
 
-/** Re-encrypts everything under a new password, here and in the cloud. The caller saves the returned data. */
+/** Locks everything again with a new password, here and in the cloud. The caller has to save what comes back. */
 export async function changePassword(s: Session, oldPw: string, newPw: string, current: () => UserData) {
   if (newPw.length < MIN_PASSWORD) throw new Error(`The new password must be at least ${MIN_PASSWORD} characters.`)
   if (newPw === oldPw) throw new Error('Choose a password that’s different from the current one.')
@@ -29,7 +29,7 @@ export async function changePassword(s: Session, oldPw: string, newPw: string, c
     try {
       for (let tries = 4; ; tries--) {
         const got = await rpc<VaultGet>('vault_get', { p_user: s.user, p_token: s.token })
-        if (got.error === 'missing') break // never reached the cloud: the next sync creates it with the new password
+        if (got.error === 'missing') break // It never made it to the cloud. The next sync creates it with the new password.
         if (got.error) throw new CloudError(got.error)
         data = mergeData(current(), await openJSON<UserData>(s, got.data!))
         const res = await rpc<VaultPut>('vault_rekey', {
@@ -53,7 +53,7 @@ export async function changePassword(s: Session, oldPw: string, newPw: string, c
   return { session: next.session, data }
 }
 
-/** After the password changed elsewhere: sign in with the new one, keeping anything saved only on this device. */
+/** The password changed somewhere else. Sign in with the new one and keep anything that was only saved here. */
 export async function reconnect(s: Session, newPw: string, current: () => UserData) {
   const session = await loginFromCloud(s.user, newPw)
   const cloud = await loadEncrypted<UserData>(session)

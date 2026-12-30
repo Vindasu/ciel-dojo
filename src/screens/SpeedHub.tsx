@@ -21,7 +21,7 @@ export function SpeedHub({ data, go }: { data: UserData; go: (v: View) => void }
   const flash = (data.speed ?? []).filter((s) => s.mode === 'flash')
   const [hover, setHover] = useState<number | null>(null)
 
-  // chart: chars/min per attempt, single series, with the target line
+  // speed for each try, with a line for the target
   const W = 520
   const H = 150
   const pad = { l: 34, r: 10, t: 12, b: 22 }

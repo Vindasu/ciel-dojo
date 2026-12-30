@@ -7,16 +7,16 @@ export interface QuizCfg {
   title: string
   questions: Question[]
   section?: Section
-  /** seconds per question for rapid-fire; null = untimed */
+  /** seconds per question, or null for no timer */
   perQ: number | null
-  /** mock exam: whole-paper timer, no feedback until the end */
+  /** a mock exam: one clock for the whole paper, and no answers until the end */
   paper?: Paper
   level?: Level
 }
 
 export interface Answer {
   q: Question
-  chosen: number // -1 = timeout / skipped
+  chosen: number // -1 = ran out of time or skipped it
   correct: boolean
   ms: number
 }

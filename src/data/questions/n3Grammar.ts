@@ -2,9 +2,9 @@ import type { Question } from '../types'
 import { rotate, scramble, starQuestion, type Star } from './build'
 
 // ---------------------------------------------------------------------------
-// N3 文法 — 文法形式の判断 / 文の組み立て ★ / 文章の文法.
-// Same rich format as the N4 extras: correct answer first, the grammar point,
-// a translation, and why each wrong choice fails. All sentences are original.
+// N3 文法: 文法形式の判断 / 文の組み立て ★ / 文章の文法.
+// The right answer is written first. Each one has the grammar point, a translation,
+// and why the wrong choices don't work. The sentences are all original.
 // ---------------------------------------------------------------------------
 
 interface F {

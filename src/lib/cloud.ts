@@ -1,10 +1,10 @@
-// Thin client for the Supabase RPC functions in supabase/schema.sql.
-// Configured at build time; when unset, cloud sync is simply off.
+// Talks to the database functions in supabase/schema.sql.
+// The address is set when the app is built. Without one, sync is just off.
 
 const URL = (import.meta.env.VITE_SYNC_URL as string | undefined)?.replace(/\/+$/, '')
 const KEY = import.meta.env.VITE_SYNC_KEY as string | undefined
 
-/** Browsers refuse keepalive requests over 64 KB, and the save would fail as if we were offline. */
+/** Browsers refuse to finish a request over 64 KB after the page closes. Bigger saves go out the normal way, or they'd just fail. */
 const KEEPALIVE_MAX = 60_000
 
 export const cloudEnabled = Boolean(URL && KEY)
@@ -24,7 +24,7 @@ export async function rpc<T>(fn: 'vault_salt' | 'vault_get' | 'vault_put' | 'vau
   try {
     res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
       method: 'POST',
-      // Legacy anon keys are JWTs and go in both headers; new publishable keys (sb_publishable_…) only in apikey.
+      // Old Supabase keys are JWTs and go in both headers. The new ones (sb_publishable_…) only go in apikey.
       headers: {
         apikey: KEY!,
         ...(KEY!.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {}),
@@ -46,7 +46,7 @@ export interface VaultGet {
   data?: string
   version?: number
   updated_at?: string
-  /** missing from servers that don't have password help yet */
+  /** missing if the server doesn't have password help yet */
   spare?: boolean
   temp?: boolean
   error?: 'missing' | 'auth' | 'locked' | 'changed'

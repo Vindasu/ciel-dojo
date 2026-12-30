@@ -2,7 +2,7 @@ import type { Kind, Question } from '../types'
 import { rotate } from './build'
 
 // ---------------------------------------------------------------------------
-// N3 読解 — 内容理解（短文・中文・長文）and 情報検索. Original passages.
+// N3 読解: 内容理解（短文・中文・長文）and 情報検索. The passages are all original.
 // ---------------------------------------------------------------------------
 
 interface RQ { q: string; choices: string[]; explain: string } // correct first

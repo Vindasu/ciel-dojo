@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { drawSprite, rowsFor, type CatName } from '../lib/cats'
 
-/** A pixel cat sitting in place with the original 2-frame bob. mood: hop on 'happy', shake on 'sad'. */
+/** A cat that sits and bobs. It hops when happy and shakes when sad. */
 export function Cat({
   type,
   scale = 5,

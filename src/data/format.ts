@@ -1,12 +1,11 @@
 import type { Kind, Level, Section } from './types'
 
-// Official structure since the December 2020 revision (unchanged through Dec 2026).
-// Source: jlpt.jp "Test Sections and Test Times" + N4/N5 sample questions.
+// How the test has been set up since December 2020, still the same as of December 2026.
+// From jlpt.jp's "Test Sections and Test Times" and the N4/N5 sample questions.
 
 /**
- * Next sitting: the July 2027 JLPT (Ciel's N3). jlpt.jp hasn't published 2027 dates yet;
- * the July test is held on the first Sunday of July, so this is Sunday 4 July 2027.
- * Update when the official date is announced.
+ * The July 2027 test, for Ciel's N3. jlpt.jp hasn't posted the 2027 dates yet, but July's test
+ * is on the first Sunday, so this should be it. Update it once the date is official.
  */
 export const EXAM_DATE = new Date('2027-07-04T09:00:00')
 export const EXAM_LABEL = 'Jul 4'
@@ -50,7 +49,7 @@ export interface Paper {
   en: string
   minutes: Record<Level, number>
   counts: Record<Level, Partial<Record<Kind, number>>>
-  /** which scoring section this paper feeds */
+  /** which part of the score this paper counts toward */
   scoring: 'lk' | 'listen'
 }
 
@@ -94,8 +93,8 @@ export const PAPERS: Paper[] = [
 ]
 
 /**
- * Pass lines. N5/N4: Language Knowledge + Reading are one 120-point section.
- * N3: three 60-point sections (Language Knowledge / Reading / Listening), 19 minimum each.
+ * What it takes to pass. N5 and N4 score Language Knowledge and Reading together, out of 120.
+ * N3 has three parts of 60, and you need 19 in each.
  */
 export const PASS: Record<Level, { total: number; lk: number; listen: number; reading?: number }> = {
   3: { total: 95, lk: 19, reading: 19, listen: 19 },

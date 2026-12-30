@@ -8,14 +8,14 @@ import { Cat } from '../components/Cat'
 import { loadBest, saveBest } from '../lib/kanaBest'
 import { shuffle } from '../lib/random'
 
-// かなどうじょう: hiragana / katakana chart, quizzes in four directions, and a
-// hiragana-only speed-reading drill (characters per minute with a meaning check).
+// かなどうじょう: the kana chart, four kinds of quiz, and speed reading in hiragana only.
+// The speed one checks that you understood, not just how fast you went.
 
 type Script = 'hira' | 'kata' | 'mix'
 type Mode = 'read' | 'write' | 'type' | 'words'
 type Tab = 'chart' | 'quiz' | 'speed'
 
-/** Accept the common romaji spellings (si/shi, tu/tsu, nn…). */
+/** People spell romaji differently (si/shi, tu/tsu, nn…), so take any of them. */
 function normRomaji(s: string) {
   return s
     .trim()
@@ -139,7 +139,7 @@ interface QItem {
   prompt: string
   choices: string[]
   answer: number
-  /** romaji / meaning to type or say */
+  /** the romaji or meaning you have to give */
   key: string
   speak: string
 }
@@ -162,7 +162,7 @@ function buildRound(pool: Kana[], script: Script, mode: Mode, n = 20): QItem[] {
     const shown = pick(k)
     const isKata = shown === k[1]
     const asKana = (x: Kana) => (isKata ? x[1] : x[0])
-    // wrong answers: lookalikes first, then same row, then anything in the pool
+    // wrong answers: ones that look alike first, then anything else
     const look = LOOKALIKE.find((g) => g.includes(shown))?.filter((c) => c !== shown) ?? []
     const lookK = look.map((c) => pool.find((x) => x[0] === c || x[1] === c)).filter((x): x is Kana => !!x)
     const others = shuffle(pool.filter((x) => x !== k))
@@ -214,7 +214,7 @@ function KanaQuiz({ pool, script, mode, again }: { pool: Kana[]; script: Script;
     if (ok) nextTimer.current = window.setTimeout(next, 550)
   }
   const next = () => {
-    clearTimeout(nextTimer.current) // Enter can get here first, and this used to skip a question
+    clearTimeout(nextTimer.current) // Enter can get here first, and then the timer would skip a question
     setChosen(null)
     setTyped('')
     setI((n) => n + 1)
@@ -348,7 +348,7 @@ function hiraganaSentences(): Sent[] {
 
 function HiraganaSpeed() {
   const [spaced, setSpaced] = useState(true)
-  // N5-style sentences have spaces between phrases; the no-space ones are harder (and closer to N4)
+  // N5 sentences have spaces between phrases. Without them it's harder, and closer to N4.
   const all = useMemo(() => hiraganaSentences().filter((x) => x.kana.includes('　') === spaced), [spaced])
   const [round, setRound] = useState(0)
   const set = useMemo(() => shuffle(all).slice(0, 10), [all, round])

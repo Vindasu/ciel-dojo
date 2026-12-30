@@ -7,33 +7,33 @@ import { SNOW } from '../../data/snow'
 import { matchCounter } from './counters'
 
 // ---------------------------------------------------------------------------
-// Tiny dictionary + longest-match tokenizer for reading passages.
-// Words come from the vocab list plus a passage glossary; anything left over
-// falls back to single-kanji entries so every kanji can be looked up.
+// A small dictionary that also splits text into words, always taking the longest match.
+// It knows the vocab list plus extra words from the passages. For anything else
+// it falls back to single kanji, so you can always look up something.
 // ---------------------------------------------------------------------------
 
-/** 5 / 4 / 3 = N5 / N4 / N3 list; 2 = above N3 (not on any list) */
+/** 5 / 4 / 3 = on the N5 / N4 / N3 list, 2 = above N3 (not on any list) */
 type WLevel = 2 | 3 | 4 | 5
 
 export interface DictWord {
-  /** dictionary form as written */
+  /** dictionary form, as it's written */
   w: string
-  /** reading of the dictionary form */
+  /** how the dictionary form is read */
   r: string
   m: string
   /** 5 / 4 / 3 = its kanji are on the N5 / N4 / N3 lists; 2 = above N3 */
   l: WLevel
-  /** level of its kanji (5/4/3, 2 = above N3), when it differs from the word's own list level */
+  /** the level of its kanji, when that's different from the word's own */
   k?: WLevel
 }
 
 export interface Seg {
   text: string
-  /** matched word (absent for plain kana / punctuation) */
+  /** the word we matched (not there for plain kana or punctuation) */
   word?: DictWord
-  /** reading of exactly `text` (for furigana), when known */
+  /** how exactly `text` is read, if we know */
   reading?: string
-  /** single-kanji fallback */
+  /** just the kanji, when no word matched */
   kanji?: Omit<KanjiEntry, 'l'> & { l: WLevel }
 }
 
@@ -42,12 +42,11 @@ const isKana = (c: string) => /[ぁ-ゖー]/.test(c)
 
 interface Key {
   word: DictWord
-  /** reading of the key text */
   reading: string
 }
 
 const KANJI_BY = new Map(KANJI.map((k) => [k.k, k]))
-/** off-list kanji (level 2 = above N3) so the lookup card can still explain them */
+/** kanji that aren't on any list, so the card can still explain them */
 const EXTRA_BY = new Map(EXTRA_KANJI.map((k) => [k.k, { ...k, l: 2 as const }]))
 export const kanjiInfo = (k: string) => KANJI_BY.get(k) ?? EXTRA_BY.get(k)
 
@@ -60,7 +59,7 @@ function add(key: string, k: Key) {
   maxLen = Math.max(maxLen, key.length)
 }
 
-/** The highest list any of its kanji is on (5 → 4 → 3); 2 = has a kanji above N3. */
+/** The highest list any of its kanji is on (5 → 4 → 3). 2 means one of them is above N3. */
 function levelOf(w: string): WLevel {
   let l: WLevel = 5
   for (const ch of w) {
@@ -75,21 +74,21 @@ function levelOf(w: string): WLevel {
 let ALL: DictWord[] = []
 
 function build() {
-  // snow-sports words (the ski page) — kana words keep their own spelling as the reading
+  // words from the ski page. If it's all kana, that's the reading too
   const snow = SNOW.flatMap((g) => g.items).map(([w, r, , m]) => ({ w, r: /^[ァ-ヺー]+$/.test(w) ? w : r, m, l: levelOf(w) }))
   const words: DictWord[] = (ALL = [...GLOSSARY.map((g) => ({ ...g, l: levelOf(g.w) })), ...VOCAB.map((v) => ({ ...v, l: v.l as WLevel, k: levelOf(v.w) })), ...snow])
-  // full forms first so they win over stems
+  // full words first, so they win over stems
   for (const w of words) add(w.w, { word: w, reading: w.r })
   for (const w of words) {
-    // conjugating words (食べる, 書く, 高い, 静かな…): also match the stem without the final kana,
-    // so 食べました / 書いて / 高くて still find their entry.
+    // Words that change their ending (食べる, 書く, 高い, 静かな…) also match without the last kana,
+    // so 食べました, 書いて and 高くて still find them.
     const last = w.w.at(-1)!
     if (w.w.length > 1 && isKana(last) && w.r.endsWith(last)) add(w.w.slice(0, -1), { word: w, reading: w.r.slice(0, -1) })
   }
 }
 build()
 
-/** Irregular 来る: 来ます/来て/来た → き, 来ない → こ, 来る → く. */
+/** 来る changes its reading: 来ます/来て/来た → き, 来ない → こ, 来る → く. */
 function fixKuru(text: string, reading: string, next: string) {
   if (text !== '来' || reading !== 'く') return reading
   if (/[まてたよ]/.test(next)) return 'き'
@@ -109,7 +108,7 @@ const WEEKDAY: Record<string, [string, string]> = {
 
 const cache = new Map<string, Seg[]>()
 
-/** Split text into dictionary words and plain runs (longest match wins). */
+/** Splits text into words and leftovers. The longest match wins. */
 export function tokenize(text: string): Seg[] {
   const hit = cache.get(text)
   if (hit) return hit
@@ -131,7 +130,7 @@ export function tokenize(text: string): Seg[] {
         continue
       }
     }
-    // weekday abbreviations in schedules: （月）, 月・水, 土・日
+    // days of the week in schedules: （月）, 月・水, 土・日
     const wd = WEEKDAY[text[i]]
     if (wd && (/[（(・]/.test(text[i - 1] ?? '') || /^[・）)]/.test(text[i + 1] ?? '') || /^[ 　]+[0-9０-９]/.test(text.slice(i + 1)))) {
       flush()
@@ -159,7 +158,7 @@ export function tokenize(text: string): Seg[] {
       out.push({ text: t, word: found.word, reading: fixKuru(t, found.reading, text[i + len] ?? '') })
       i += len
     } else {
-      // no word: one kanji at a time (keep 々 with its kanji)
+      // no word, so go one kanji at a time (and keep 々 with its kanji)
       const n = text[i + 1] === '々' ? 2 : 1
       out.push({ text: text.slice(i, i + n), kanji: kanjiInfo(text[i]) })
       i += n
@@ -171,12 +170,12 @@ export function tokenize(text: string): Seg[] {
 }
 
 /**
- * Line up a reading with written text so furigana sits only over the kanji:
+ * Lines the reading up with the text so furigana only sits over the kanji:
  * ("食べ", "たべ") → [["食","た"],["べ",""]].
  */
 export function rubyParts(text: string, reading?: string): [string, string][] {
   if (!reading) return [[text, '']]
-  // kana (hiragana or katakana, e.g. リフト券) carries no furigana; only the kanji runs do
+  // kana doesn't need furigana, katakana included (リフト券)
   const kana = (c: string) => /[ぁ-ゖァ-ヺー]/.test(c)
   const runs = text.match(/[ぁ-ゖァ-ヺー]+|[^ぁ-ゖァ-ヺー]+/g) ?? [text]
   const re = new RegExp('^' + runs.map((r) => (kana(r[0]) ? `(${r})` : '(.+?)')).join('') + '$')
@@ -185,7 +184,7 @@ export function rubyParts(text: string, reading?: string): [string, string][] {
   return runs.map((r, i) => [r, kana(r[0]) ? '' : m[i + 1]])
 }
 
-/** Kana reading of a run of segments (plain kana kept as-is). Unknown kanji → undefined. */
+/** How a few pieces read together. If there's a kanji we can't read, undefined. */
 export function readingOf(segs: Seg[]): string | undefined {
   let s = ''
   for (const g of segs) {
@@ -196,13 +195,13 @@ export function readingOf(segs: Seg[]): string | undefined {
   return s
 }
 
-/** Whole-phrase dictionary hit for an extended selection, if any. */
+/** The dictionary entry for a whole phrase, if there is one. */
 export function lookupPhrase(text: string): DictWord | undefined {
   const k = KEYS.get(text)
   return k && k.word.w === text ? k.word : undefined
 }
 
-/** A few common words that use this kanji (N5 first, shorter first), for flashcards and the lookup card. */
+/** A few common words with this kanji, for flashcards and the card. N5 first, then short ones. */
 export function examplesFor(k: string, n = 3, skip?: string): DictWord[] {
   const seen = new Set<string>()
   return ALL.filter((w) => w.w.includes(k) && w.w !== skip && !(w.w.endsWith('する') && KEYS.has(w.w.slice(0, -2))) && !seen.has(w.w) && seen.add(w.w))
@@ -210,7 +209,7 @@ export function examplesFor(k: string, n = 3, skip?: string): DictWord[] {
     .slice(0, n)
 }
 
-/** Every dictionary word that uses this kanji: N5 first, then N4, then above-level, shorter first. */
+/** Every word we have with this kanji: N5 first, then N4, then above. Short ones first. */
 export function wordsWith(k: string): DictWord[] {
   const seen = new Set<string>()
   return [...ALL, ...KANJI_WORDS].filter((w) => w.w.includes(k) && !(w.w.endsWith('する') && KEYS.has(w.w.slice(0, -2))) && !seen.has(w.w) && seen.add(w.w)).sort(
@@ -219,20 +218,20 @@ export function wordsWith(k: string): DictWord[] {
 }
 
 // ---------------------------------------------------------------------------
-// Kana lookups for the hover popup (Yomitan-style): words written in kana
-// (ください, ちょっと, あります…) plus kana spellings of kanji words (たべます).
+// Kana lookups for the hover card: words normally written in kana (ください, ちょっと, あります…)
+// and kanji words spelled in kana (たべます).
 // ---------------------------------------------------------------------------
 
 interface KanaKey {
   word: DictWord
-  /** 2 = written-in-kana word, 1 = kana spelling of a kanji word (lower priority) */
+  /** 2 = normally written in kana, 1 = a kanji word spelled in kana (loses to a 2) */
   p: 1 | 2
 }
 let KANA: Map<string, KanaKey> | null = null
 let kanaMax = 2
 const ALL_KANA = /^[ぁ-ゖァ-ヺー]+$/
 
-/** A few conjugated stems of a kana dictionary form so ありました / つかって / おおきくて still match. */
+/** A few stems for a word written in kana, so ありました, つかって and おおきくて still match. */
 function kanaForms(w: string): string[] {
   const out = [w]
   const last = w.at(-1)!
@@ -245,7 +244,7 @@ function kanaForms(w: string): string[] {
   if (I[last] && w !== 'する' && w !== 'くる') out.push(body + I[last], w === 'いく' ? 'いっ' : body + TE[last], body + A[last])
   if (last === 'る' && w !== 'する' && w !== 'くる') out.push(body) // ichidan: たべ(ます)
   if (w.endsWith('する')) out.push(w.slice(0, -2) + 'し', w.slice(0, -2) + 'さ', w.slice(0, -2) + 'せ')
-  // irregular one-kana stems need their ending to be told apart from other words
+  // One-kana stems look like other words, so they need their ending too.
   if (w === 'する') out.push('しま', 'して', 'した', 'しな', 'しよ', 'させ', 'され', 'すれ')
   if (w === 'くる') out.push('きま', 'きて', 'きた', 'こな', 'こよ', 'くれ')
   return out
@@ -262,20 +261,20 @@ function kanaIndex() {
     kanaMax = Math.max(kanaMax, k.length)
   }
   for (const w of ALL) if (ALL_KANA.test(w.w)) for (const f of kanaForms(w.w)) put(f, { word: w, p: 2 })
-  // kana spellings of kanji words: only 3+ kana long, so particles and short endings don't misfire
-  // (2-kana readings like あめ / はし match far too much on their own, so only their verb stems count: いき・のん)
+  // Kanji words spelled in kana have to be 3+ kana long, or particles and short endings match by accident.
+  // Short ones like あめ and はし match way too much, so for those only the verb stems count (いき・のん).
   for (const w of ALL)
     if (!ALL_KANA.test(w.w) && ALL_KANA.test(w.r))
       for (const f of kanaForms(w.r)) {
         const verb = /^to /.test(w.m)
-        // conjugated stems only for verbs and い-adjectives (よる "night" must not match より)
+        // only verbs and い-adjectives get these (よる "night" shouldn't match より)
         if (f === w.r ? w.r.length >= 3 : verb || (w.r.endsWith('い') && w.r.length >= 3)) put(f, { word: w, p: 1 })
       }
   return KANA
 }
 
 export interface Hit {
-  /** offsets into the scanned text */
+  /** where it is in the text we searched */
   start: number
   end: number
   text: string
@@ -285,7 +284,7 @@ export interface Hit {
 }
 
 const ENDINGS = 'でください でいました でいます でいる でいた ないでください ないで ませんでした ませんか ました ません ましょう ます なかった なくて ない ていました ています ている ていた てください てしまう ちゃう って んで んだ かった くて ければ られる れる させる せる よう て で た だ ば る う く い'.split(' ')
-/** The longest conjugation ending at the start of s (up to two kana of stem first: い+ている, り+ます). */
+/** The longest ending at the start of s. It can start with up to two kana of the stem (い+ている, り+ます). */
 function conjTail(s: string, maxPre = 2): string {
   let best = ''
   for (let p = 0; p <= maxPre; p++) {
@@ -296,17 +295,17 @@ function conjTail(s: string, maxPre = 2): string {
   return best
 }
 
-/** The dictionary word under position i of text (longest match, Yomitan-style). */
+/** The word at position i. Longest match wins, like Yomitan. */
 export function lookupAt(text: string, i: number): Hit | null {
   const c = text[i]
   if (!c) return null
   if (HAS_KANJI.test(c) || /[0-9０-９]/.test(c)) {
-    // tokenize the whole run so words line up the same way the reading view splits them
+    // split the whole run, so words break in the same places as in the reading view
     let pos = 0
     for (const g of tokenize(text)) {
       const end = pos + g.text.length
       if (i >= pos && i < end && (g.word || g.kanji)) {
-        // conjugated (開 + いている, 変わ + ります): take the ending too, like Yomitan does
+        // take the ending too, like Yomitan does (開 + いている, 変わ + ります)
         const w = g.word
         const t = w && g.text !== w.w && isKana(w.w.at(-1)!) ? conjTail(text.slice(end)) : ''
         return { start: pos, end: end + t.length, text: g.text + t, word: w, reading: g.reading && g.reading + t, kanji: g.kanji }
@@ -322,7 +321,7 @@ export function lookupAt(text: string, i: number): Hit | null {
   for (let n = Math.min(kanaMax, text.length - i); n >= 2; n--) {
     const k = idx.get(text.slice(i, i + n))
     if (k) {
-      // conjugated: the key may already hold part of the ending (しま|せんか), so re-split near its end
+      // The match may already hold part of the ending (しま|せんか), so split it again near the end.
       let end = i + n
       if (text.slice(i, i + n) !== (k.p === 2 ? k.word.w : k.word.r))
         for (let j = Math.max(i + 1, i + n - 2); j <= i + n; j++) end = Math.max(end, j + conjTail(text.slice(j), 0).length)

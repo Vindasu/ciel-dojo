@@ -35,7 +35,7 @@ export function corpus(): string[] {
 }
 
 let exCorpus: string[] | null = null
-/** The same plus the listening scripts, shortest first. */
+/** Those plus the listening scripts, shortest first. */
 function exampleCorpus(): string[] {
   if (exCorpus) return exCorpus
   const out = new Set(corpus())
@@ -54,9 +54,9 @@ export interface Example {
 const exCache = new Map<string, Example[]>()
 
 /**
- * Short sentences from the question bank that use this word (conjugated forms count).
- * `avoid` = text already on screen: sentences that overlap it are skipped, so a
- * hover never fills in the blank of the question being answered.
+ * Short sentences that use this word, other forms included.
+ * `avoid` is what's already on screen. We skip sentences that overlap it, so hovering
+ * can't fill in the blank for you.
  */
 export function exampleSentences(w: DictWord, n = 2, avoid = ''): Example[] {
   const key = w.w + '|' + w.r
@@ -91,7 +91,7 @@ export function exampleSentences(w: DictWord, n = 2, avoid = ''): Example[] {
     }
     exCache.set(key, all)
   }
-  // the text either side of each blank （　） on screen: a sentence holding both would fill it in
+  // What's on each side of a blank （　）. A sentence with both would give the answer away.
   const blanks: [string, string][] = []
   const bits = avoid.split('（　）')
   for (let i = 0; i + 1 < bits.length; i++) blanks.push([bits[i].slice(-4), bits[i + 1].slice(0, 4)])
@@ -100,7 +100,7 @@ export function exampleSentences(w: DictWord, n = 2, avoid = ''): Example[] {
     for (let i = 0; i + 8 <= s.length; i++) if (avoid.includes(s.slice(i, i + 8))) return true
     return blanks.some(([a, b]) => (a.length >= 2 && s.includes(a)) || (b.length >= 2 && s.includes(b) && a.length < 2))
   }
-  // prefer sentences around 10–24 characters: long enough for context, short enough to read at a glance
+  // around 16 characters is best: enough to make sense, short enough to read at a glance
   const score = (e: Example) => Math.abs(e.before.length + e.word.length + e.after.length - 16)
   return all
     .filter((e) => !overlaps(e.before + e.word + e.after))

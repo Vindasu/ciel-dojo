@@ -1,9 +1,9 @@
-// Numbers + counters (10時, 三人, 14日, 1,000円…) with the right sound changes.
+// Numbers with counters (10時, 三人, 14日, 1,000円…), sound changes and all.
 
 const ONES = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう']
 const KNUM: Record<string, number> = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 百: 100, 千: 1000 }
 
-/** Reading split into [everything before, last word] so counters can change the last word. */
+/** Splits the reading into [everything before, last word], since a counter only changes the last word. */
 function parts(n: number): string[] {
   if (n === 0) return ['ゼロ']
   const out: string[] = []
@@ -24,7 +24,7 @@ function parts(n: number): string[] {
 
 const numReading = (n: number) => parts(n).join('')
 
-/** Small っ before k/s/t/p counters: いち→いっ, はち→はっ, じゅう→じゅっ, ろく→ろっ (only k/h). */
+/** The small っ you get before k/s/t/p counters: いち→いっ, はち→はっ, じゅう→じゅっ, ろく→ろっ (only k/h). */
 function sokuon(n: number, withRoku: boolean) {
   const p = parts(n)
   const last = p.at(-1)!
@@ -48,7 +48,7 @@ const DAYS: Record<number, string> = {
 type Rule = { m: string; read: (n: number) => string }
 
 const hRow = (n: number, kana: string, p: string, b: string) => {
-  // ほん/ふん style: 1,6,8,10 → っぽん; 3 → ぼん (or ぷん)
+  // like ほん and ふん: 1, 6, 8, 10 → っぽん, and 3 → ぼん (or ぷん)
   const s = sokuon(n, true)
   if (s.small) return s.pre + p
   if (s.last === 'さん') return s.pre + b
@@ -90,7 +90,7 @@ const COUNTERS: Record<string, Rule> = {
 }
 const COUNTER_KEYS = Object.keys(COUNTERS).sort((a, b) => b.length - a.length)
 
-/** Read a number (Arabic digits with commas, or kanji numerals) starting at i. */
+/** Reads the number starting at i, in digits (commas are fine) or kanji. */
 function readNumber(text: string, i: number): { n: number; len: number } | null {
   const d = text.slice(i).match(/^[0-9０-９][0-9０-９,，]*/)
   if (d) {
@@ -112,14 +112,14 @@ function readNumber(text: string, i: number): { n: number; len: number } | null 
   return { n: total + cur, len: j - i }
 }
 
-/** "14日" / "三人" / "1,000円" at position i → the whole token, or null. */
+/** "14日", "三人" or "1,000円" at i → the whole thing, or null. */
 export function matchCounter(text: string, i: number) {
   const num = readNumber(text, i)
   if (!num) return null
   const after = i + num.len
   const c = COUNTER_KEYS.find((k) => text.startsWith(k, after))
   if (!c) return null
-  // "一人" etc. only when the numeral isn't part of a longer word like 一度 / 一緒
+  // 一人 only counts if the number isn't part of a longer word, like 一度 or 一緒
   const t = text.slice(i, after + c.length)
   return { text: t, reading: COUNTERS[c].read(num.n), meaning: `${num.n.toLocaleString()} — ${COUNTERS[c].m}` }
 }

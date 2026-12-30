@@ -2,11 +2,11 @@ import type { Question } from '../types'
 import { rotate } from './build'
 
 // ---------------------------------------------------------------------------
-// N3 文字・語彙 — 文脈規定 / 言い換え類義 / 用法. Correct answer first.
-// Distractors come from the same category, as on the real test. Original sentences.
+// N3 文字・語彙: 文脈規定 / 言い換え類義 / 用法. The right answer is written first.
+// Wrong answers are the same kind of word, like on the real test. The sentences are all original.
 // ---------------------------------------------------------------------------
 
-// 文脈規定 — [prompt, choices (correct first), explanation, translation]
+// 文脈規定: [prompt, choices (right one first), explanation, translation]
 type Ctx = [string, string[], string, string]
 const CONTEXT: Ctx[] = [
   ['この書類に名前と住所を（　）してください。', ['記入', '記録', '記念', '記事'], '記入（きにゅう） = fill in (a form). 記録 = record, 記念 = commemoration, 記事 = article.', 'Please fill in your name and address on this form.'],
@@ -61,7 +61,7 @@ const CONTEXT: Ctx[] = [
   ['部屋を片付けたら、気分が（　）した。', ['すっきり', 'ぐっすり', 'がっかり', 'うっかり'], 'すっきりする = feel refreshed.', 'After tidying my room, I felt refreshed.'],
 ]
 
-// 言い換え類義 — [prompt with [[x]], choices (correct first), explanation]
+// 言い換え類義: [prompt with [[x]], choices (right one first), explanation]
 type Para = [string, string[], string]
 const PARA: Para[] = [
   ['この仕事は[[きつい]]。', ['この仕事は大変だ。', 'この仕事は楽だ。', 'この仕事はおもしろい。', 'この仕事は簡単だ。'], 'きつい ≈ 大変 (tough, demanding).'],
@@ -91,7 +91,7 @@ const PARA: Para[] = [
   ['父は[[いきなり]]怒り出した。', ['父は急に怒り出した。', '父はやっと怒り出した。', '父はゆっくり怒り出した。', '父はよく怒り出した。'], 'いきなり = suddenly = 急に.'],
 ]
 
-// 用法 — [word, sentences (correct first), explanation]
+// 用法: [word, sentences (right one first), explanation]
 type Use = [string, string[], string]
 const USAGE: Use[] = [
   ['中止', ['雨が強いので、今日の試合は中止になった。', 'このバスは駅で中止します。', '風邪が中止して、元気になった。', '話を中止して、もう一度聞いてください。'], '中止 = call off (an event).'],

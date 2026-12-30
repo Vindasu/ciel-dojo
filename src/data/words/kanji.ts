@@ -1,11 +1,10 @@
 import type { KanjiEntry, Level } from '../types'
 import { N3_KANJI_SRC } from './kanjiN3'
 
-// Format: kanji | on'yomi (katakana) | kun'yomi (hiragana, okurigana after ".") | meaning
-// Lists match JLPT Sensei's N5 (80) and N4 (167) kanji lists — the de-facto standard since
-// the JLPT stopped publishing official lists in 2010.
-// EXTRA: common kanji from older/longer N4 lists (暑い, 寒い, 洗う…). They're kept for the
-// dictionary (marked "above N4") but are not drilled.
+// kanji | on'yomi (katakana) | kun'yomi (hiragana, okurigana after ".") | meaning
+// These match JLPT Sensei's N5 (80) and N4 (167) lists. There hasn't been an official list since 2010, and most people use these.
+// EXTRA is common kanji from older, longer N4 lists (暑い, 寒い, 洗う…). The dictionary knows them
+// and marks them "above N4", but we don't drill them.
 
 const N5 = `
 一|イチ、イツ|ひと、ひと.つ|one
@@ -313,16 +312,16 @@ function parse(src: string, l: Level): KanjiEntry[] {
 
 const N54 = [...parse(N5, 5), ...parse(N4, 4)]
 const seen = new Set(N54.map((k) => k.k))
-/** N3 kanji: skip any already on the N5/N4 lists, and repeats. */
+/** N3 kanji, minus repeats and anything already on the N5 and N4 lists. */
 const N3 = parse(N3_KANJI_SRC, 3).filter((k) => !seen.has(k.k) && seen.add(k.k))
 export const KANJI: KanjiEntry[] = [...N54, ...N3]
-/** Kanji outside the N5/N4/N3 lists, for the dictionary only. */
+/** Kanji that aren't on any list. Only the dictionary uses them. */
 export const EXTRA_KANJI: KanjiEntry[] = parse(EXTRA, 4).filter((k) => !seen.has(k.k))
 
-/** "き.る、つ.く" → "き(る)、つ(く)" — the part in parentheses is the okurigana (hiragana written after the kanji). */
+/** "き.る、つ.く" → "き(る)、つ(く)". The part in parentheses is okurigana, the hiragana written after the kanji. */
 export const kunText = (kun: string) => kun.replace(/([^、.]+)\.([^、]+)/g, '$1($2)')
 
-/** Split one kun reading into the kanji's own reading and the okurigana: "き.る" → { stem: "き", oku: "る" }. */
+/** Splits a kun reading into the kanji's part and the okurigana: "き.る" → { stem: "き", oku: "る" }. */
 export const kunParts = (kun: string) =>
   kun === '—'
     ? []

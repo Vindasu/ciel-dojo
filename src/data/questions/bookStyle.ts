@@ -2,13 +2,12 @@ import type { Kind, Level, Line, Question } from '../types'
 import { F, M, N, rotate, scramble, starQuestion, type Star } from './build'
 
 // ---------------------------------------------------------------------------
-// Original N4 reading / listening / passage-grammar items built on the official
-// practice book's patterns:
-//  • 読解: memos and emails asking "what must X do / tell?", essays with ①② underlined
-//    phrases, notices with a table and ※ footnote traps.
-//  • 聴解: the narrator sets the scene and asks the question first; the dialogue changes
-//    plans part-way (一人都合が悪くなった…), distractor details, "男の人です" emphasis;
-//    発話表現 / 即時応答 with three spoken replies.
+// N4 reading, listening and passage grammar, written to work like the official practice book.
+// The questions are all original.
+//  • 読解: memos and emails asking "what must X do / tell?", essays with ①② underlined,
+//    and notices where the catch is in a ※ footnote.
+//  • 聴解: you hear the question first, then the plan changes partway through
+//    (一人都合が悪くなった…). 発話表現 and 即時応答 have three spoken replies.
 // ---------------------------------------------------------------------------
 
 interface RQ {
@@ -235,7 +234,7 @@ const PASSAGES: Passage[] = [
   },
 ]
 
-// 文章の文法 — a composition with five blanks
+// 文章の文法: a composition with five blanks
 interface TB {
   c: string[]
   x: string
@@ -272,7 +271,7 @@ const TEXT: { level: Level; title: string; intro: string; text: string; blanks: 
 // ---------------- 聴解 ----------------
 interface LItem {
   kind: 'task' | 'point' | 'utterance' | 'response'
-  /** narrator's scene line before the question (〜が話しています。) */
+  /** what the narrator says before the question (〜が話しています。) */
   intro?: string
   question?: string
   scene?: string
@@ -282,7 +281,7 @@ interface LItem {
 }
 
 const LISTEN: LItem[] = [
-  // ---- 課題理解: listen for the final decision ----
+  // ---- 課題理解: what do they decide in the end? ----
   {
     kind: 'task', intro: '男の人と女の人が電話で話しています。', question: '女の人は、何を買って帰りますか。',
     lines: [
@@ -359,7 +358,7 @@ const LISTEN: LItem[] = [
     c: ['金曜日の朝', '木曜日', '金曜日の夜', '水曜日'],
     x: 'The deadline moved to Thursday, but by email Friday morning is OK — and she chooses email.',
   },
-  // ---- ポイント理解: reason / detail, ignore the distractors ----
+  // ---- ポイント理解: catch the reason, ignore the rest ----
   {
     kind: 'point', intro: '女の人と男の人が話しています。', question: '男の人は、どうして引っこしをしますか。',
     lines: [
@@ -454,7 +453,7 @@ const LISTEN: LItem[] = [
     c: ['これ、はいてみてもいいですか。', 'これ、はいてみてください。', 'これ、はいてみましょうか。'],
     x: 'Asking permission to try them on: ～てみてもいいですか.',
   },
-  // ---- 即時応答: reply to one line (3 spoken choices) ----
+  // ---- 即時応答: answer one line (3 spoken choices) ----
   {
     kind: 'response',
     lines: [F('このケーキ、食べてもいいですか。')],
@@ -505,7 +504,7 @@ const LISTEN: LItem[] = [
   },
 ]
 
-// ---------------- 漢字読み / 表記, hand-made like the book ----------------
+// ---------------- 漢字読み / 表記, written like the book's ----------------
 // [sentence with [[target]], choices (correct first), note]
 const READ: [string, string[], string][] = [
   ['この[[町]]はしずかで、すみやすいです。', ['まち', 'むら', 'しま', 'みち'], '町（まち）= town. Same-category distractors: 村 むら, 島 しま, 道 みち.'],
@@ -549,7 +548,7 @@ const WRITE: [string, string[], string][] = [
   ['あの[[たてもの]]は何ですか。', ['建物', '健物', '建勿', '律物'], '建物（たてもの）= building. 健 = health.'],
 ]
 
-// ★ dialogues, like the book's 問題2
+// ★ in dialogues, like the book's 問題2
 const STAR: Star[] = [
   ['A「あしたのパーティー、行く？」\nB「うん、でも、', ['仕事が', '終わって', 'から', '行く'], 3, 'ので、少しおそくなるよ。」', 'Yes, but I’ll go after work finishes, so I’ll be a bit late.'],
   ['A「その本、もう読んだ？」\nB「ううん、', ['買った', 'けど', 'まだ', '読んで'], 3, 'いないんだ。」', 'No — I bought it, but I haven’t read it yet.'],

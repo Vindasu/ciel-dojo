@@ -1,4 +1,4 @@
-// Skiing & snowboarding Japanese for a trip to a Japanese resort.
+// Ski and snowboard Japanese for a trip to a resort in Japan.
 // [written, reading (kana), romaji, English, note?]
 export type SnowItem = [string, string, string, string, string?]
 
@@ -144,7 +144,7 @@ export const SNOW: SnowGroup[] = [
   },
 ]
 
-/** Whole phrases — [Japanese, reading, romaji, English, situation] */
+/** Whole phrases: [Japanese, reading, romaji, English, when you'd say it] */
 export const SNOW_PHRASES: [string, string, string, string, string][] = [
   ['リフト券を一日券で二枚お願いします。', 'リフトけんを　いちにちけんで　にまい　おねがいします。', 'Rifuto ken o ichinichi ken de ni-mai onegai shimasu.', 'Two one-day lift passes, please.', 'Ticket window'],
   ['板とブーツをレンタルしたいです。', 'いたと　ブーツを　レンタルしたいです。', 'Ita to būtsu o rentaru shitai desu.', 'I’d like to rent a board/skis and boots.', 'Rental shop'],

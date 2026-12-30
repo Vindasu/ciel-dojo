@@ -3,9 +3,9 @@ import type { Kind, Level, LevelPick, Question, Section } from '../data/types'
 interface ItemStat {
   /** times seen */ s: number
   /** times correct */ c: number
-  /** Leitner box 0-6 */ b: number
-  /** due timestamp */ d: number
-  /** total answer ms (correct + wrong) */ t: number
+  /** Leitner box, 0-6. Higher means you see it less. */ b: number
+  /** when it's due */ d: number
+  /** total ms spent answering, right or wrong */ t: number
   /** last seen */ l: number
 }
 
@@ -25,7 +25,7 @@ interface MockLog {
   paper: 'p1' | 'p2' | 'p3'
   correct: number
   total: number
-  /** per-kind [correct,total] */
+  /** [right, total] for each question type */
   byKind: Partial<Record<Kind, [number, number]>>
 }
 
@@ -34,16 +34,16 @@ type JpFont = 'textbook' | 'print' | 'gothic'
 export interface SpeedLog {
   at: number
   mode: 'timed' | 'pacer' | 'flash'
-  /** passage id (timed/pacer) */
+  /** which passage (timed and pacer) */
   pid?: string
   level: Level
-  /** characters per minute (timed/pacer) */
+  /** characters a minute (timed and pacer) */
   cpm?: number
-  /** pacer speed used */
+  /** how fast the pacer was set */
   pace?: number
   correct: number
   total: number
-  /** word-flash: final exposure time in ms */
+  /** how long the last word was up, in ms (word flash) */
   flashMs?: number
 }
 
@@ -52,13 +52,13 @@ export interface UserData {
   level: LevelPick
   sound: boolean
   speechRate: number
-  /** Japanese typeface: textbook 教科書体 (clearest strokes), print 明朝 (test booklet), gothic */
+  /** textbook 教科書体 has the clearest strokes, print 明朝 is what the test uses */
   jpFont?: JpFont
-  /** colour theme (default dark) */
+  /** dark unless they changed it */
   theme?: 'dark' | 'light'
-  /** reading-speed drill history */
+  /** past speed drills */
   speed?: SpeedLog[]
-  /** current word-flash exposure (ms), adapts with performance */
+  /** how long a flashed word stays up, in ms. It adjusts to how they're doing. */
   flashMs?: number
   items: Record<string, ItemStat>
   sessions: SessionLog[]
@@ -79,7 +79,7 @@ export const freshData = (): UserData => ({
   bestStreak: 0,
 })
 
-// Leitner intervals by box (ms)
+// how long until each box comes back, in ms
 const MIN = 60_000
 const DAY = 24 * 60 * MIN
 const INTERVALS = [MIN, 10 * MIN, 8 * 60 * MIN, DAY, 3 * DAY, 7 * DAY, 16 * DAY]
@@ -89,13 +89,13 @@ export const dayKey = (t = Date.now()) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-/** Apply one answer. Returns a new UserData (immutable update). */
+/** Records one answer. Gives back new data instead of changing the old. */
 export function recordAnswer(data: UserData, id: string, correct: boolean, ms: number, hard = false): UserData {
   const now = Date.now()
   const prev = data.items[id] ?? { s: 0, c: 0, b: 0, d: 0, t: 0, l: 0 }
   let b = prev.b
   if (!correct) b = 0
-  else if (hard) b = Math.max(1, b) // correct but slow/hard: don't promote far
+  else if (hard) b = Math.max(1, b) // right, but slow or hard: don't move it up much
   else b = Math.min(6, b + 1)
   const item: ItemStat = { s: prev.s + 1, c: prev.c + (correct ? 1 : 0), b, d: now + INTERVALS[b], t: prev.t + ms, l: now }
   const dk = dayKey(now)
@@ -107,7 +107,7 @@ export function recordAnswer(data: UserData, id: string, correct: boolean, ms: n
   }
 }
 
-/** Questions drilling the same word / kanji share a key. */
+/** Questions about the same word or kanji share a key. */
 const baseKey = (q: Question) => q.id.replace(/^(km|ky)-/, 'k-').replace(/^(kr|or)-/, 'w-')
 
 /** Answered before, and still in the bottom two boxes. */
@@ -116,12 +116,12 @@ export function isMistake(q: Question, data: UserData) {
   return !!st && st.s > 0 && st.b <= 1
 }
 
-/** Weighted pick: due & weak items first, then new, then the rest. Keeps passage groups together. */
+/** Picks the questions for a session: due and shaky ones first, then new ones, then the rest. Passages stay together. */
 export function pickSession(pool: Question[], data: UserData, n: number, onlyMistakes = false): Question[] {
   const now = Date.now()
   let candidates = pool
   if (onlyMistakes) candidates = pool.filter((q) => isMistake(q, data))
-  // collapse groups into one representative
+  // one question stands in for its whole passage
   const groups = new Map<string, Question[]>()
   const units: Question[][] = []
   for (const q of candidates) {
@@ -138,14 +138,14 @@ export function pickSession(pool: Question[], data: UserData, n: number, onlyMis
     for (const q of u) {
       const st = data.items[q.id]
       if (!st) w += 3 // new
-      else if (st.d <= now) w += 4 + (6 - st.b) * 1.5 // due — weaker boxes weigh more
+      else if (st.d <= now) w += 4 + (6 - st.b) * 1.5 // due, and shaky ones count for more
       else w += 0.25 / (st.b + 1)
     }
     return (w / u.length) * (0.6 + Math.random() * 0.8)
   }
   const ranked = units.map((u) => ({ u, w: weight(u) })).sort((a, b) => b.w - a.w)
-  // variety: one question per underlying word/kanji (kr-学校 and or-学校 are the same item),
-  // and no single question type takes over a mixed session
+  // Mix it up. Only one question per word or kanji (kr-学校 and or-学校 are the same word),
+  // and don't let one question type take over.
   const kinds = new Set(candidates.map((q) => q.kind))
   const cap = kinds.size > 1 ? Math.max(3, Math.ceil(n * 0.4)) : Infinity
   const perKind = new Map<string, number>()
@@ -163,7 +163,7 @@ export function pickSession(pool: Question[], data: UserData, n: number, onlyMis
     perKind.set(u[0].kind, (perKind.get(u[0].kind) ?? 0) + u.length)
     out.push(...u)
   }
-  // small pools: fill up with what was held back
+  // not enough? put back what we held out
   for (const u of skipped) {
     if (out.length >= n) break
     if (seen.has(baseKey(u[0]))) continue
@@ -201,7 +201,7 @@ export function mastered(pool: Question[], data: UserData) {
 export function dayStreak(data: UserData) {
   let streak = 0
   const d = new Date()
-  // today counts if practiced; otherwise start from yesterday
+  // if there's nothing today yet, the streak still counts from yesterday
   if (!data.days[dayKey(d.getTime())]) d.setDate(d.getDate() - 1)
   while (data.days[dayKey(d.getTime())]) {
     streak++
@@ -211,11 +211,11 @@ export function dayStreak(data: UserData) {
 }
 
 /**
- * Combine progress from two devices. Nothing is lost:
- * - each card keeps whichever copy was answered most recently (its schedule is the latest)
- * - per-day counts keep the larger tally (a day is usually studied on one device)
- * - session and mock histories are unioned by timestamp
- * - settings come from `local` (this device)
+ * Puts two devices' progress together without losing anything:
+ * - each card keeps whichever answer is newer
+ * - each day keeps the bigger count, since a day is usually studied on one device
+ * - sessions and mock exams from both are kept
+ * - settings come from `local`, this device
  */
 export function mergeData(local: UserData, remote: UserData): UserData {
   const items: Record<string, ItemStat> = { ...remote.items }

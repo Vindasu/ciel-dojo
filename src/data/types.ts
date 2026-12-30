@@ -1,10 +1,10 @@
 export type Level = 5 | 4 | 3
 export type LevelPick = 'N5' | 'N4' | 'N4+N5' | 'N3'
 
-/** The four test chunks, mirroring the official JLPT N4/N5 sections. */
+/** The parts of the test, plus our own kanji drills. */
 export type Section = 'kanji' | 'vocab' | 'grammar' | 'reading' | 'listening'
 
-/** Official 問題 (mondai) types, plus the app's own kanji drill kinds. */
+/** The official 問題 types, plus our own kanji drills. */
 export type Kind =
   // 言語知識（文字・語彙）
   | 'kanji-reading' // 漢字読み
@@ -31,7 +31,7 @@ export type Kind =
   | 'kanji-meaning'
   | 'kanji-yomi'
 
-/** One spoken line in a listening script. */
+/** One line of a listening script. */
 export interface Line {
   /** 'M' male, 'F' female, 'N' narrator */
   s: 'M' | 'F' | 'N'
@@ -43,34 +43,32 @@ export interface Question {
   level: Level
   section: Section
   kind: Kind
-  /** Prompt text. [[x]] renders underlined, （　） is a blank. */
+  /** [[x]] gets underlined, （　） is a blank */
   prompt: string
-  /** Optional passage shown above the prompt (reading / text grammar). */
+  /** what you read before answering, if there is one */
   passage?: string
   passageTitle?: string
-  /** Shared group key (several questions on one passage). */
+  /** questions on the same passage share this */
   group?: string
-  /** Listening: lines spoken before the choices. */
+  /** what's said before the choices */
   audio?: Line[]
-  /** Listening: when true, the choices are spoken, not printed (発話表現/即時応答). */
+  /** you hear the choices instead of seeing them (発話表現/即時応答) */
   spokenChoices?: boolean
   choices: string[]
   answer: number
   explain?: string
-  /** English translation of the (completed) sentence, for the review. */
+  /** what the finished sentence means */
   en?: string
-  /** Why specific wrong choices don't fit (choice text → reason). */
+  /** why the wrong choices don't fit (choice → reason) */
   why?: Record<string, string>
-  /** Shown big in the card (kanji drills). */
+  /** shown big on the card, for kanji drills */
   display?: string
 }
 
 export interface VocabEntry {
-  /** written form */
   w: string
-  /** reading in hiragana / katakana */
+  /** in hiragana or katakana */
   r: string
-  /** English meaning */
   m: string
   l: Level
 }

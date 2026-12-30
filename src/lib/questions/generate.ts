@@ -11,7 +11,7 @@ function hash(s: string) {
   return h >>> 0
 }
 
-// ---------- 漢字読み: realistic wrong readings ----------
+// ---------- 漢字読み: wrong readings that look right ----------
 const DAKU: Record<string, string> = {
   か: 'が', き: 'ぎ', く: 'ぐ', け: 'げ', こ: 'ご', さ: 'ざ', し: 'じ', す: 'ず', せ: 'ぜ', そ: 'ぞ',
   た: 'だ', ち: 'ぢ', つ: 'づ', て: 'で', と: 'ど', は: 'ば', ひ: 'び', ふ: 'ぶ', へ: 'べ', ほ: 'ぼ',
@@ -30,28 +30,28 @@ function readingVariants(r: string): string[] {
   chars.forEach((c, i) => {
     const before = chars.slice(0, i).join('')
     const after = chars.slice(i + 1).join('')
-    // dakuten on/off, handakuten
+    // add or drop ゛ and ゜
     if (DAKU[c]) out.add(before + DAKU[c] + after)
     if (UNDAKU[c]) out.add(before + UNDAKU[c] + after)
     if (HANDAKU[c]) out.add(before + HANDAKU[c] + after)
     // small ゃゅょ ↔ big
     if (SMALL[c]) out.add(before + SMALL[c] + after)
-    // remove long vowel
+    // drop a long vowel
     if ((c === 'う' && i > 0 && (O_ROW + U_ROW).includes(chars[i - 1])) || (c === 'い' && i > 0 && (E_ROW + 'い').includes(chars[i - 1])))
       out.add(before + after)
-    // remove small っ / add っ
+    // drop a small っ, or add one
     if (c === 'っ') out.add(before + after)
     if (i > 0 && GEMINABLE.includes(c) && chars[i - 1] !== 'っ' && chars[i - 1] !== 'ん') out.add(before + 'っ' + c + after)
-    // add long vowel (こ→こう, しゅ→しゅう) — the classic JLPT trap
+    // add a long vowel (こ→こう, しゅ→しゅう), the classic JLPT trap
     if (i < chars.length - 1 && (O_ROW + 'ゅ').includes(c) && !'うんっ'.includes(chars[i + 1]) && !SMALL[chars[i + 1]])
       out.add(before + c + 'う' + after)
   })
-  // ん ↔ (drop)
+  // drop ん
   out.delete(r)
   return [...out].filter((v) => v.length >= 1 && !/^[っんゃゅょー]/.test(v))
 }
 
-// ---------- 表記: visually / semantically similar kanji ----------
+// ---------- 表記: kanji that look or feel alike ----------
 const SIMILAR_GROUPS = [
   '待持特時', '買売員', '話語読説', '体休本木', '右左石有', '入人八', '開閉間聞問門', '大太犬天夫', '日目白自', '午牛',
   '先洗', '気汽', '新親', '会合今', '高京', '校交', '雨両', '近遠送運', '早草', '暑者都', '重動働', '軽転',
@@ -62,7 +62,7 @@ const SIMILAR_GROUPS = [
   '声売', '世代', '切初', '族旅', '村材林', '短豆', '地池他', '着差', '昼書', '町田', '弟第', '度席', '同回',
   '堂当', '発登', '飯飲', '病痛', '物牛', '文父', '別列', '妹味', '夜液', '野理', '用月', '洋羊', '花化', '海毎',
   '計話', '紙級', '所近', '場湯', '急思', '親新', '森林', '物持', '品口', '風虫', '服報', '番米', '鉄銀', '上下',
-  // N3 lookalikes
+  // N3 ones
   '練連', '確催', '識織職', '績積責', '険検験', '観歓', '境競', '復複', '浅残', '泳永', '貸貨', '持特待', '際祭',
   '暖緩', '性姓', '側測則', '帳張', '経軽', '格各', '因困', '晴情清', '洗先', '捕補', '援暖', '倒到', '徒従',
   '能熊', '列例', '断継', '追迫', '幸辛', '季委', '刻劾', '求球救', '減感', '昔借', '費貴', '逃挑', '探深',
@@ -86,7 +86,7 @@ function orthographyVariants(w: string, r: Rng): string[] {
       v[i] = alt
       out.add(v.join(''))
     }
-  // double swaps for 2-kanji words if needed
+  // for 2-kanji words, swap both if we need more
   if (slots.length >= 2) {
     const [i, j] = slots
     for (const a of SIMILAR.get(chars[i])!)
@@ -98,20 +98,20 @@ function orthographyVariants(w: string, r: Rng): string[] {
       }
   }
   out.delete(w)
-  // prefer single swaps first, randomised
+  // swapping one kanji comes first
   const list = shuffle([...out], r).sort((a, b) => diffCount(a, w) - diffCount(b, w))
   return list.filter((x) => !realWords.has(x) || r() < 0.3)
 }
 const diffCount = (a: string, b: string) => [...a].filter((c, i) => c !== [...b][i]).length
 
-// ---------- 漢字読み in context: underline the word inside a real sentence from the bank ----------
+// ---------- 漢字読み in a real sentence ----------
 const KLEVEL = new Map(KANJI.map((k) => [k.k, k.l]))
-/** every kanji is on the N5/N4 lists (others are printed with furigana / kana on the test) */
+/** All its kanji are on our lists. The test prints the others with furigana or in kana. */
 const onList = (w: string) => [...w].every((c) => !isKanji(c) || KLEVEL.has(c))
 /** The highest list the word or any of its kanji is on (5 → 4 → 3). */
 const wordLevel = (v: VocabEntry): Level => Math.min(v.l, ...[...v.w].map((c) => KLEVEL.get(c) ?? 5)) as Level
 
-/** A sentence that uses v, with the word (plus its okurigana when conjugated) underlined. */
+/** A sentence that uses the word, with the word underlined, ending and all. */
 function inContext(v: VocabEntry, r: Rng): { prompt: string; reading: string } | null {
   const hits: { prompt: string; reading: string }[] = []
   const stem = v.w.replace(/[ぁ-ゖ]+$/, '')
@@ -126,7 +126,7 @@ function inContext(v: VocabEntry, r: Rng): { prompt: string; reading: string } |
       let reading = g.reading
       let rest = segs.slice(i + 1).map((x) => x.text).join('')
       if (g.text !== v.w) {
-        // conjugated: take the okurigana that follows (書いて / 高くて / 食べました)
+        // take the ending with it (書いて / 高くて / 食べました)
         const run = rest.match(/^[ぁ-ゖ]{1,8}/)?.[0] ?? ''
         const tail =
           run.match(/^[ぁ-ゖ]{0,3}?(ませんでした|ました|ません|ます|なかった|ない|って|んで|いて|いで|て|で|た|だ)/)?.[0] ?? run.slice(0, 1)
@@ -154,8 +154,8 @@ export function genVocab(): Question[] {
     const level = wordLevel(v)
     const ctx = inContext(v, r)
     const answerReading = ctx?.reading ?? v.r
-    // 漢字読み — usually lookalike readings (けいけん/けげん, しょくどう/しょくどお); for some nouns,
-    // readings of other words the same length, like the test's same-category sets (いし/すな/くさ/えだ)
+    // 漢字読み. Wrong answers are usually readings that look close (けいけん/けげん, しょくどう/しょくどお).
+    // Some nouns get other words of the same length instead, like the test does (いし/すな/くさ/えだ).
     let wrong = shuffle(readingVariants(answerReading), r).filter((x) => !(realReadings.get(v.w) ?? []).includes(x))
     if (!ctx && endsInKanji.has(v) && hash(v.w) % 4 === 0) {
       const peers = shuffle(nouns.filter((o) => o.w !== v.w && o.r.length === v.r.length && o.r !== v.r), r).map((o) => o.r)
@@ -208,7 +208,7 @@ export function genKanji(): Question[] {
   const yomi = new Map(KANJI.map((k) => [k.k, `${k.on}　/　${kunText(k.kun)}`]))
   for (const k of KANJI) {
     const r = rngOf(hash(k.k))
-    // lookalike kanji first (待/持/特/時), then others from the same level — so the drill trains telling them apart
+    // Kanji that look alike first (待/持/特/時), then others from the same level, so you learn to tell them apart.
     const look = new Set(SIMILAR.get(k.k) ?? [])
     const same = [
       ...shuffle(KANJI.filter((o) => look.has(o.k)), r),

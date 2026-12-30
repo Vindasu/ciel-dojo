@@ -1,5 +1,5 @@
-// Minimal in-browser .zip reader (stored + deflate entries, nested zips), using the
-// built-in DecompressionStream — no library and nothing leaves the device.
+// A small .zip reader using what the browser already has, so no library is needed
+// and the file never leaves the device.
 
 interface ZipEntry {
   name: string
@@ -25,7 +25,7 @@ async function inflate(raw: Uint8Array): Promise<Uint8Array> {
 
 function readZip(buf: Uint8Array): ZipEntry[] {
   const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
-  // end of central directory record: scan back from the end (comment can be up to 64 KB)
+  // The list of files is at the end, but there can be a comment of up to 64 KB after it. Search backwards.
   let eocd = -1
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65_557); i--)
     if (u32(v, i) === 0x06054b50) {
@@ -54,7 +54,7 @@ function readZip(buf: Uint8Array): ZipEntry[] {
   return out
 }
 
-/** All files in a zip, opening zips nested inside it (the practice book zip holds N4-listening.zip). */
+/** Every file in the zip, including zips inside it. The practice book's zip has N4-listening.zip in it. */
 export async function readZipDeep(buf: Uint8Array): Promise<ZipEntry[]> {
   const out: ZipEntry[] = []
   for (const e of readZip(buf)) {

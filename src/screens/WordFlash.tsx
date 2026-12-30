@@ -20,9 +20,9 @@ interface Item {
 }
 
 /**
- * Word flash: a word appears for a split second, then is covered; pick its meaning.
- * Exposure shrinks 15% after each correct answer and grows 25% after a miss, so it settles
- * at the speed where she recognizes words instantly — the core skill behind fast reading.
+ * A word shows for a split second, then you pick what it means.
+ * It gets 15% shorter when you're right and 25% longer when you're wrong, so it settles
+ * around how fast you can really recognize words. That's most of what fast reading is.
  */
 export function WordFlash({
   data,
@@ -44,12 +44,12 @@ export function WordFlash({
         const choices = shuffle([v.m, ...others])
         return { v, choices, answer: choices.indexOf(v.m) }
       })
-    // one deck per visit
+    // pick the words once per visit
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const startMs = data.flashMs ?? 900
   const [flashMs, setMs] = useState(startMs)
-  const [i, setI] = useState(-1) // -1 = intro
+  const [i, setI] = useState(-1) // -1 is the intro
   const [visible, setVisible] = useState(false)
   const [chosen, setChosen] = useState<number | null>(null)
   const [score, setScore] = useState(0)
@@ -64,7 +64,7 @@ export function WordFlash({
       setI(idx)
       setChosen(null)
       setVisible(false)
-      // short pause, then flash
+      // a short pause first, so it doesn't catch you off guard
       clearTimeout(timer.current)
       timer.current = window.setTimeout(() => {
         setVisible(true)
@@ -85,7 +85,7 @@ export function WordFlash({
     if (ok) setScore((s) => s + 1)
     const next = Math.round(Math.max(MIN_MS, Math.min(MAX_MS, ok ? flashMs * 0.85 : flashMs * 1.25)))
     setMs(next)
-    setFlashMs(next) // keep progress even if the round is abandoned
+    setFlashMs(next) // save how fast they got, even if they quit partway
     if (ok) setBest((b) => Math.min(b, flashMs))
     if (ok && (score + 1) % 5 === 0) spawnCat((score + 1) % 10 ? 'beni' : 'shuna', `${flashMs}ms!`, { dur: 2000, hop: true, scale: 5 })
   }
@@ -102,7 +102,6 @@ export function WordFlash({
     } else show(i + 1, flashMs)
   }
 
-  // keyboard: 1-4 answer, Enter/space next
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (i < 0 || done) return

@@ -1,7 +1,7 @@
 import type { Kind, Section } from './types'
 
-// Answer key for the official N4 practice book (the 正答表 page): numbers only.
-// Ciel works the questions from her own copy of the book; the app just grades and points to drills.
+// Just the answer numbers from the official N4 practice book (the 正答表 page).
+// Ciel works from their own copy. The app only grades it and points to drills.
 
 export interface BookPart {
   /** 問題 number */
@@ -10,13 +10,13 @@ export interface BookPart {
   en: string
   kind: Kind
   section: Section
-  /** first question number in this 問題 */
+  /** where this 問題's numbering starts */
   from: number
-  /** correct choice for each question, in order */
+  /** the right choice for each question, in order */
   key: number[]
-  /** number of choices (聴解 問題3・4 have 3) */
+  /** how many choices there are (聴解 問題3 and 4 have 3) */
   n: 3 | 4
-  /** listening: audio track numbers in the book's N4-listening.zip, one per question (例 not included) */
+  /** which audio track goes with each question, from the book's N4-listening.zip. The examples (例) aren't in here. */
   tracks?: number[]
 }
 
@@ -64,5 +64,5 @@ export const BOOK: BookPaper[] = [
   },
 ]
 
-/** Section intros and worked examples (例) in the audio, by track number. */
+/** The section intros and worked examples (例), by track number. */
 export const BOOK_INTRO_TRACKS: Record<number, number[]> = { 1: [1, 2, 3], 2: [12, 13], 3: [22, 23], 4: [29, 30] }

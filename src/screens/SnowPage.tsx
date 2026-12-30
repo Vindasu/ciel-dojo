@@ -6,9 +6,9 @@ import type { View } from '../types'
 import { Ruby } from '../components/WordParts'
 import { shuffle } from '../lib/random'
 
-// ゲレンデ日本語 — skiing & snowboarding Japanese, on a snowy page.
+// ゲレンデ日本語: ski and snowboard Japanese, on a snowy page.
 
-/** Falling snow: a fixed set of flakes with varied size, drift and speed (CSS only). */
+/** Falling snow. It's all CSS, with a mix of sizes and speeds. */
 function Snowfall() {
   const flakes = useMemo(
     () =>
