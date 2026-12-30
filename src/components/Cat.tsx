@@ -13,7 +13,7 @@ export function Cat({
   type: CatName
   scale?: number
   flip?: boolean
-  mood?: 'idle' | 'happy' | 'sad' | 'sleep'
+  mood?: 'idle' | 'happy' | 'sad'
   bubble?: string
   onClick?: () => void
 }) {
@@ -25,12 +25,16 @@ export function Cat({
     if (!cv) return
     const c = cv.getContext('2d')!
     c.imageSmoothingEnabled = false
-    let raf = 0
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const tick = (t: number) => {
+    const draw = (frame: number) => {
       c.clearRect(0, 0, 14, h)
-      const frame = mood === 'sleep' || reduced ? 0 : Math.floor(t / (mood === 'happy' ? 110 : 150)) % 2
       drawSprite(c, rows, 1, frame)
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(0)
+    let raf = 0
+    let drawn = -1
+    const tick = (t: number) => {
+      const frame = Math.floor(t / (mood === 'happy' ? 110 : 150)) % 2
+      if (frame !== drawn) draw((drawn = frame))
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -45,7 +49,6 @@ export function Cat({
       aria-label={onClick ? (type === 'shuna' ? 'Pet Shuna-chan' : 'Pet Benimaru-kun') : undefined}
     >
       {bubble ? <span className="bubble">{bubble}</span> : null}
-      {mood === 'sleep' ? <span className="zzz">z</span> : null}
       <canvas
         ref={ref}
         width={14}

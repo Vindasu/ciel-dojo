@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { kunText } from '../data/kanji'
-import { Rich } from './Rich'
-import { Examples, plainText } from './HoverDict'
+import { kunText } from '../data/words/kanji'
+import { examplesFor, lookupPhrase, readingOf, tokenize, type Seg } from '../lib/japanese/dict'
+import { aboveLevel, studyFloor } from '../lib/level'
 import { PitchLine } from './Pitch'
-import { aboveLevel, examplesFor, HAS_KANJI, kanjiInfo, lookupPhrase, readingOf, rubyParts, studyFloor, tokenize, type Seg } from '../lib/dict'
+import { isMarker, Marker, Rich } from './Rich'
+import { Examples, kanjiIn, LEVEL, needsRuby, plainText, Ruby } from './WordParts'
 
 /** A flat list of clickable units: dictionary words plus single kana / punctuation characters. */
 interface Unit extends Seg {
@@ -19,7 +20,7 @@ function units(text: string): Unit[] {
   const out: Unit[] = []
   for (const part of text.split(/(\[\[.+?\]\]|\{\{.+?\}\}|＿★＿|★|［\d］)/g)) {
     if (!part) continue
-    if (part === '＿★＿' || part === '★' || /^［\d］$/.test(part)) {
+    if (isMarker(part)) {
       out.push({ text: part, marker: true })
       continue
     }
@@ -35,46 +36,16 @@ function units(text: string): Unit[] {
 
 /** Above-N4 words get furigana automatically, as on the real test (but never the underlined target word). */
 /** written in kana on the test when its kanji are above the level being studied */
-const autoRuby = (x: Unit) => !x.u && !!x.reading && (aboveLevel(x.word ? (x.word.k ?? x.word.l) : undefined) || aboveLevel(x.kanji?.l))
+const autoRuby = (x: Unit) => !x.u && needsRuby(x)
 
 const PUNCT = /^[\s　、。，．,.「」『』（）()【】！？!?・：:…〜~＋+＝=/※★→]+$/
 const lookable = (x: Unit) => !x.marker && !PUNCT.test(x.text)
-
-export function Ruby({ text, reading }: { text: string; reading?: string }) {
-  return (
-    <>
-      {rubyParts(text, reading).map(([t, r], i) =>
-        r ? (
-          <ruby key={i}>
-            {t}
-            <rt>{r}</rt>
-          </ruby>
-        ) : (
-          <Fragment key={i}>{t}</Fragment>
-        ),
-      )}
-    </>
-  )
-}
-
-/** Remembered "show furigana on everything" switch. */
-export function useFurigana(): [boolean, () => void] {
-  const [on, setOn] = useState(() => localStorage.getItem('ciel.furigana') === '1')
-  const toggle = () =>
-    setOn((v) => {
-      localStorage.setItem('ciel.furigana', v ? '0' : '1')
-      return !v
-    })
-  return [on, toggle]
-}
-
-const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'N3', 2: 'above N3' }
 
 /**
  * Passage text where every kanji word can be looked up:
  * hover → furigana, click/tap → definition card, with ◀ ▶ to extend the selection into a phrase.
  */
-export function LookupText({
+export const LookupText = memo(function LookupText({
   text,
   className,
   furigana = false,
@@ -108,7 +79,7 @@ export function LookupText({
       <span className={className} data-nolookup>
         {us.map((x, i) => {
           const el = x.marker ? (
-            <span key={i} className={x.text === '＿★＿' ? 'star-blank' : x.text === '★' ? 'star' : 'blank-no'}>{x.text}</span>
+            <Marker key={i} t={x.text} />
           ) : autoRuby(x) ? (
             <Ruby key={i} text={x.text} reading={x.reading} />
           ) : (
@@ -125,7 +96,7 @@ export function LookupText({
   return (
     <span className={`${className ?? ''} lookup ${furigana ? 'furi-on' : ''}`} ref={rootRef}>
       {us.map((x, i) => {
-        if (x.marker) return <span key={i} className={x.text === '＿★＿' ? 'star-blank' : x.text === '★' ? 'star' : 'blank-no'}>{x.text}</span>
+        if (x.marker) return <Marker key={i} t={x.text} />
         if (x.text === '\n') return <Fragment key={i}>{'\n'}</Fragment>
         const inSel = sel && i >= sel.a && i <= sel.b
         const isWord = !!(x.word || x.kanji)
@@ -169,7 +140,7 @@ export function LookupText({
       )}
     </span>
   )
-}
+})
 
 function LookupCard({
   us,
@@ -194,9 +165,7 @@ function LookupCard({
   const single = span.length === 1 && words.length === 1 ? words[0] : null
   const phrase = !single ? lookupPhrase(text) : undefined
   const reading = readingOf(span)
-  const kanji = [...new Set([...text].filter((c) => HAS_KANJI.test(c)))]
-    .map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 2 as const })
-    .slice(0, 6)
+  const kanji = kanjiIn(text).slice(0, 6)
 
   const canLeft = sel.a > 0 && lookable(us[sel.a - 1])
   const canRight = sel.b < us.length - 1 && lookable(us[sel.b + 1])

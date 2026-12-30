@@ -10,7 +10,7 @@ const LABEL: Record<SyncState['status'], string> = {
   error: 'sync problem',
 }
 
-export function ago(t?: number) {
+function ago(t?: number) {
   if (!t) return ''
   const s = Math.round((Date.now() - t) / 1000)
   if (s < 10) return 'just now'

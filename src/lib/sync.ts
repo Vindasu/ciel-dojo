@@ -4,7 +4,7 @@ import { setSpareKey, type Help } from './password'
 import { mergeData, type UserData } from './progress'
 import { helpEnabled } from './spareKey'
 
-export type SyncStatus = 'off' | 'relogin' | 'changed' | 'syncing' | 'ok' | 'offline' | 'error'
+type SyncStatus = 'off' | 'relogin' | 'changed' | 'syncing' | 'ok' | 'offline' | 'error'
 export interface SyncState {
   status: SyncStatus
   at?: number

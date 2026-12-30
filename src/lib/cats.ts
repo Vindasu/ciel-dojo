@@ -9,17 +9,18 @@ const PAL: Record<string, string> = {
   P: '#3b2418', R: '#c8693f', C: '#f3e6cc', B: '#5fb0ee', b: '#8a5c34', N: '#55361d', A: '#f3d38a',
 }
 export const SHUNA = ['.P.P........', '.PPP........', 'PBPBP......P', 'PRPPP......P', '.CCCCCCCCCP.', '.CCCRCCCCC..', '.PP.P..P.PP.', '.P..P..P..P.']
-export const BENI = ['.b.b........', 'bbbbb.......', 'bAbAb.....b.', 'bbbbbb....b.', '.bNbNbNbNbb.', 'bbbbbbbbbbbb', '.bbbbbbbbbb.', '.bb.b..b.bb.', 'b.b..b..b.b.']
+const BENI = ['.b.b........', 'bbbbb.......', 'bAbAb.....b.', 'bbbbbb....b.', '.bNbNbNbNbb.', 'bbbbbbbbbbbb', '.bbbbbbbbbb.', '.bb.b..b.bb.', 'b.b..b..b.b.']
 
 export const rowsFor = (c: CatName) => (c === 'shuna' ? SHUNA : BENI)
 
-export function drawSprite(c: CanvasRenderingContext2D, rows: string[], x: number, y: number) {
+/** `s` is how many canvas pixels each sprite pixel takes up. */
+export function drawSprite(c: CanvasRenderingContext2D, rows: string[], x: number, y: number, s = 1, pal = PAL) {
   for (let r = 0; r < rows.length; r++)
     for (let i = 0; i < rows[r].length; i++) {
       const ch = rows[r][i]
       if (ch === '.') continue
-      c.fillStyle = PAL[ch]
-      c.fillRect(Math.round(x + i), Math.round(y + r), 1, 1)
+      c.fillStyle = pal[ch]
+      c.fillRect(Math.round(x + i * s), Math.round(y + r * s), s, s)
     }
 }
 
@@ -79,7 +80,7 @@ export function chime(on: boolean, good: boolean) {
   }
 }
 
-export const MEOWS: Record<CatName, string[]> = {
+const MEOWS: Record<CatName, string[]> = {
   shuna: ['にゃ〜', 'mrrrrp?', 'すごい！', '*judges thee*', 'がんばって！', 'feed me, peasant', 'i am the queen here', 'えらい！'],
   beni: ['にゃん！', 'mrow!', '*flops dramatically*', 'pets. now.', '*zoomies*', 'snack?', 'じょうず！', 'ごうかく！'],
 }
@@ -146,11 +147,6 @@ export function spawnCat(type: CatName, bubbleText?: string, opts: RunOpts = {})
     }
   }
   requestAnimationFrame(step)
-}
-
-/** Parade: several cats, alternating, for celebrations. */
-export function catParade(n = 6) {
-  for (let i = 0; i < n; i++) setTimeout(() => spawnCat(i % 2 ? 'beni' : 'shuna'), i * 260)
 }
 
 const VICTORY_SHOUTS: Record<CatName, string[]> = {

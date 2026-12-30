@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import type { Session } from '../lib/auth'
-import { MIN_PASSWORD, type Help } from '../lib/password'
+import { MIN_PASSWORD, type Session } from '../lib/auth'
+import type { Help } from '../lib/password'
 import { helpEnabled } from '../lib/spareKey'
 
 export interface PasswordTools {

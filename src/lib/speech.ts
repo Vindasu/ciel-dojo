@@ -62,6 +62,9 @@ export function speakLines(lines: Line[], rate = 0.9, onLine?: (i: number) => vo
   })
 }
 
+/** Read one word or sentence aloud. */
+export const say = (t: string, rate = 0.85) => void speakLines([{ s: 'N', t }], rate)
+
 /** iOS/Safari only allow speech after a user gesture. Speak a silent utterance on the first tap. */
 export function unlockSpeechOnFirstTap() {
   if (!speechAvailable()) return

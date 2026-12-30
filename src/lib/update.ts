@@ -4,7 +4,7 @@ let busy = false
 
 const script = (html: string) => html.match(/assets\/index-[\w-]+\.js/)?.[0]
 
-export async function reloadIfOutdated() {
+async function reloadIfOutdated() {
   if (!import.meta.env.PROD || busy) return
   busy = true
   try {
@@ -21,5 +21,32 @@ export async function reloadIfOutdated() {
     // offline: keep using this copy
   } finally {
     busy = false
+  }
+}
+
+/** Runs that check each time the tab is shown again. Returns the cleanup, so it can be used as an effect. */
+export function reloadOnReturn() {
+  const onVis = () => {
+    if (document.visibilityState === 'visible') reloadIfOutdated()
+  }
+  document.addEventListener('visibilitychange', onVis)
+  return () => document.removeEventListener('visibilitychange', onVis)
+}
+
+const RETRIED = 'ciel.retriedLoad'
+/**
+ * Loads part of the app that comes in its own file. If a new version went live a moment ago, that file
+ * can be gone, so reload once to get the new page. If that didn't help, the caller shows a message.
+ */
+export async function loadPart<T>(get: () => Promise<T>): Promise<T> {
+  try {
+    const part = await get()
+    sessionStorage.removeItem(RETRIED)
+    return part
+  } catch (e) {
+    if (!navigator.onLine || sessionStorage.getItem(RETRIED)) throw e
+    sessionStorage.setItem(RETRIED, '1')
+    location.reload()
+    return new Promise<T>(() => {}) // the page is on its way out
   }
 }

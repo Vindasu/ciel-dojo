@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { kunText } from '../data/kanji'
-import { aboveLevel, examplesFor, HAS_KANJI, kanjiInfo, lookupAt, tokenize, type DictWord, type Hit } from '../lib/dict'
-import { exampleSentences } from '../lib/gen'
-import { Ruby } from './LookupText'
+import { kunText } from '../data/words/kanji'
+import { examplesFor, HAS_KANJI, lookupAt, type Hit } from '../lib/japanese/dict'
 import { PitchLine } from './Pitch'
+import { Examples, kanjiIn, LEVEL, plainText, Ruby } from './WordParts'
 
 // Yomitan-style hover dictionary: point at any Japanese word anywhere in the app and a
 // card shows its reading, meaning and a couple of example sentences.
@@ -13,7 +12,6 @@ import { PitchLine } from './Pitch'
 
 const SKIP = '.hover-dict, .lookup-card, [data-nolookup], input, textarea, rt, script, style'
 const BLOCK = 'p, li, h1, h2, h3, h4, button, td, th, label, dd, dt, .lookup, article, section, div'
-const LEVEL: Record<number, string> = { 5: 'N5', 4: 'N4', 3: 'N3', 2: 'above N3' }
 
 interface Found {
   hit: Hit
@@ -43,17 +41,6 @@ function charRect(node: Text, i: number) {
   r.setStart(node, i)
   r.setEnd(node, i + 1)
   return r.getBoundingClientRect()
-}
-
-/** Visible text of an element without furigana (rt), for overlap checks. */
-export function plainText(el: Element | null | undefined): string {
-  if (!el) return ''
-  let s = ''
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
-    acceptNode: (t) => (t.parentElement?.closest('rt') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
-  })
-  for (let t = walk.nextNode(); t; t = walk.nextNode()) s += (t as Text).data
-  return s
 }
 
 function find(x: number, y: number): Found | null {
@@ -184,11 +171,9 @@ function HoverCard({ f }: { f: Found }) {
 }
 
 /** Reading, meaning, example sentences and the kanji inside — shared by the hover card. */
-export function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
+function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
   const w = hit.word
-  const kanji = [...new Set([...hit.text].filter((c) => HAS_KANJI.test(c)))]
-    .map((c) => kanjiInfo(c) ?? { k: c, on: '', kun: '', m: '', l: 2 as const })
-    .slice(0, 4)
+  const kanji = kanjiIn(hit.text).slice(0, 4)
   const level = w?.l ?? hit.kanji?.l
   const reading = hit.reading ?? (w && w.w === hit.text ? w.r : undefined)
   return (
@@ -229,36 +214,6 @@ export function WordInfo({ hit, avoid }: { hit: Hit; avoid: string }) {
             </div>
           ))}
         </div>
-      )}
-    </>
-  )
-}
-
-/** Two short sentences from the question bank that use the word. */
-export function Examples({ w, avoid = '' }: { w: DictWord; avoid?: string }) {
-  const ex = exampleSentences(w, 2, avoid)
-  if (!ex.length) return null
-  return (
-    <ul className="hd-ex">
-      {ex.map((e, i) => (
-        <li key={i}>
-          <Sentence text={e.before} />
-          <b>
-            <Sentence text={e.word} />
-          </b>
-          <Sentence text={e.after} />
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** A sentence with the word in bold; words above N4 get furigana, as on the test. */
-function Sentence({ text }: { text: string }) {
-  return (
-    <>
-      {tokenize(text).map((g, i) =>
-        g.reading && (aboveLevel(g.word ? (g.word.k ?? g.word.l) : undefined) || aboveLevel(g.kanji?.l)) ? <Ruby key={i} text={g.text} reading={g.reading} /> : <span key={i}>{g.text}</span>,
       )}
     </>
   )

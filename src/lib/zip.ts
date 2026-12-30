@@ -1,7 +1,7 @@
 // Minimal in-browser .zip reader (stored + deflate entries, nested zips), using the
 // built-in DecompressionStream — no library and nothing leaves the device.
 
-export interface ZipEntry {
+interface ZipEntry {
   name: string
   data: () => Promise<Uint8Array>
 }
@@ -23,7 +23,7 @@ async function inflate(raw: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-export function readZip(buf: Uint8Array): ZipEntry[] {
+function readZip(buf: Uint8Array): ZipEntry[] {
   const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength)
   // end of central directory record: scan back from the end (comment can be up to 64 KB)
   let eocd = -1

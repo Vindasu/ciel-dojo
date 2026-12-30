@@ -11,6 +11,7 @@
 
 import { cloudEnabled, rpc, type VaultGet } from './cloud'
 
+export const MIN_PASSWORD = 8
 const ITER = 310_000
 const USERS_KEY = 'ciel.users.v1'
 const DATA_PREFIX = 'ciel.data.v1.'
@@ -26,7 +27,12 @@ interface UserRecord {
 
 const enc = new TextEncoder()
 const dec = new TextDecoder()
-export const b64 = (buf: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(buf)))
+// One byte at a time. Spreading the whole array into fromCharCode crashes once there's enough progress to save.
+export function b64(buf: ArrayBuffer | Uint8Array) {
+  let s = ''
+  for (const byte of new Uint8Array(buf)) s += String.fromCharCode(byte)
+  return btoa(s)
+}
 export const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 function users(): Record<string, UserRecord> {
@@ -37,8 +43,8 @@ function users(): Record<string, UserRecord> {
   }
 }
 
-export const normalizeUser = (u: string) => u.trim().toLowerCase()
-export const validUsername = (u: string) => /^[a-z0-9_.-]{2,24}$/.test(normalizeUser(u))
+const normalizeUser = (u: string) => u.trim().toLowerCase()
+const validUsername = (u: string) => /^[a-z0-9_.-]{2,24}$/.test(normalizeUser(u))
 export const userExists = (u: string) => normalizeUser(u) in users()
 
 async function derive(password: string, salt: Uint8Array, iter: number) {
@@ -90,7 +96,7 @@ function throttle(): Record<string, { fails: number; until: number }> {
     return {}
   }
 }
-export function lockedFor(user: string) {
+function lockedFor(user: string) {
   const t = throttle()[normalizeUser(user)]
   return t ? Math.max(0, t.until - Date.now()) : 0
 }
@@ -112,7 +118,7 @@ function clearFails(user: string) {
 export async function register(user: string, password: string): Promise<Session> {
   const u = normalizeUser(user)
   if (!validUsername(u)) throw new Error('Username: 2–24 letters, numbers, . _ -')
-  if (password.length < 8) throw new Error('Password must be at least 8 characters.')
+  if (password.length < MIN_PASSWORD) throw new Error(`Password must be at least ${MIN_PASSWORD} characters.`)
   const all = users()
   if (all[u]) throw new Error('That username already exists on this device.')
   if (cloudEnabled) {
@@ -255,10 +261,7 @@ export async function saveEncrypted(s: Session, data: unknown) {
 
 export async function loadEncrypted<T>(s: Session): Promise<T | null> {
   const raw = localStorage.getItem(DATA_PREFIX + s.user)
-  if (!raw) return null
-  const { iv, ct } = JSON.parse(raw)
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, s.key, unb64(ct))
-  return JSON.parse(dec.decode(pt)) as T
+  return raw ? openJSON<T>(s, raw) : null
 }
 
 /** Encrypted backup file: account record + ciphertext. Restorable with the same password. */

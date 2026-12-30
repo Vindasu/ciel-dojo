@@ -4,6 +4,9 @@
 const URL = (import.meta.env.VITE_SYNC_URL as string | undefined)?.replace(/\/+$/, '')
 const KEY = import.meta.env.VITE_SYNC_KEY as string | undefined
 
+/** Browsers refuse keepalive requests over 64 KB, and the save would fail as if we were offline. */
+const KEEPALIVE_MAX = 60_000
+
 export const cloudEnabled = Boolean(URL && KEY)
 
 export class CloudError extends Error {
@@ -16,6 +19,7 @@ export class CloudError extends Error {
 
 export async function rpc<T>(fn: 'vault_salt' | 'vault_get' | 'vault_put' | 'vault_spare' | 'vault_rekey', args: Record<string, unknown>, keepalive = false): Promise<T> {
   if (!cloudEnabled) throw new CloudError('off')
+  const body = JSON.stringify(args)
   let res: Response
   try {
     res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
@@ -26,8 +30,8 @@ export async function rpc<T>(fn: 'vault_salt' | 'vault_get' | 'vault_put' | 'vau
         ...(KEY!.startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {}),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(args),
-      keepalive,
+      body,
+      keepalive: keepalive && body.length < KEEPALIVE_MAX,
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
     })

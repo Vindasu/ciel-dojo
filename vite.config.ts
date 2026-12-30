@@ -35,9 +35,14 @@ const offline = (): Plugin => ({
   name: 'offline-sw',
   apply: 'build',
   generateBundle(_, bundle) {
-    const files = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...readdirSync('public')]
-    const version = createHash('sha256').update(files.join('|')).digest('hex').slice(0, 12)
-    const src = readFileSync('src/sw.js', 'utf8')
+    const fixed = readdirSync('public')
+    const files = ['./', ...Object.keys(bundle).filter((f) => !f.endsWith('.map')), ...fixed]
+    const worker = readFileSync('src/sw.js', 'utf8')
+    // public/ files keep their names when they change, so what's in them counts too
+    const hash = createHash('sha256').update(files.join('|') + worker)
+    for (const f of fixed) hash.update(readFileSync(`public/${f}`))
+    const version = hash.digest('hex').slice(0, 12)
+    const src = worker
       .replace('__VERSION__', version)
       .replace('__FILES__', JSON.stringify([...new Set(files)]))
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: src })
@@ -51,5 +56,12 @@ export default defineConfig(({ mode }) => {
   return {
     base: './',
     plugins: [react(), csp(cspFor(env.VITE_SYNC_URL)), offline()],
+    build: {
+      chunkSizeWarningLimit: 900,
+      rolldownOptions: {
+        // The questions and word lists are most of the app but rarely change, so they get their own file.
+        output: { codeSplitting: { groups: [{ name: 'study-data', test: /[\\/]src[\\/]data[\\/](questions|words)[\\/]/ }] } },
+      },
+    },
   }
 })

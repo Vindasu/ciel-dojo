@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { rngOf, type Rng } from '../lib/random'
 
 // The view behind the dojo, drawn as pixel art on a small canvas that CSS scales up:
 // Mt. Fuji over a lake, a torii, a pagoda, cherry trees swaying on the bank and wisteria
 // hanging from the top corners. Dusk in dark mode, dawn in light mode; the sky itself is
 // the CSS gradient (--sky) showing through. Everything is generated here, no image files.
 
-type Rng = () => number
 type Sprite = HTMLCanvasElement
 type Pal = {
   disc: string; halo: string; cloud: string[]
@@ -32,16 +32,6 @@ const DAWN: Pal = {
   far: ['#e0a6c4', '#ebbbd2', '#f4cfdf', '#fbe3ec'], wisteria: ['#8168c8', '#9c84da', '#b6a1ea', '#d0c0f6', '#ede6ff'],
   leaf: ['#79ad84', '#93c299', '#b2d8ae'], torii: ['#e8705f', '#c4524f', '#8c4550'],
   roof: ['#8088b8', '#666da0', '#525788'], wall: ['#f6e3dc', '#e0a898'], lamp: '#ffc875',
-}
-
-function rngOf(seed: number): Rng {
-  let a = seed
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
 }
 
 function sprite(w: number, h: number): [Sprite, CanvasRenderingContext2D] {

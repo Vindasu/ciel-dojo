@@ -8,9 +8,9 @@ import { cloudEnabled } from './cloud'
 const adminKey = (import.meta.env.VITE_ADMIN_KEY as string | undefined) || ADMIN_KEY
 export const helpEnabled = cloudEnabled && Boolean(adminKey)
 
-export async function lockSpareKey(user: string, keyBytes: Uint8Array, publicKey = adminKey) {
+export async function lockSpareKey(user: string, keyBytes: Uint8Array) {
   const curve = { name: 'ECDH', namedCurve: 'P-256' }
-  const admin = await crypto.subtle.importKey('raw', unb64(publicKey), curve, false, [])
+  const admin = await crypto.subtle.importKey('raw', unb64(adminKey), curve, false, [])
   const once = (await crypto.subtle.generateKey(curve, false, ['deriveBits'])) as CryptoKeyPair
   const oncePublic = new Uint8Array(await crypto.subtle.exportKey('raw', once.publicKey))
   const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: admin }, once.privateKey, 256)

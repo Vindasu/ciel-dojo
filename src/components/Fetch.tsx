@@ -26,16 +26,6 @@ const CHASE_LINES = ['にゃっ！', '!!', 'mine!!', 'キャップ！']
 const CATCH_LINES = ['ナイスキャッチ！', 'got it!', '*proud trot*', 'にゃふん']
 const RETURN_LINES = ['もう一回！', 'again! again!', 'throw it, human', 'はい、どうぞ', '*drops it at your feet*']
 
-function drawRows(c: CanvasRenderingContext2D, rows: string[], pal: Record<string, string>, x: number, y: number, s: number) {
-  for (let r = 0; r < rows.length; r++)
-    for (let i = 0; i < rows[r].length; i++) {
-      const ch = rows[r][i]
-      if (ch === '.') continue
-      c.fillStyle = pal[ch]
-      c.fillRect(Math.round(x + i * s), Math.round(y + r * s), s, s)
-    }
-}
-
 export function Fetch({ sound }: { sound: boolean }) {
   const cvRef = useRef<HTMLCanvasElement>(null)
   const bubbleRef = useRef<HTMLSpanElement>(null)
@@ -64,6 +54,7 @@ export function Fetch({ sound }: { sound: boolean }) {
   useEffect(() => {
     const cv = cvRef.current!
     const c = cv.getContext('2d')!
+    let drawn = -1
     const resize = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       st.current.W = innerWidth
@@ -74,6 +65,7 @@ export function Fetch({ sound }: { sound: boolean }) {
       cv.style.height = innerHeight + 'px'
       c.setTransform(dpr, 0, 0, dpr, 0, 0)
       c.imageSmoothingEnabled = false
+      drawn = -1 // resizing wipes the canvas
     }
     resize()
     window.addEventListener('resize', resize)
@@ -182,10 +174,16 @@ export function Fetch({ sound }: { sound: boolean }) {
         }
       }
 
-      // ---- draw ----
-      c.clearRect(0, 0, W, s.H)
       const frameMs = cat.mode === 'chase' ? 70 : cat.mode === 'return' ? 110 : 160
       const bob = moving || cat.mode === 'idle' ? Math.floor(t / frameMs) % 2 : 0
+      // just sitting there: only redraw when the frame flips
+      const pose = cat.mode === 'idle' && cat.jump === 0 && cat.vy === 0 && t > s.bubbleUntil ? bob : -1
+      raf = requestAnimationFrame(tick)
+      if (pose >= 0 && pose === drawn) return
+      drawn = pose
+
+      // ---- draw ----
+      c.clearRect(0, 0, W, s.H)
       const sy = F - SH - cat.jump
       c.save()
       if (cat.face === 1) {
@@ -197,12 +195,12 @@ export function Fetch({ sound }: { sound: boolean }) {
       if (cap.state === 'carried') {
         c.scale(1 / S, 1 / S)
         // held in her mouth, in front of her face
-        drawRows(c, CAP_FACE, CAP_PAL, -4 * 2, 3 * S + bob * S, 2)
+        drawSprite(c, CAP_FACE, -4 * 2, 3 * S + bob * S, 2, CAP_PAL)
       }
       c.restore()
       if (cap.state === 'flying' || cap.state === 'resting') {
         const rows = cap.state === 'flying' && Math.floor(cap.spin) % 2 ? CAP_EDGE : CAP_FACE
-        drawRows(c, rows, CAP_PAL, cap.x, cap.y, CS)
+        drawSprite(c, rows, cap.x, cap.y, CS, CAP_PAL)
       }
 
       // bubble follows her head
@@ -214,7 +212,6 @@ export function Fetch({ sound }: { sound: boolean }) {
         b.style.transform = `translate(${bx}px, ${sy - 8}px) translateY(-100%)`
         if (t > s.bubbleUntil) b.style.opacity = '0'
       }
-      raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => {

@@ -20,6 +20,8 @@ export const SECTION_INFO: Record<Section, { jp: string; en: string; blurb: stri
   listening: { jp: '聴解', en: 'Listening', blurb: 'Task, point, utterance, and quick-response — played aloud with Japanese text-to-speech.', icon: '聴' },
 }
 
+export const SECTIONS = Object.keys(SECTION_INFO) as Section[]
+
 export const KIND_INFO: Record<Kind, { jp: string; en: string; section: Section }> = {
   'kanji-meaning': { jp: '意味', en: 'Kanji → meaning', section: 'kanji' },
   'kanji-yomi': { jp: '音訓', en: 'Kanji → readings', section: 'kanji' },

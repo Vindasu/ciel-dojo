@@ -1,0 +1,64 @@
+import { KIND_INFO, PAPERS, PASS } from '../data/format'
+import type { Kind } from '../data/types'
+import { levelNum } from '../lib/level'
+import { buildPaper } from '../lib/questions/mock'
+import type { UserData } from '../lib/progress'
+import type { QuizCfg, View } from '../types'
+
+export function MockPicker({ data, go, start }: { data: UserData; go: (v: View) => void; start: (c: QuizCfg) => void }) {
+  const level = levelNum(data.level)
+  const pass = PASS[level]
+  return (
+    <main className="setup">
+      <button className="back" onClick={() => go({ v: 'home' })}>← home</button>
+      <header className="card setup-head sec-mock">
+        <span className="sec-icon big" aria-hidden>試</span>
+        <div>
+          <h1>模擬試験 <small>N{level} mock exam</small></h1>
+          <p>
+            Same structure and time limit as the real paper. No feedback until you submit. Listening plays each item once.
+            Pass line for N{level}: <b>{pass.total}/180</b> overall, and at least {pass.reading ? <><b>{pass.lk}/60</b> in Language Knowledge, <b>{pass.reading}/60</b> in Reading</> : <><b>{pass.lk}/120</b> in Language Knowledge + Reading</>} and <b>{pass.listen}/60</b> in Listening.
+          </p>
+        </div>
+      </header>
+      {level !== 3 && <button className="card book-link" onClick={() => go({ v: 'book' })}>
+        <span className="sec-icon" aria-hidden>本</span>
+        <span>
+          <b>Practice book check 公式問題集</b>
+          <small>Do a paper from the N4 practice book (N4 only), tap your answers, get graded per 問題 and drill your weak types. Book audio plays here too.</small>
+        </span>
+        <span aria-hidden>→</span>
+      </button>}
+      <div className="papers">
+        {PAPERS.map((p) => {
+          const counts = Object.entries(p.counts[level]) as [Kind, number][]
+          const total = counts.reduce((a, [, n]) => a + n, 0)
+          return (
+            <div key={p.id} className="card paper">
+              <h2>{p.jp}</h2>
+              <p className="paper-en">{p.en}</p>
+              <p className="paper-time">⏳ {p.minutes[level]} min · {total} items</p>
+              <ul>
+                {counts.map(([k, n]) => (
+                  <li key={k}>
+                    <span>{KIND_INFO[k].jp}</span>
+                    <span>{n}</span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                className="btn primary"
+                onClick={() => start({ mode: 'mock', title: `N${level} ${p.jp}`, questions: buildPaper(p, level), perQ: null, paper: p, level })}
+              >
+                Begin paper
+              </button>
+            </div>
+          )
+        })}
+      </div>
+      <p className="fine center">
+        If the question bank has fewer items of a type than the real test, the paper uses all that are available and the timer stays the official length.
+      </p>
+    </main>
+  )
+}

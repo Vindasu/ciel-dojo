@@ -1,9 +1,7 @@
-import { checkPassword, loadEncrypted, loginFromCloud, makeAccount, openJSON, sealJSON, storeAccount, type Session } from './auth'
+import { checkPassword, loadEncrypted, loginFromCloud, makeAccount, MIN_PASSWORD, openJSON, sealJSON, storeAccount, type Session } from './auth'
 import { cloudEnabled, CloudError, rpc, type VaultGet, type VaultPut } from './cloud'
 import { mergeData, type UserData } from './progress'
 import { helpEnabled, lockSpareKey } from './spareKey'
-
-export const MIN_PASSWORD = 8
 
 /** What the server says about this account's password. */
 export interface Help {

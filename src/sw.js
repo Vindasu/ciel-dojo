@@ -4,11 +4,19 @@ const FILES = __FILES__
 const APP = 'ciel-app-' + VERSION
 const FONTS = 'ciel-fonts'
 
+/** Files in assets/ get a new name when they change, so any copy we already have is good. Always ask about the rest. */
+async function save(cache, file) {
+  const named = file.startsWith('assets/')
+  const have = named && (await caches.match(file, { ignoreVary: true }))
+  if (have) return cache.put(file, have)
+  return cache.add(new Request(file, { cache: named ? 'default' : 'no-cache' }))
+}
+
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(APP)
-      .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))) // never a stale copy from the HTTP cache
+      .then((c) => Promise.all(FILES.map((f) => save(c, f))))
       .then(() => self.skipWaiting()),
   )
 })

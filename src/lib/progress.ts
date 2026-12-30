@@ -1,6 +1,6 @@
 import type { Kind, Level, LevelPick, Question, Section } from '../data/types'
 
-export interface ItemStat {
+interface ItemStat {
   /** times seen */ s: number
   /** times correct */ c: number
   /** Leitner box 0-6 */ b: number
@@ -19,7 +19,7 @@ export interface SessionLog {
   bestStreak: number
 }
 
-export interface MockLog {
+interface MockLog {
   at: number
   level: Level
   paper: 'p1' | 'p2' | 'p3'
@@ -29,7 +29,7 @@ export interface MockLog {
   byKind: Partial<Record<Kind, [number, number]>>
 }
 
-export type JpFont = 'textbook' | 'print' | 'gothic'
+type JpFont = 'textbook' | 'print' | 'gothic'
 
 export interface SpeedLog {
   at: number
@@ -107,14 +107,20 @@ export function recordAnswer(data: UserData, id: string, correct: boolean, ms: n
   }
 }
 
-/** Weighted pick: due & weak items first, then new, then the rest. Keeps passage groups together. */
 /** Questions drilling the same word / kanji share a key. */
 const baseKey = (q: Question) => q.id.replace(/^(km|ky)-/, 'k-').replace(/^(kr|or)-/, 'w-')
 
+/** Answered before, and still in the bottom two boxes. */
+export function isMistake(q: Question, data: UserData) {
+  const st = data.items[q.id]
+  return !!st && st.s > 0 && st.b <= 1
+}
+
+/** Weighted pick: due & weak items first, then new, then the rest. Keeps passage groups together. */
 export function pickSession(pool: Question[], data: UserData, n: number, onlyMistakes = false): Question[] {
   const now = Date.now()
   let candidates = pool
-  if (onlyMistakes) candidates = pool.filter((q) => (data.items[q.id]?.s ?? 0) > 0 && (data.items[q.id]?.b ?? 0) <= 1)
+  if (onlyMistakes) candidates = pool.filter((q) => isMistake(q, data))
   // collapse groups into one representative
   const groups = new Map<string, Question[]>()
   const units: Question[][] = []
